@@ -1,0 +1,42 @@
+"""Opens the example build and uses it. Needs: pip install playwright && playwright install chromium"""
+import functools, http.server, pathlib, subprocess, sys, threading
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+subprocess.run([sys.executable, str(ROOT / 'build.py')], check=True)
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT / 'dist')))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    page = browser.new_page(viewport={'width': 390, 'height': 844})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status >= 400 else None)
+    page.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
+    page.wait_for_timeout(2500)
+    for tab in ['overview', 'body-map', 'workout', 'plan']:
+        page.click(f'[data-t={tab}]')
+        page.wait_for_timeout(900)
+        assert page.locator(f'[data-t={tab}]').get_attribute('aria-selected') == 'true', tab
+        assert page.evaluate("document.getElementById('scroll').scrollWidth <= innerWidth"), f'{tab} is too wide'
+        off = page.evaluate("[...document.querySelectorAll('[data-pill]')].filter(b=>b.offsetWidth).map(b=>{const x=[...b.querySelectorAll('button')].find(x=>[x.getAttribute('aria-selected'),x.getAttribute('aria-pressed')].includes('true'));return Math.abs(x.offsetLeft-parseFloat(b.style.getPropertyValue('--p')))}).filter(d=>d>1)")
+        assert not off, f'{tab}: a pill is not on its label, {off}'
+        if '--shots' in sys.argv: page.screenshot(path=f'/tmp/fitass-{tab}.png')
+    page.click('[data-t=body-map]')
+    page.click('#vb [data-v=muscle]')
+    assert page.locator('#vb [data-v=muscle]').get_attribute('aria-pressed') == 'true'
+    page.click('[data-t=workout]')
+    page.click('#wstart')
+    page.wait_for_timeout(1200)
+    assert page.evaluate('dex.open')
+    assert page.locator('#moveplay').is_visible()
+    print('sync line:', page.evaluate("[...document.querySelectorAll('.sync')].map(e=>e.textContent).join('|')"))
+    assert not errors, errors
+    browser.close()
+print('Smoke test passed.')

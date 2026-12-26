@@ -1,0 +1,15 @@
+# personal data and anything built from it: never committed
+private/
+dist-private/
+*.pdf
+*.csv
+*.xlsx
+.env*
+*.pem
+*.key
+
+# built or installed
+dist/
+node_modules/
+__pycache__/
+.DS_Store

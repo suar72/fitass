@@ -1,0 +1,53 @@
+# FitAss
+
+A body composition dashboard and workout planner. It reads Evolt 360 scans and a workout log, shows what changed on a 3D figure, and builds a workout programme with animated exercises.
+
+This repository holds **no personal data**. It builds with made-up figures out of the box.
+
+```sh
+python3 build.py                 # dist/, example data
+python3 -m http.server -d dist   # open http://localhost:8000
+```
+
+## Folders
+
+| Folder | What is in it |
+|---|---|
+| `src/` | The page (`template.html`) and its scripts |
+| `public/` | Files served as they are: 3D bodies, exercise animations, pictures, licences |
+| `data/` | Exercise guide and muscle shares |
+| `example/` | A made-up person: scans, workouts, empty sheet ID |
+| `private/` | Your own data. Ignored by git, only on your computer |
+| `tools/` | Privacy check, guide generator, source of the animation player |
+| `tests/` | Smoke test |
+
+## Your own data
+
+Create `private/` with three files in the same shape as those in `example/`:
+
+- `config.json`: the ID of your Google Sheet, `{"sheetId": "..."}`
+- `scans.json` and `workouts.json`: a starting copy, shown until the sheet answers
+
+Then run `python3 build.py --private`. The result goes to `dist-private/`, which git also ignores. **Do not put `dist-private/` on a public host**: the data can be read in the page source.
+
+The Google Sheet is the record. Without `private/`, both data files can be made again from its Scans and Workouts tabs.
+
+## Keeping personal data out
+
+Turn the check on once after cloning:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Every commit is then checked, and stopped if it holds anything from `private/`, a PDF, a spreadsheet, a sheet link, an e-mail address or a key. To check everything already in the repository: `python3 tools/check_private.py --all`.
+
+The 3D body in `public/bodyfit.js` starts from the example person. It takes the shape of a real scan only in the browser.
+
+## Reading the sheet
+
+The page reads and writes Google Sheets through the connector of a Claude artifact. Opened anywhere else, it shows the copy it was built with.
+
+## Credits
+
+See `public/moves/LICENSES.txt` and "About and credits" in the app. Keep both when you change or share this.

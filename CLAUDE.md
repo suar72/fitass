@@ -1,0 +1,10 @@
+# Notes for Claude
+
+- Never commit anything from `private/` or `dist-private/`, and never weaken `.gitignore` or `tools/check_private.py`. Run `git config core.hooksPath .githooks` after cloning.
+- `private/` is absent in a fresh clone. Rebuild it from the user's Google Sheet (ask which sheet), not from this repository.
+- Never use real figures, dates or names in code, comments, tests, commit messages or screenshots. Use `example/`.
+- Edit `src/`, then `python3 build.py` and `python3 tests/smoke.py`. `dist/` is built, never edited.
+- Design: deep teal night theme, mint accent, coral for what needs attention. Nested corners: outer radius = inner radius + gap. No liquid glass library (removed for performance).
+- The Workout tab makes the programme only. It does not log workouts.
+- Exercise advice needs a real source. Do not invent any.
+- Keep the credits and `public/moves/LICENSES.txt`.
