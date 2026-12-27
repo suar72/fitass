@@ -36,6 +36,7 @@ with sync_playwright() as p:
     page.evaluate("pday=dayNo(wo.filter(w=>w.log).pop().date);mapCard()")
     assert page.evaluate("pstate.some(x=>x.s==='worked')"), 'the last session should show on the muscle map'
     assert page.evaluate("wo.flatMap(lines).every(l=>musOf(l.n).length)"), 'an example exercise has no muscle'
+    page.wait_for_function("document.querySelectorAll('#gal canvas').length===3")
     page.click('#pshare')
     page.wait_for_function("document.getElementById('simg').naturalWidth===1080")
     page.click('#dshare [data-x]')

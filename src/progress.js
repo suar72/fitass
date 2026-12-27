@@ -84,7 +84,7 @@ function calendar(){
 const hm=m=>m>=60?`${Math.floor(m/60)} h ${Math.round(m%60)} min`:`${Math.round(m)} min`;
 function dayInfo(k){const L=wo.filter(w=>w.date===k);
   info(fmtDate(k,{weekday:'long',month:'long',year:undefined}),L.map(w=>{const x=lines(w);return `<h3>${esc(w.type)}</h3><p class="mut">${w.time}, ${hm(w.min)}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<ul class="plain">${x.map(l=>`<li><b>${esc(l.n)}</b><span>${l.sets.map(s=>esc(s.replace('.0kg',' kg').replace(/(\d)kg/,'$1 kg').replace('×',' × '))).join(', ')}</span></li>`).join('')}</ul>`:''}`}).join('')+(L.some(w=>lines(w).length)?`<button class="btn ghost big" id="dmapgo">Show on the muscle map</button>`:''));
-  const b=$('dmapgo');if(b)b.onclick=()=>{$('dinfo').close();pday=Math.floor(stamp(k));if(pday>=Math.floor(nowNo()))pday=null;mapCard();$('scroll').scrollTo({top:0,behavior:'smooth'})}}
+  const b=$('dmapgo');if(b)b.onclick=()=>{$('dinfo').close();pday=Math.floor(stamp(k));if(pday>=Math.floor(nowNo()))pday=null;mapCard();$('mapsec').scrollIntoView({behavior:'smooth',block:'start'})}}
 /* strength: estimated one-rep max (Epley) from the best set of each session, reps counted up to 20. Circuit sets of more than 30 reps are no test of strength */
 const epley=(kg,r)=>kg*(1+Math.min(r,20)/30);
 /* a weight that swings more than threefold was noted in different ways (one side, both sides, with or without the bar), so no trend is shown */
@@ -105,39 +105,21 @@ function strength(){const L=lifts(),up=L.filter(l=>l.d>=2).length;$('sbox').hidd
 function liftInfo(l){const P=curve(l.S,340,150,14),e=P[P.length-1];
   info(l.n,`<p class="big">${pct(l.d)} <small>since ${shortDate(l.S[0].date)}</small></p><svg viewBox="0 0 340 150" role="img" aria-label="Estimated strength in ${l.S.length} sessions" style="width:100%;height:auto;display:block;margin:6px 0 14px"><path d="M${P.map(p=>p.map(x=>x.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#5cdcc2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#5cdcc2"/>`).join('')}<circle cx="${e[0]}" cy="${e[1]}" r="4.6" fill="#fff"/></svg><p>Best set: ${l.top.r} × ${num(l.top.kg)} kg on ${fmtDate(l.top.date)}.</p><p class="mut">The line is the heaviest single lift your best set suggests (Epley formula). The change compares a typical session among your first ${l.S.length>5?3:2} with one among your last ${l.S.length>5?3:2}. A lighter day pulls the line down without meaning you got weaker.</p><ul class="plain">${[...l.S].reverse().slice(0,8).map(s=>`<li><b>${s.r} × ${num(s.kg)} kg</b><span>${fmtDate(s.date)}</span></li>`).join('')}</ul>`)}
 const mapHow=()=>info('How this is worked out',`<p>Each set counts in full for the muscle an exercise is mainly for, and as half a set for those that help.</p><ul class="plain"><li><b>Worked</b><span>Trained in the last 24 hours.</span></li><li><b>Recovering</b><span>Up to 48 hours after the session, or 72 hours after 10 sets or more. A light touch, under 2 sets, clears in 24.</span></li><li><b>Ready</b><span>Past that time.</span></li></ul><p>In a study of ten trained men, sets taken to failure slowed recovery by up to 24 to 48 hours (Morán-Navarro et al., 2017). People differ a lot, so read this as a rule of thumb. It is not a measurement: soreness and sleep tell you more.</p><p class="mut">Only exercises logged with sets count. Cardio and kickboxing tire muscles too, but are not on the map.</p>`);
-/* ---- picture to share ---- */
-let sdes='mus',sfmt='post',shotN=0,dl=null,lastPic=null;
-const F2=(cx,s,w)=>{cx.font=`${w||400} ${s}px system-ui,-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif`};
-async function picture(){
-  const W=1080,H=sfmt==='post'?1350:1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d'),st=H>1400,M=84;cx.imageSmoothingQuality='high';
-  cx.fillStyle='#0c161a';cx.fillRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H*.5,40,W/2,H*.5,H*.56);g.addColorStop(0,'#1d4a4a');g.addColorStop(1,'rgba(12,22,26,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
-  const y0=st?250:96,foot=H-(st?230:84),T=(s,x,y,size,w,c,a)=>{F2(cx,size,w);cx.fillStyle=c;cx.textAlign=a||'left';cx.fillText(s,x,y)};
-  const fit=(s,size,w,max)=>{F2(cx,size,w);while(cx.measureText(s).width>max&&size>30){size-=2;F2(cx,size,w)}return size};
-  const head=(a,b)=>{T(b,M,y0+34,34,400,'#a9bcc2');T(a,M,y0+128,fit(a,80,600,W-2*M),600,'#f2f6f5')};
-  const when=pday==null?fmtDate(dayStr(Math.floor(nowNo()))):fmtDate(dayStr(pday));
-  T('FitAss',M,foot,32,600,'#5cdcc2');
-  if(sdes==='mus'){const h=headline();head(h.h,when);
-    const top=y0+(st?200:168),fh=foot-top-(st?190:150),hh=Math.min(fh,W-40);await figure2(cx,(W-hh-10)/2,top+(fh-hh)/2,hh,j=>colOf(pstate[j]),10);
-    const ky=foot-(st?104:84);if(pmode==='rec'){const K=['ready','rest','worked'].map(k=>[RC[k],`${RN[k]} ${h.c(k).length}`]);F2(cx,34);let tw=K.reduce((s,k)=>s+cx.measureText(k[1]).width+40,0)+2*48,x=(W-tw)/2;K.forEach(([c,t])=>{cx.fillStyle=c;cx.beginPath();cx.arc(x+10,ky-11,10,0,7);cx.fill();T(t,x+34,ky,34,400,'#f2f6f5');x+=cx.measureText(t).width+40+48})}
-    else{const G=cx.createLinearGradient(W/2-170,0,W/2+170,0);G.addColorStop(0,'#2f6f69');G.addColorStop(1,'#74f0d4');cx.fillStyle=G;cx.beginPath();cx.roundRect(W/2-170,ky-20,340,14,7);cx.fill();T('0',W/2-194,ky,30,400,'#a9bcc2','right');T('10 sets',W/2+194,ky,30,400,'#a9bcc2')}
-  }else if(sdes==='month'){const D=monthData(pmonth);head(D.title.replace(/ \d+$/,''),D.title.slice(-4));
-    const cw=(W-2*M)/7,rows=Math.ceil((D.first+D.n)/7),top=y0+(st?290:232),rh=Math.min(cw*1.06,(foot-(st?300:210)-top)/rows),r=Math.min(cw,rh)*.43;
-    'MTWTFSS'.split('').forEach((c,i)=>T(c,M+cw*(i+.5),top-34,30,500,'#a9bcc2','center'));
-    D.D.forEach((d,i)=>{const p=D.first+i,x=M+cw*(p%7+.5),y=top+rh*(Math.floor(p/7)+.5),C=colours(d);if(C.length){cx.fillStyle=C[0];cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();if(C[1]){cx.fillStyle=C[1];cx.beginPath();cx.arc(x,y,r,-Math.PI/4,Math.PI*3/4);cx.fill()}}T(i+1,x,y+12,34,C.length?600:400,C.length?(C[0]==='#54747f'?'#fff':'#06211d'):'#6d858d','center')});
-    const S=[[D.c,D.c===1?'workout':'workouts'],[D.days,D.days===1?'day':'days'],[Math.round(D.min/6)/10,'hours']],sy=foot-(st?130:92);S.forEach(([v,n],i)=>{const x=M+i*(W-2*M)/3;T(v,x,sy,68,600,'#f2f6f5');const vw=cx.measureText(v).width;T(n,x+vw+14,sy,32,400,'#a9bcc2')});
-  }else{const L=lifts().filter(l=>l.d>=2).slice(0,st?6:5);head(L.length?'Getting stronger':'Building the base','Last six months');
-    const top=y0+(st?230:190),rh=Math.min(200,(foot-90-top)/Math.max(1,L.length));
-    L.forEach((l,i)=>{const y=top+i*rh,s=l.S[l.S.length-1];if(i){cx.fillStyle='#22353c';cx.fillRect(M,y,W-2*M,2)}T(l.n,M,y+rh/2-4,fit(l.n,40,600,450),600,'#f2f6f5');T(`${s.r} × ${num(s.kg)} kg`,M,y+rh/2+42,31,400,'#a9bcc2');
-      const P=curve(l.S,250,rh*.62,10),ox=560,oy=y+rh*.19;cx.beginPath();P.forEach((p,j)=>cx[j?'lineTo':'moveTo'](ox+p[0],oy+p[1]));cx.strokeStyle='#5cdcc2';cx.lineWidth=6;cx.lineCap=cx.lineJoin='round';cx.stroke();const e=P[P.length-1];cx.fillStyle='#fff';cx.beginPath();cx.arc(ox+e[0],oy+e[1],9,0,7);cx.fill();T(pct(l.d),W-M,y+rh/2+16,50,600,'#7ed8c3','right')})}
-  return cv}
-async function preview(){const n=++shotN;segs('sdes',[['mus','Muscles'],['month','Month'],...(lifts().length?[['str','Strength']]:[])],sdes,k=>{sdes=k;preview()});segs('sfmt',[['post','Post'],['story','Story']],sfmt,k=>{sfmt=k;preview()});
-  $('snote').textContent='';let cv;try{cv=await picture();if(n!==shotN)return;lastPic=cv;$('simg').src=cv.toDataURL('image/png');$('sbox2').dataset.f=sfmt;$('ssave').disabled=false}catch(e){$('ssave').disabled=true;$('snote').textContent='The picture could not be made. Close this and try again.'}}
-function openShare(d){sdes=d||'mus';show($('dshare'));preview()}
+/* ---- pictures: a gallery on the page, the same pictures to save ---- */
+let sart='range',sfmt='post',shotN=0,dl=null,lastPic=null,galKey='';
+async function gallery(){const key=wo.length+dayStr(Math.floor(nowNo()));if(key===galKey)return;galKey=key;
+  const g=$('gal');if(!g.children.length)g.innerHTML=Object.keys(ART).map(k=>`<button data-a="${k}" aria-label="${ART[k].t}. Open to save"></button>`).join('');
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>openShare(b.dataset.a));
+  for(const b of g.children){await new Promise(ok=>setTimeout(ok,30));if(key!==galKey)return;try{const c=await paintArt(b.dataset.a,false);b.replaceChildren(c)}catch(e){b.textContent='The picture could not be drawn.'}}}
+const facing=()=>{const g=$('gal'),B=[...g.children],x=g.scrollLeft;if(x>8&&x>=g.scrollWidth-g.clientWidth-8)return B[B.length-1].dataset.a;return B.map(b=>[Math.abs(b.offsetLeft-B[0].offsetLeft-x),b.dataset.a]).sort((a,b)=>a[0]-b[0])[0][1]};
+async function preview(){const n=++shotN;segs('sdes',Object.keys(ART).map(k=>[k,ART[k].n]),sart,k=>{sart=k;preview()});segs('sfmt',[['post','Post'],['story','Story']],sfmt,k=>{sfmt=k;preview()});
+  $('snote').textContent='';try{const cv=await paintArt(sart,sfmt==='story');if(n!==shotN)return;lastPic=cv;$('simg').src=cv.toDataURL('image/jpeg',.94);$('simg').alt=ART[sart].t;$('sbox2').dataset.f=sfmt;$('ssave').disabled=false}catch(e){$('ssave').disabled=true;$('snote').textContent='The picture could not be made. Close this and try again.'}}
+function openShare(k){sart=k;show($('dshare'));preview()}
 async function savePic(){const b=$('ssave');b.disabled=true;const hold='Press and hold the picture, then choose Save.';try{
     if(!dl)dl=window.claude&&claude.use?await claude.use('downloads'):null;if(!dl)$('snote').textContent=hold;
-    else{const blob=await new Promise(ok=>lastPic.toBlob(ok,'image/png'));await dl.save({filename:`fitass-${{mus:'muscles',month:'month',str:'strength'}[sdes]}-${dayStr(Math.floor(nowNo()))}.png`,data:blob});$('snote').textContent='Saved.'}
+    else{const blob=await new Promise(ok=>lastPic.toBlob(ok,'image/png'));await dl.save({filename:`fitass-${sart}-${dayStr(Math.floor(nowNo()))}.png`,data:blob});$('snote').textContent='Saved.'}
   }catch(e){$('snote').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'Not saved yet. Wait a moment and try again.':`Not saved here. ${hold}`}b.disabled=false}
-function progress(){const on=wo.length>0;$('pempty').hidden=on;['pcard','pbody'].forEach(i=>$(i).hidden=!on);if(!on)return;mapCard();calendar();strength()}
+function progress(){const on=wo.length>0;$('pempty').hidden=on;['pcard','pbody'].forEach(i=>$(i).hidden=!on);if(!on)return;gallery();mapCard();calendar();strength()}
 {const go=n=>{const t=Math.floor(nowNo()),d=(pday==null?t:pday)+n;pday=d>=t?null:d;mapCard()};$('pprevd').onclick=()=>go(-1);$('pnextd').onclick=()=>go(1);
  const mv=n=>{const [y,m]=pmonth.split('-').map(Number);pmonth=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7);calendar()};$('cprev').onclick=()=>mv(-1);$('cnext').onclick=()=>mv(1);
- $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('pshare').onclick=()=>openShare('mus');$('cshare').onclick=()=>openShare('month');$('sshare').onclick=()=>openShare('str');$('ssave').onclick=savePic}
+ $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('pshare').onclick=()=>openShare(facing());$('pwhat').onclick=()=>{const k=facing();info(ART[k].t,ART[k].why)};$('ssave').onclick=savePic}
