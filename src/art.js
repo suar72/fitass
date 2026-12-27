@@ -97,8 +97,13 @@ async function artAurora(cx,W,H,st,P){
   {const s=document.createElement('canvas');s.width=W;s.height=H;const x=s.getContext('2d'),C2={...C,sky:C.sky.map(v=>rgbHex(mix(v,C.near,.62))),far:rgbHex(mix(C.far,C.near,.62)),sun:[C.lit,rgbHex(mix(C.lit,C.near,.35))],rim:rgbHex(mix(C.lit,C.near,.3))};
     await terrain(x,W,H,hor*1.0,[.02,.24,.47,.70,.95].map((u,i)=>({x:W*(u+(r()-.5)*.1),S:1350*(.030+.055*r()),z:8+i%2*.8,w:1.9,n:5})),C2,W*.7,(P.seed+77)%1000,{stop:P.stop,bot:hor,far:.45,nz:520,mist:6});c.drawImage(s,0,0);}
   woods(c,W,hor+40,hor-2,6,rgbHex(mix(C.near,'#000000',.42)),rng(P.seed+4),62,12);
-  cx.drawImage(T,0,0);const lh=H-hor;for(let y=0;y<lh;y+=2){const p=y/lh,sy=Math.max(0,hor-2-y*1.35),sw=Math.sin(y*.32/(.35+p)+r()*.5)*(1+p*13);cx.globalAlpha=.74*(1-p*.72);cx.drawImage(T,0,sy,W,2,sw-14,hor+y,W+28,2.4)}cx.globalAlpha=1;
-  cx.fillStyle=vgrad(cx,hor-2,H,[[0,rgba(C.near,.1)],[1,rgba(C.near,.8)]]);cx.globalCompositeOperation='multiply';cx.fillRect(0,hor,W,lh);cx.globalCompositeOperation='source-over';
+  /* still water: a clear mirror at the shore that smears downwards with distance, under faint ripples */
+  cx.drawImage(T,0,0);const lh=Math.ceil(H-hor),K2=1.25,flip=(w,h)=>{const s=document.createElement('canvas');s.width=w;s.height=h;const x=s.getContext('2d');x.imageSmoothingQuality='high';x.translate(0,h);x.scale(1,-1);x.drawImage(T,0,Math.max(0,hor-lh*K2),W,Math.min(hor,lh*K2),0,0,w,h);return s},sharp=flip(W,lh),
+    soft=(()=>{let s=sharp;for(const [w,h] of [[W/2,lh/4],[W/5,lh/12],[W/9,lh/30]]){const n=document.createElement('canvas');n.width=Math.round(w);n.height=Math.max(4,Math.round(h));const x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,n.width,n.height);s=n}return s})();
+  cx.imageSmoothingQuality='high';cx.drawImage(soft,0,hor,W,lh);
+  {const s=document.createElement('canvas');s.width=W;s.height=lh;const x=s.getContext('2d');for(let y=0;y<lh;y+=2){const p=y/lh;x.drawImage(sharp,0,y,W,2,(vnoise(y*.09/(.25+p),5.5)-.5)*(2+p*9),y,W,2)}x.globalCompositeOperation='destination-in';x.fillStyle=vgrad(x,0,lh,[[0,'rgba(0,0,0,.85)'],[.22,'rgba(0,0,0,.4)'],[.6,'rgba(0,0,0,.08)'],[1,'rgba(0,0,0,0)']]);x.fillRect(0,0,W,lh);cx.drawImage(s,0,hor)}
+  for(let i=0;i<150;i++){const p=r()**.8,y=hor+4+p*lh,w=W*(.03+.16*r())*(.35+p),x=r()*W,g=cx.createLinearGradient(x-w,0,x+w,0),c=i%3?rgba(C.near,.20):rgba(mix(C.far,'#ffffff',.2),.05);g.addColorStop(0,rgba(C.near,0));g.addColorStop(.5,c);g.addColorStop(1,rgba(C.near,0));cx.fillStyle=g;cx.fillRect(x-w,y,2*w,1+p*1.8)}
+  cx.fillStyle=vgrad(cx,hor-2,H,[[0,rgba(C.near,.30)],[.5,rgba(C.near,.46)],[1,rgba(C.near,.9)]]);cx.fillRect(0,hor,W,lh);
   finish(cx,W,H,.10,P.seed);
   const X=P.k==='week'?'Mon,Tue,Wed,Thu,Fri,Sat,Sun'.split(',').map((d,i)=>[d,(i+.5)/7]):P.k==='month'?[1,8,15,22,29].filter(d=>d<=P.n).map(d=>[String(d),(d-.5)/P.n]):P.rows.filter((_,i)=>i%2===0).map(q=>[fmtDate(dayStr(q.s),{day:undefined,year:undefined}),(q.s-P.a+q.c/2)/P.n]);
   X.forEach(([s,u])=>say(cx,s,Math.max(50,Math.min(W-50,W*u)),hor+52,28,500,'rgba(240,248,250,.9)','center'));
