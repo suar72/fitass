@@ -115,10 +115,13 @@ async function gallery(){const ids=periodsOf(gk);gi=Math.max(0,Math.min(ids.leng
   const g=$('gal'),K=Object.keys(ART).filter(k=>!ART[k].ok||ART[k].ok(GP)),was=[...g.children].map(b=>b.dataset.a).join();
   if(was!==K.join())g.innerHTML=K.map(k=>`<button data-a="${k}"></button>`).join('');
   g.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-label',`${ART[b.dataset.a].n}, ${GP.t}. Open to save`);b.onclick=()=>openShare(b.dataset.a)});
+  readOut(true);
   /* the picture in view first */
   const f=facing(),B=[...g.children].sort((a,b)=>(b.dataset.a===f)-(a.dataset.a===f)),P=GP;
   for(const b of B){await new Promise(ok=>setTimeout(ok,20));if(key!==galKey)return;try{const c=await paintArt(b.dataset.a,false,P,.7);if(key!==galKey)return;b.replaceChildren(c)}catch(e){b.textContent='The picture could not be drawn.'}}}
 const facing=()=>{const g=$('gal'),B=[...g.children],x=g.scrollLeft;if(x>8&&x>=g.scrollWidth-g.clientWidth-8)return B[B.length-1].dataset.a;return B.map(b=>[Math.abs(b.offsetLeft-B[0].offsetLeft-x),b.dataset.a]).sort((a,b)=>a[0]-b[0])[0][1]};
+let readKey='';
+function readOut(force){if(!GP||!$('gal').children.length)return;const k=facing();if(k===readKey&&force!==true)return;readKey=k;$('gread').innerHTML=`<h3>How to read ${ART[k].n}</h3>${ART[k].read(GP)}`}
 async function preview(){const n=++shotN;segs('sdes',Object.keys(ART).filter(k=>!ART[k].ok||ART[k].ok(GP)).map(k=>[k,ART[k].n]),sart,k=>{sart=k;preview()});segs('sfmt',[['post','Post'],['story','Story']],sfmt,k=>{sfmt=k;preview()});
   $('snote').textContent='';try{const cv=await paintArt(sart,sfmt==='story',GP);if(n!==shotN)return;lastPic=cv;$('simg').src=cv.toDataURL('image/jpeg',.94);$('simg').alt=`${ART[sart].n}, ${GP.t}`;$('sbox2').dataset.f=sfmt;$('ssave').disabled=false}catch(e){$('ssave').disabled=true;$('snote').textContent='The picture could not be made. Close this and try again.'}}
 function openShare(k){sart=k;show($('dshare'));preview()}
@@ -129,4 +132,4 @@ async function savePic(){const b=$('ssave');b.disabled=true;const hold='Press an
 function progress(){const on=wo.length>0;$('pempty').hidden=on;['pcard','pbody'].forEach(i=>$(i).hidden=!on);if(!on)return;gallery();mapCard();calendar();strength()}
 {const go=n=>{const t=Math.floor(nowNo()),d=(pday==null?t:pday)+n;pday=d>=t?null:d;mapCard()};$('pprevd').onclick=()=>go(-1);$('pnextd').onclick=()=>go(1);
  const mv=n=>{const [y,m]=pmonth.split('-').map(Number);pmonth=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7);calendar()};$('cprev').onclick=()=>mv(-1);$('cnext').onclick=()=>mv(1);
- $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('pshare').onclick=()=>openShare(facing());$('pwhat').onclick=()=>{const k=facing();info(ART[k].n,ART[k].why(GP))};$('gprev').onclick=()=>{gi++;gallery()};$('gnext').onclick=()=>{gi--;gallery()};$('ssave').onclick=savePic}
+ $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('pshare').onclick=()=>openShare(facing());$('gal').addEventListener('scroll',readOut,{passive:true});$('gprev').onclick=()=>{gi++;gallery()};$('gnext').onclick=()=>{gi--;gallery()};$('ssave').onclick=savePic}

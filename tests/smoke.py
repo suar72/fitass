@@ -45,6 +45,10 @@ with sync_playwright() as p:
         page.click(f'#gper [data-k={k}]')
         page.wait_for_timeout(1800)
         assert page.evaluate("[...document.querySelectorAll('#gal button')].every(b=>b.querySelector('canvas'))"), k
+    for i in range(5):
+        page.evaluate("i=>{const g=$('gal');g.scrollLeft=g.children[i].offsetLeft-g.children[0].offsetLeft}", i)
+        page.wait_for_timeout(250)
+        assert page.evaluate("$('gread').textContent.includes(ART[facing()].n)"), 'the reading guide should follow the picture in view'
     page.click('#pshare')
     page.wait_for_function("document.getElementById('simg').naturalWidth===1080")
     page.click('#dshare [data-x]')
