@@ -24,7 +24,7 @@ async function terrain(cx,W,H,hor,M,C,sx,seed,o){
       for(const p of A){const rx=x-p.x,rz=(z-p.z)/DP,d0=Math.hypot(rx,rz)/p.r;if(d0>1.15)continue;const near=sstep(0,.30,d0),dx=rx+wx*p.r*.5*near,dz=rz+wz*p.r*.5*near,d=Math.hypot(dx,dz)/p.r,K=2.5/p.r,Q=ridged(x*K+p.u+wx*.8,z/DP*K+p.v+wz*.8,oc),sp=Math.cos(Math.atan2(dz,dx)*p.n+p.a+d*2.2),t=Math.max(0,1-d*(1-.09*sp*near));let e=p.h*(Math.pow(t,1.02)+.34*(Q-(p.q+(.42-p.q)*sstep(.04,.5,d0)))*Math.min(1,t*3.4));const cap=p.h*(1.003-.80*d0);if(e>cap)e=cap-(e-cap)*.35;e*=sstep(4.7,6.1,z);if(e>v)v=e}
       hs[k*w+i]=v;const y=(hor-(v-cam)*F/z)*q;if(y<ye[i])ye[i]=y}}
   /* shade */
-  const T=document.createElement('canvas');T.width=w;T.height=h;const g=T.getContext('2d'),im=g.createImageData(w,h),D=im.data,mn=c=>hex(typeof c==='string'?c:rgbHex(c)).map(v=>v/255),top=Math.max(.6,...P.map(p=>p.h)),
+  const T=document.createElement('canvas');T.width=w;T.height=h;const g=T.getContext('2d'),im=g.createImageData(w,h),D=im.data,mn=c=>hex(typeof c==='string'?c:rgbHex(c)).map(v=>v/255),top=o.top||Math.max(.6,...P.map(p=>p.h)),
     sun=mn(mix(mix2(C.sun[1],C.rim,.55),C.far,.25)),amb=mn(mix(mix2(C.sky[1],C.sky[2],.6),'#8fa8d8',.22)),rock=mn(mix(C.near,C.mid,.66)),snow=mn(mix('#ffffff',C.far,.42)),haze=mn(mix(C.sky[2],C.sky[3],.55)),mist=mn(mix(C.far,C.sky[3],.35)),L=[s*.76,.46,-.46],sh=new Float32Array(w),yT=new Float32Array(w).fill(h+1),pc=new Float32Array(w*3),bot=o.bot*q;
   for(let k=0;k<nz-1;k++){if(k%8===0)await rest();const z=Z[k],dzw=Z[k+1]-z,dxw=z/F/q,sl=dxw*.55;let m=-9;
     if(s>0)for(let i=w-1;i>=0;i--){const v=hs[k*w+i];m=Math.max(m-sl,v);sh[i]=m-v}else for(let i=0;i<w;i++){const v=hs[k*w+i];m=Math.max(m-sl,v);sh[i]=m-v}
