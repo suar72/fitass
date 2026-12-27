@@ -67,12 +67,14 @@ function artBloom(cx,W,H,st,P){
   cx.globalCompositeOperation='source-over';finish(cx,W,H,.12,P.seed);return {n}}
 /* Trails: stars turning through the night. Week and month: a trail for each set, or for every four minutes of cardio. Year: a trail for each workout. Each day has its own start */
 async function artTrails(cx,W,H,st,P){
-  const r=rng(P.seed+9),C=P.pal,hor=H*(st?.74:.8),X=W*(.48+.04*r()),Rm=W*.46,Y=Math.max(Rm+W*.03,hor-Rm-W*(st?.12:.0)-W*.04*r());
+  const r=rng(P.seed+9),C=P.pal,hor=H*(st?.74:.8),side=r()<.5,ox=.22+.13*r(),X=W*(side?ox:1-ox),Y=hor*(.36+.24*r()),Rm=Math.hypot(Math.max(X,W-X),Math.max(Y,hor*.9-Y))*.90,
+    /* where a trail starts is free, so each is put where the sky is in the picture; `u` keeps one day's trails together */
+    spot=(R,L,u)=>{const n=180,V=[];for(let i=0;i<n*2;i++){const g=i/n*Math.PI*2,x=X+R*Math.cos(g),y=Y+R*Math.sin(g);V.push((V[i-1]||0)+(x>W*.02&&x<W*.98&&y>H*.015&&y<hor-H*.075?1:0))}const m=Math.max(1,Math.min(n-1,Math.round(L/Math.PI/2*n))),S=[];let top=0;for(let i=0;i<n;i++){const v=(V[i+m]-V[i])/m;S.push(v);if(v>top)top=v}const ok=S.map((v,i)=>v>=Math.min(.97,top-.01)?i:-1).filter(i=>i>=0);return ok[Math.floor(u*ok.length)%ok.length]/n*Math.PI*2};
   cx.fillStyle=vgrad(cx,0,hor,[[0,C.near],[.42,rgbHex(mix(C.near,C.sky[1],.85))],[.78,rgbHex(mix(C.sky[1],C.sky[2],.8))],[.93,rgbHex(mix(C.sky[2],C.sky[3],.62))],[1,rgbHex(mix(C.sky[3],C.sky[4],.3))]]);cx.fillRect(0,0,W,H);
   const A=[],yr=P.k==='year';/* length is data only, on one fixed scale: a quarter turn is 60 minutes of a workout, or 20 reps of a set (stopping just short of a full turn); a piece of cardio is 4 minutes */
   const Q=Math.PI/2;P.L.forEach(w=>{const l=lines(w),day=dn(w)-P.a,c=isHard(w)?rgbHex(mix(C.hot,'#ff7a6a',.35)):null;if(yr){A.push({day,L:Q*w.min/60,c:c||(isStr(w)?null:C.far),q:0});return}if(l.length)l.forEach((e,q)=>e.sets.forEach(s=>A.push({day,L:Q*Math.min(76,parseInt(s)||1)/20,c,q})));else for(let i=0;i<Math.ceil(w.min/4);i++)A.push({day,L:.30*Math.min(1,w.min/4-i),c:c||C.far,q:i})});
   const N=A.length,lw=Math.max(yr?2.6:1.5,Math.min(4.2,W*.17/Math.sqrt(N*20)*1.25));cx.globalCompositeOperation='lighter';cx.lineCap='butt';const den=N>800?.5:1;
-  A.forEach((a,i)=>{const R=Rm*(.045+.955*Math.pow((i+.5+(r()-.5)*.8)/N,.62)),s=a.day*2.39996+a.q*.16+r()*.5,L=a.L,k=r(),col=a.c||rgbHex(k<.5?mix(C.sun[0],C.lit,k*1.5):mix(C.lit,C.hot,(k-.5)*2)),w=lw,n=12,al=(.28+.36*r())*den;
+  A.forEach((a,i)=>{const R=Rm*(.045+.955*Math.pow((i+.5+(r()-.5)*.8)/N,.74)),L=a.L,s=spot(R,L,(a.day*.618034+a.q*.035+r()*.12)%1),k=r(),col=a.c||rgbHex(k<.5?mix(C.sun[0],C.lit,k*1.5):mix(C.lit,C.hot,(k-.5)*2)),w=lw,n=12,al=(.28+.36*r())*den;
     /* long strokes laid over each other from the tail to the star, so even fine trails stay whole on every screen */
     for(let j=0;j<n;j++){cx.strokeStyle=rgba(col,al*(Math.pow((j+1)/n,1.5)-Math.pow(j/n,1.5)));cx.lineWidth=w*.85;cx.beginPath();cx.arc(X,Y,R,s+L*j/n,s+L);cx.stroke()}
     const x=X+R*Math.cos(s+L),y=Y+R*Math.sin(s+L),z=w*2.3,g=cx.createRadialGradient(x,y,0,x,y,z);g.addColorStop(0,rgba(mix(col,'#ffffff',.6),.8));g.addColorStop(.3,rgba(col,.3));g.addColorStop(1,rgba(col,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,z,0,7);cx.fill()});
