@@ -121,17 +121,17 @@ async function gallery(){const ids=periodsOf(gk);gi=Math.max(0,Math.min(ids.leng
   $('gdate').textContent=gk==='year'?'Last 12 months':GP.t;$('gprev').disabled=gi>=ids.length-1;$('gnext').disabled=gi<1;['gprev','gnext'].forEach(i=>$(i).style.visibility=gk==='year'?'hidden':'');
   const g=$('gal'),K=Object.keys(ART).filter(k=>!ART[k].ok||ART[k].ok(GP)),was=[...g.children].map(b=>b.dataset.a).join();
   if(was!==K.join())g.innerHTML=K.map(k=>`<button data-a="${k}"></button>`).join('');
-  g.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-label',`${ART[b.dataset.a].n}, ${GP.t}. Open to save`);b.onclick=()=>openShare(b.dataset.a)});
+  g.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-label',`${ART[b.dataset.a].n}, ${GP.t}`);b.onclick=()=>b.classList.contains('cur')?openShare(b.dataset.a):goPic(b.dataset.a)});
   segs('gpick',K.map(k=>[k,ART[k].n]),K.includes(readKey)?readKey:K[0],goPic);readOut(true);
   /* the picture in view first */
   const f=facing(),B=[...g.children].sort((a,b)=>(b.dataset.a===f)-(a.dataset.a===f)),P=GP;
   B.forEach(b=>b.firstChild&&b.firstChild.classList&&b.firstChild.classList.add('old'));
   for(const b of B){await new Promise(ok=>setTimeout(ok,20));if(key!==galKey)return;try{const c=await paintArt(b.dataset.a,false,P,.7);if(key!==galKey)return;b.replaceChildren(c)}catch(e){if(key!==galKey)return;b.textContent='The picture could not be drawn.'}}}
-const facing=()=>{const g=$('gal'),B=[...g.children],x=g.scrollLeft;if(x>8&&x>=g.scrollWidth-g.clientWidth-8)return B[B.length-1].dataset.a;return B.map(b=>[Math.abs(b.offsetLeft-B[0].offsetLeft-x),b.dataset.a]).sort((a,b)=>a[0]-b[0])[0][1]};
+const facing=()=>{const g=$('gal'),m=g.scrollLeft+g.clientWidth/2;return [...g.children].map(b=>[Math.abs(b.offsetLeft+b.offsetWidth/2-m),b.dataset.a]).sort((a,b)=>a[0]-b[0])[0][1]};
 let readKey='',pickN=0;
-const mark=k=>{$('gpick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));$('gtip').textContent=ART[k].tip(GP)};
+const mark=k=>{$('gpick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));$('gal').querySelectorAll('button').forEach(b=>b.classList.toggle('cur',b.dataset.a===k));$('gtip').textContent=ART[k].tip(GP)};
 /* a tap on a name slides to its picture; a swipe moves the name along */
-function goPic(k){const g=$('gal'),b=[...g.children].find(x=>x.dataset.a===k);if(!b)return;readKey=k;mark(k);clearTimeout(pickN);pickN=setTimeout(()=>{pickN=0;readOut()},700);g.scrollTo({left:b.offsetLeft-g.children[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function goPic(k){const g=$('gal'),b=[...g.children].find(x=>x.dataset.a===k);if(!b)return;readKey=k;mark(k);clearTimeout(pickN);pickN=setTimeout(()=>{pickN=0;readOut()},700);g.scrollTo({left:b.offsetLeft-(g.clientWidth-b.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function readOut(force){if(!GP||!$('gal').children.length||pickN&&force!==true)return;const k=facing();if(k===readKey&&force!==true)return;readKey=k;mark(k)}
 const readIt=()=>{const k=facing();info(`How to read ${ART[k].n}`,`${ART[k].read(GP)}<p class="mut">${k==='trails'?'Where a trail starts is only for the look. ':''}The sky follows your average training time, ${String(Math.floor(GP.hour)).padStart(2,'0')}:${String(Math.floor(GP.hour%1*60)).padStart(2,'0')} ${per(GP)}.</p>`)};
 /* share: the picture is already chosen, so only its shape is left to pick */
