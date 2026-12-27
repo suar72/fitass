@@ -39,24 +39,24 @@ function sky(cx,W,H,hor,C,r,n,sx,sy,sr,seed,cl){cx.fillStyle=vgrad(cx,0,hor*1.06
   cx.globalCompositeOperation='screen';for(const [q,a] of [[W*.95,.16],[W*.42,.15],[sr*2.0,.22]]){const g=cx.createRadialGradient(sx,sy,0,sx,sy,q);for(let i=0;i<=8;i++)g.addColorStop(i/8,rgba(C.sun[1],a*(1-i/8)**2.2));cx.fillStyle=g;cx.fillRect(0,0,W,H)}cx.globalCompositeOperation='source-over';
   {const s0=rgbHex(mix(C.sun[0],C.sky[3],.12)),s1=rgbHex(mix(C.sun[1],C.sky[2],.18));for(let i=0;i<4;i++){cx.globalAlpha=[.22,.4,.7,.94][i];cx.fillStyle=vgrad(cx,sy-sr,sy+sr,[[0,s0],[1,s1]]);cx.beginPath();cx.arc(sx,sy,sr+2.4-i*.8,0,7);cx.fill()}cx.globalAlpha=1}clouds(cx,W,hor*.30,hor*.98,rgbHex(mix(C.sky[2],C.sky[3],.4)),C.sky[4],sx,seed,cl||.42)}
 async function artPeaks(cx,W,H,st,P){
-  const r=rng(P.seed),C=P.pal,wk=P.k==='week',yr=P.k==='year',U=1350,fb=H*(st?.80:.855),hor=fb-U*.23,day=w=>(new Date(dn(w)*DAY).getUTCDay()+6)%7;let M;
+  const r=rng(P.seed),C=P.pal,wk=P.k==='week',yr=P.k==='year',U=W>H?1000:1350,fb=H*(P.bare?(st?.885:.925):st?.80:.855),hor=fb-U*.23,day=w=>(new Date(dn(w)*DAY).getUTCDay()+6)%7;let M;
   if(yr){const R=P.rows.map(q=>q.L.reduce((s,w)=>s+w.min,0)),full=20*60;M=P.rows.map((q,i)=>({t:fmtDate(dayStr(q.s),{day:undefined,year:undefined}),x:W*(.07+.86*(i+.5)/12),S:U*.42*Math.min(1.1,R[i]/full),z:[8.8,7.4,9.6,8.0][i%4],w:.95,n:5,v:R[i]})).filter(m=>m.v)}
   else{const R=P.rows.length;M=P.L.map((w,i)=>{const same=P.L.filter(x=>x.date===w.date),k=same.indexOf(w),n=P.L.length,u=wk&&n===1?.5:(day(w)+.5+(same.length>1?(k-(same.length-1)/2)*.5:0))/7,row=P.rows.findIndex(x=>x.L.includes(w)),e=Math.min(1.25,w.min/60);
       return {w,t:fmtDate(w.date,{weekday:'short',day:undefined,month:undefined,year:undefined}),x:W*(.1+.8*u),n:lines(w).length,z:wk?[8.6,7.6,9.2,8.1,7.2,8.9,7.9][i%7]:9.9-3.3*(R>1?row/(R-1):.5),w:wk?.80:.86,S:U*(wk?.42*e:.15*(1-(R>1?row/(R-1):.5))+.21*e)}})}
   let sx=W*.74,best=-1;for(let u=.17;u<=.84;u+=.03){const g=Math.min(9,...M.map(m=>Math.hypot((m.x-W*u)/W*1.25,(hor-m.S-hor*.36)/U)));if(g>best){best=g;sx=W*u}}
-  const sr=W*Math.max(.018,.075*Math.sqrt(Math.min(1,P.min/60/(wk?6:yr?180:20)))),sy=hor*(.33+.07*r());sky(cx,W,H,hor,C,r,170,sx,sy,sr,P.seed);
+  const sr=Math.min(W,1080)*Math.max(.018,.075*Math.sqrt(Math.min(1,P.min/60/(wk?6:yr?180:20)))),sy=hor*(.33+.07*r());sky(cx,W,H,hor,C,r,170,sx,sy,sr,P.seed);
   await terrain(cx,W,H,hor,M,C,sx,P.seed%1000,{stop:P.stop,bot:H,far:.75,top:.5+U*.42*8.2/(W*2.6)});
   /* mist in the valley, then the woods in front of it */
   const mc=rgbHex(mix(C.far,C.sky[3],.35));cx.fillStyle=vgrad(cx,fb-U*.2,fb+U*.02,[[0,rgba(mc,0)],[.6,rgba(mc,.34)],[1,rgba(mc,.62)]]);cx.fillRect(0,fb-U*.2,W,H);
   woods(cx,W,H,fb-U*.012,U*.02,rgbHex(mix(C.near,mc,.42)),r,74,13);cx.fillStyle=vgrad(cx,fb-U*.05,fb+U*.05,[[0,rgba(mc,0)],[1,rgba(mc,.32)]]);cx.fillRect(0,fb-U*.05,W,H);woods(cx,W,H,fb+U*.03,U*.03,rgbHex(mix(C.near,C.mid,.12)),r,120,19);
   finish(cx,W,H,.08,P.seed);
-  if(wk||yr){const T=[...M].sort((a,b)=>b.S-a.S).filter((m,i,A)=>A.findIndex(o=>o.t===m.t)===i),put=[];T.forEach(m=>{const x=Math.max(46,Math.min(W-46,m.x)),y=hor-m.S-20;if(put.some(q=>Math.abs(q[0]-x)<54&&Math.abs(q[1]-y)<30))return;put.push([x,y]);cx.shadowColor=rgba(C.near,.7);cx.shadowBlur=10;say(cx,m.t,x,y,yr?23:26,500,'rgba(255,255,255,.95)','center');cx.shadowBlur=0})}return {n:M.length}}
+  if((wk||yr)&&!P.bare){const T=[...M].sort((a,b)=>b.S-a.S).filter((m,i,A)=>A.findIndex(o=>o.t===m.t)===i),put=[];T.forEach(m=>{const x=Math.max(46,Math.min(W-46,m.x)),y=hor-m.S-20;if(put.some(q=>Math.abs(q[0]-x)<54&&Math.abs(q[1]-y)<30))return;put.push([x,y]);cx.shadowColor=rgba(C.near,.7);cx.shadowBlur=10;say(cx,m.t,x,y,yr?23:26,500,'rgba(255,255,255,.95)','center');cx.shadowBlur=0})}return {n:M.length}}
 /* Bloom: one flower of fine threads. Week and month: a ring of petals for each workout, a petal for each set (or four minutes of cardio). Year: a petal for each workout */
 function silk(cx,len,wd,bend,n,c0,c1,a){ // one petal, drawn as n threads from edge to edge
   const g=cx.createLinearGradient(0,0,len,0);g.addColorStop(0,rgba(c0,0));g.addColorStop(.18,rgba(c0,a*.35));g.addColorStop(.7,rgba(c1,a*.8));g.addColorStop(1,rgba(mix(c1,'#ffffff',.45),a));cx.strokeStyle=g;
   for(let i=0;i<n;i++){const s=i/(n-1)*2-1,e=Math.abs(s);cx.globalAlpha=.45+.55*e**4;cx.beginPath();cx.moveTo(0,0);cx.bezierCurveTo(len*.3,wd*s*.55,len*.72,wd*s*1.25+bend*len*.4,len,bend*len);cx.stroke()}cx.globalAlpha=1}
 function artBloom(cx,W,H,st,P){
-  const r=rng(P.seed+5),C=P.pal,X=W/2,Y=H*(st?.41:.415),R=W*.47,yr=P.k==='year',T=x=>x<.5?mix(C.hot,C.lit,x*2):mix(C.lit,rgbHex(mix(C.far,C.sky[2],.35)),x*2-1);
+  const r=rng(P.seed+5),C=P.pal,X=W/2,Y=H*(P.bare?.5:W>H?.46:st?.41:.415),R=Math.min(W*.47,H*.45),yr=P.k==='year',T=x=>x<.5?mix(C.hot,C.lit,x*2):mix(C.lit,rgbHex(mix(C.far,C.sky[2],.35)),x*2-1);
   let g=cx.createRadialGradient(X,Y,0,X,Y,H*.7);g.addColorStop(0,rgbHex(mix(C.near,C.mid,.6)));g.addColorStop(.45,rgbHex(mix(C.near,C.sky[1],.7)));g.addColorStop(1,C.near);cx.fillStyle=g;cx.fillRect(0,0,W,H);
   cx.globalCompositeOperation='lighter';cx.lineCap='round';const n=P.L.length,mx=Math.max(...P.L.map(w=>w.min),30);
   if(yr){const O=[...P.L].sort((a,b)=>b.min-a.min);O.forEach(w=>{const f=(dn(w)-P.a+hourOf(w)/24)/P.n,len=R*Math.min(1,w.min/65),c=isHard(w)?rgbHex(mix(C.hot,'#ff6a5a',.35)):isStr(w)?C.lit:'#6fb4ff';cx.save();cx.translate(X,Y);cx.rotate(f*Math.PI*2-Math.PI/2);cx.lineWidth=.9;silk(cx,len,len*.16,.2,13,c,c,.3);cx.restore()})}
@@ -71,7 +71,7 @@ function artBloom(cx,W,H,st,P){
 /* the muscle group with the most sets in a workout */
 const mainOf=w=>{const D={};lines(w).forEach(l=>{const g=muscleOf(l.n);if(g)D[g]=(D[g]||0)+l.sets.length});return Object.keys(D).sort((a,b)=>D[b]-D[a])[0]||'str'};
 async function artTrails(cx,W,H,st,P){
-  const r=rng(P.seed+9),C=P.pal,hor=H*(st?.74:.8),side=r()<.5,ox=.22+.13*r(),X=W*(side?ox:1-ox),Y=hor*(.36+.24*r()),Rm=Math.hypot(Math.max(X,W-X),Math.max(Y,hor*.9-Y))*.95,
+  const r=rng(P.seed+9),C=P.pal,hor=H*((st?.74:.8)+(P.bare?.075:0)),side=r()<.5,ox=.22+.13*r(),X=W*(side?ox:1-ox),Y=hor*(.36+.24*r()),Rm=Math.hypot(Math.max(X,W-X),Math.max(Y,hor*.9-Y))*.95,
     /* where a trail starts is free, so each is put where the sky is in the picture; `u` keeps one day's trails together */
     spot=(R,L,u)=>{const n=180,V=[];for(let i=0;i<n*2;i++){const g=i/n*Math.PI*2,x=X+R*Math.cos(g),y=Y+R*Math.sin(g);V.push((V[i-1]||0)+(x>W*.02&&x<W*.98&&y>H*.015&&y<hor-H*.075?1:0))}const m=Math.max(1,Math.min(n-1,Math.round(L/Math.PI/2*n))),S=[];let top=0;for(let i=0;i<n;i++){const v=(V[i+m]-V[i])/m;S.push(v);if(v>top)top=v}const ok=S.map((v,i)=>v>=Math.min(.97,top-.01)?i:-1).filter(i=>i>=0);return ok[Math.floor(u*ok.length)%ok.length]/n*Math.PI*2};
   cx.fillStyle=vgrad(cx,0,hor,[[0,C.near],[.42,rgbHex(mix(C.near,C.sky[1],.85))],[.78,rgbHex(mix(C.sky[1],C.sky[2],.8))],[.93,rgbHex(mix(C.sky[2],C.sky[3],.62))],[1,rgbHex(mix(C.sky[3],C.sky[4],.3))]]);cx.fillRect(0,0,W,H);
@@ -87,7 +87,7 @@ async function artTrails(cx,W,H,st,P){
     const x=X+R*Math.cos(s+L),y=Y+R*Math.sin(s+L),z=w*2.3,g=cx.createRadialGradient(x,y,0,x,y,z);g.addColorStop(0,rgba(mix(col,'#ffffff',.6),.8));g.addColorStop(.3,rgba(col,.3));g.addColorStop(1,rgba(col,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,z,0,7);cx.fill()});
   cx.globalCompositeOperation='source-over';
   {const s=document.createElement('canvas');s.width=W;s.height=H;const x=s.getContext('2d');await terrain(x,W,H,hor*1.0,[.1,.36,.66,.92].map((u,i)=>({x:W*(u+(r()-.5)*.12),S:1350*(.05+.085*r()),z:7.6+i%2*.9,w:1.6,n:5})),{...C,sky:C.sky.map(v=>rgbHex(mix(v,C.near,.38))),far:rgbHex(mix(C.far,C.near,.4))},X>W/2?W*.2:W*.8,(P.seed+31)%1000,{stop:P.stop,bot:H,far:.3,nz:560});cx.drawImage(s,0,0)}
-  woods(cx,W,H,H*(st?.82:.875),H*.025,rgbHex(mix(C.near,C.mid,.1)),rng(P.seed+2),96,17);finish(cx,W,H,.10,P.seed);return {n:N}}
+  woods(cx,W,H,H*((st?.82:.875)+(P.bare?.065:0)),H*.025,rgbHex(mix(C.near,C.mid,.1)),rng(P.seed+2),96,17);finish(cx,W,H,.10,P.seed);return {n:N}}
 /* names beside their colours */
 /* a point of light: a wide halo that fades out and a small bright heart with no hard edge */
 function glowDot(cx,x,y,f,c){const orb=(r,S)=>{const g=cx.createRadialGradient(x,y,0,x,y,r);S.forEach(([p,v])=>g.addColorStop(p,v));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
@@ -95,13 +95,13 @@ function glowDot(cx,x,y,f,c){const orb=(r,S)=>{const g=cx.createRadialGradient(x
 function colourKey(cx,W,H,st,K){let R,f=30;for(;f>=22;f-=2){cx.font=`400 ${f}px ${FONT}`;R=[[]];let kx=72;K.forEach(k=>{const w=cx.measureText(GN[k]).width+f*2.1;if(kx+w-f*.9>W-40){kx=72;R.push([])}R[R.length-1].push([k,kx]);kx+=w});if(R.length<3)break}R.forEach((q,i)=>{const ky=H-(st?270:84)-186-46*(R.length-1-i);q.forEach(([k,x])=>{glowDot(cx,x+9,ky-f/3,f,COLS[k]);say(cx,GN[k],x+28,ky,f,500,rgbHex(mix(COLS[k],'#ffffff',.42)))})})}
 /* Aurora: a curtain of light for each muscle group and kind of cardio, brightest on the days it was trained */
 async function artAurora(cx,W,H,st,P){
-  const r=rng(P.seed+13),C=P.pal,hor=H*(st?.66:.68),T=document.createElement('canvas');T.width=W;T.height=Math.ceil(hor);const c=T.getContext('2d');
+  const r=rng(P.seed+13),C=P.pal,hor=H*(P.bare&&st?.70:st?.66:.68),T=document.createElement('canvas');T.width=W;T.height=Math.ceil(hor);const c=T.getContext('2d');
   c.fillStyle=vgrad(c,0,hor,[[0,rgbHex(mix(C.near,'#02040a',.4))],[.6,rgbHex(mix(C.near,C.sky[1],.7))],[1,rgbHex(mix(C.sky[1],C.mid,.55))]]);c.fillRect(0,0,W,hor);stars(c,W,hor,330,r);
   const D={};P.L.forEach(w=>{const x=(dn(w)-P.a+.5)/P.n,l=lines(w),add=(k,v)=>(D[k]=D[k]||[]).push([x,v]);l.forEach(e=>{const g=muscleOf(e.n);if(g)add(g,e.sets.length)});if(!l.length||!isStr(w))add(kindKey(w),w.min/3)});
   const COL=COLS,K=Object.keys(D).sort((a,b)=>D[b].reduce((s,q)=>s+q[1],0)-D[a].reduce((s,q)=>s+q[1],0)),sg=P.k==='week'?.047:P.k==='month'?.04:.02;
   const I=K.map(k=>{const A=[];for(let i=0;i<=240;i++){let v=0;D[k].forEach(([x,q])=>{v+=q*Math.exp(-(((i/240-x)/sg)**2)/2)});A.push(v)}return A}),mx=P.k==='year'?60:20,V=document.createElement('canvas');V.width=W;V.height=T.height;const v2=V.getContext('2d');v2.globalCompositeOperation='lighter';
   /* the same curtains in both formats, measured up from the shore; a taller picture only gets more sky */
-  const A9=918,lift=st?120:0;
+  const A9=Math.min(918,hor*1.02),lift=st?120:0;
   /* a curtain is a ribbon seen edge on: where it folds back over itself its rays crowd together and shine */
   K.forEach((k,j)=>{const col=COL[k],up=rgbHex(mix(col,'#7a5cff',.45)),a=r()*7,b=r()*7,e=r()*7,y0=hor-lift-A9*(.36-.22*(K.length>1?((j*.618)%1):.4)),N=1500,fo=W*(.0125+.0045*r());
     for(let i=0;i<N;i++){const t=i/N,x=W*(-.04+1.08*t)+fo*Math.sin(t*46+a)+fo*.8*Math.sin(t*19+b),u=Math.max(0,Math.min(239,x/W*240)),q=Math.min(1.1,(I[j][u|0]||0)/mx);if(q<.012)continue;
@@ -122,8 +122,8 @@ async function artAurora(cx,W,H,st,P){
   cx.fillStyle=vgrad(cx,hor-2,H,[[0,rgba(C.near,.30)],[.5,rgba(C.near,.46)],[1,rgba(C.near,.9)]]);cx.fillRect(0,hor,W,lh);
   finish(cx,W,H,.10,P.seed);
   const X=P.k==='week'?'Mon,Tue,Wed,Thu,Fri,Sat,Sun'.split(',').map((d,i)=>[d,(i+.5)/7]):P.k==='month'?[1,8,15,22,29].filter(d=>d<=P.n).map(d=>[String(d),(d-.5)/P.n]):P.rows.filter((_,i)=>i%2===0).map(q=>[fmtDate(dayStr(q.s),{day:undefined,year:undefined}),(q.s-P.a+q.c/2)/P.n]);
-  X.forEach(([s,u])=>say(cx,s,Math.max(50,Math.min(W-50,W*u)),hor+52,28,500,'rgba(240,248,250,.9)','center'));
-  colourKey(cx,W,H,st,K);return {n:K.length}}
+  if(!P.bare)X.forEach(([s,u])=>say(cx,s,Math.max(50,Math.min(W-50,W*u)),hor+52,28,500,'rgba(240,248,250,.9)','center'));
+  if(!P.bare)colourKey(cx,W,H,st,K);return {n:K.length}}
 /* Light: the body in threads of light, closest to where the work went; each spark is one set */
 async function artLight(cx,W,H,st,P){
   const A=await img(),C=P.pal,V=PARTS.map(()=>0),r=rng(P.seed+11);P.L.forEach(w=>lines(w).forEach(l=>lightOf(l.n).forEach((v,j)=>{V[j]+=v*l.sets.length})));
@@ -146,6 +146,7 @@ const dot=c=>`<i style="background:${c}"></i>`,wd3=w=>fmtDate(w.date,{weekday:'s
 /* sets by muscle group and minutes by kind of cardio, with the days they fell on */
 function totals(P){const D={},add=(k,v,w,u)=>{const d=D[k]=D[k]||{k,v:0,u,days:new Set()};d.v+=v;d.days.add(wd3(w))};P.L.forEach(w=>{const l=lines(w);l.forEach(e=>{const g=muscleOf(e.n);if(g)add(g,e.sets.length,w,'set')});if(!l.length||!isStr(w))add(kindKey(w),w.min,w,'min')});return Object.values(D).sort((a,b)=>(a.u==='min')-(b.u==='min')||b.v-a.v)}
 const COLS={...GC,hard:HARD,easy:EASY,soft:SOFT,str:PLAIN2},chips=A=>`<ul class="gkeys">${A.map(([c,a,b])=>`<li>${c?dot(c):''}<b>${a}</b><span>${b}</span></li>`).join('')}</ul>`;
+const UNIT={week:['workout','exercise'],month:['week','workout'],year:['month','workout']};
 const ART={peaks:{tip:P=>P.k==='year'?'A mountain per month, taller if busier':'A mountain per workout, taller if longer',n:'Peaks',draw:artPeaks,s:(o,P)=>P.k==='year'?`${many(P.L.length,'workout')}. Each mountain is a month.`:P.L.length===1?'One workout, one mountain.':`${P.L.length} mountains, one for each workout.`,
     read:P=>P.k==='year'?'<p>Each mountain is one month, from the first on the left to the last on the right. The height is the hours trained.</p>':`<p>Each mountain is one workout. ${P.k==='month'?'The first week is at the back and the last in front. Within a week, taller means longer.':'The height is the minutes, on the same scale every week, so you can compare weeks.'} Left is Monday, right is Sunday.</p>`+(P.k==='week'?chips(P.L.map(w=>['',wd3(w),`${Math.round(w.min)} min`])):'')},
   bloom:{tip:P=>P.k==='year'?'A petal per workout, longer for more time':'A petal per set, longer for more reps',n:'Bloom',draw:artBloom,s:(o,P)=>P.k==='year'?`${many(P.L.length,'petal')}, one for each workout.`:P.L.length===1?'One workout in bloom.':`${P.L.length} rings of petals, one for each workout.`,
@@ -156,10 +157,12 @@ const ART={peaks:{tip:P=>P.k==='year'?'A mountain per month, taller if busier':'
     read:P=>`<p>${P.k==='week'?'Read it from left to right, Monday to Sunday.':P.k==='month'?'Read it from left to right, from the 1st to the end of the month.':'Read it from left to right, from the first month to the last.'} Each colour is something you trained. It lights up on that day, and the height is how much you did: ${P.k==='year'?'60 sets, or 3 hours of cardio, around the same days':'20 sets, or an hour of cardio,'} gives full height. Dark sky is rest.</p>`+chips(totals(P).map(d=>[COLS[d.k],GN[d.k],`${d.u==='set'?many(d.v,'set'):Math.round(d.v)+' min'}${P.k==='week'?', '+[...d.days].join(', '):''}`]))},
   island:{tip:P=>'A hill per workout, bigger if longer',n:'Island',draw:artIsland,s:(o,P)=>P.L.length===1?'One workout, one small island.':`${P.L.length} hills, one for each workout.`,
     read:P=>`<p>Each hill is one workout, and a longer workout makes a bigger hill. So more training means more land. Each coast is the main muscle group of its workouts, or a kind of cardio, and is always on the same side. On each side, later workouts mostly lie closer to the sea.</p>`+chips(Object.entries(P.L.reduce((D,w)=>{const k=chiefOf(w);(D[k]=D[k]||[]).push(w.min);return D},{})).sort((a,b)=>b[1].length-a[1].length).map(([k,m])=>['',GN[k],`${many(m.length,'hill')}, ${Math.round(m.reduce((q,v)=>q+v,0))} min`]))},
-  canyon:{tip:P=>P.k==='year'?'A layer per week, thicker for more sets':P.k==='month'?'A layer per workout, thicker for more sets':'A layer per exercise, thicker for more sets',n:'Canyon',draw:artCanyon,s:(o,P)=>`${many(o.n,'layer')} of rock, one for each ${P.k==='year'?'week':P.k==='month'?'workout':P.L.some(w=>!lines(w).length)?'exercise or workout':'exercise'}.`,
-    read:P=>`<p>Rock builds up from the bottom, so the oldest layer is the lowest and the newest is at the rim. Each layer is one ${P.k==='year'?'week you trained':P.k==='month'?'workout':'exercise'}. A thicker layer means more sets, and 3 minutes of cardio count as a set. The colour is the ${P.k==='week'?'muscle group':'muscle group you trained most'}.</p>`+chips([...new Set(layersOf(P).map(l=>l.k))].map(k=>[STONE[k],GN[k],many(layersOf(P).filter(l=>l.k===k).length,'layer')]))},
+  canyon:{tip:P=>`A rock tower per ${UNIT[P.k][0]}, taller for more sets`,n:'Canyon',draw:artCanyon,s:(o,P)=>o.n===1?`One tower of rock, for one ${UNIT[P.k][0]}.`:`${o.n} towers of rock, one for each ${UNIT[P.k][0]}.`,
+    read:P=>{const T=towersOf(P),D={};T.forEach(t=>t.L.forEach(l=>D[l.k]=(D[l.k]||0)+l.v));return `<p>Each tower is one ${UNIT[P.k][0]}, and its height is the number of sets, always on the same scale. ${P.k==='week'?'':`Flat ground is a ${UNIT[P.k][0]} without training. `}Its layers are the ${UNIT[P.k][1]}s, with the first at the bottom. A thicker layer means more sets, and 3 minutes of cardio count as one. The colour is the ${P.k==='week'?'muscle group':'main muscle group of that workout'}. The low land far away is only scenery.</p>`+chips(T.map(t=>['',t.t,many(Math.round(t.v),'set')]))+chips(Object.entries(D).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[STONE[k],GN[k],many(Math.round(v),'set')]))}},
   light:{tip:P=>P.k==='year'?'The brightest muscles did the most sets':'The brightest muscles did the most sets',n:'Light',draw:artLight,ok:P=>P.sets>0,s:(o,P)=>`${many(P.sets,'spark')}, one for each set.`,
     read:P=>{const V=PARTS.map(p=>[p[0],0]);P.L.forEach(w=>lines(w).forEach(l=>lightOf(l.n).forEach((v,j)=>V[j][1]+=v*l.sets.length)));return `<p>The glow follows the number of sets: the brightest muscle did the most ${per(P)}, and one with half the sets glows half as much. Each spark is one set.</p>`+chips(V.filter(v=>v[1]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(v=>['',v[0],`${+v[1].toFixed(1)} sets`]))}}};
-async function paintArt(k,st,P,z){const W=1080,H=st?1920:1350,cv=document.createElement('canvas');z=z||1;cv.width=W*z;cv.height=H*z;const cx=cv.getContext('2d');cx.scale(z,z);cx.imageSmoothingQuality='high';const o=await ART[k].draw(cx,W,H,st,P);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
-  const y=H-(st?270:84);cx.fillStyle=vgrad(cx,y-330,y+60,[[0,rgba(P.pal.near,0)],[.62,rgba(P.pal.near,k==='peaks'?.5:k==='aurora'?.25:k==='island'||k==='canyon'?.12:.72)],[1,rgba(P.pal.near,k==='island'||k==='canyon'?.4:.94)]]);cx.fillRect(0,y-330,W,H);
+/* the shapes a picture can have. Without words it is a wallpaper: the tall one then takes the shape of a phone screen, and more pixels */
+const SHAPE=(f,bare)=>f==='wide'?[1920,1080,4/3]:f==='story'?bare?[1080,2340,1.2]:[1080,1920,1]:[1080,1350,bare?1.2:1];
+async function paintArt(k,f,P,z,bare){f=f===true?'story':f||'post';const [W,H,q]=SHAPE(f,bare),st=f==='story',cv=document.createElement('canvas');z=z||q;cv.width=Math.round(W*z);cv.height=Math.round(H*z);P={...P,stop:P.stop,bare:!!bare};const cx=cv.getContext('2d');cx.scale(z,z);cx.imageSmoothingQuality='high';const o=await ART[k].draw(cx,W,H,st,P);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;if(bare)return cv;
+  const y=H-(st?270:f==='wide'?72:84);cx.fillStyle=vgrad(cx,y-330,y+60,[[0,rgba(P.pal.near,0)],[.62,rgba(P.pal.near,k==='peaks'?.5:k==='aurora'?.25:k==='island'||k==='canyon'?.12:.72)],[1,rgba(P.pal.near,k==='island'||k==='canyon'?.4:.94)]]);cx.fillRect(0,y-330,W,H);
   say(cx,ART[k].s(o,P),72,y,34,400,'rgba(226,236,236,.88)');say(cx,P.t,68,y-62,88,300,'#ffffff');say(cx,'FitAss',W-72,y,30,600,P.pal.rim,'right');return cv}

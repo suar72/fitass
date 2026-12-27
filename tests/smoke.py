@@ -57,6 +57,10 @@ with sync_playwright() as p:
         assert page.evaluate("$('gdots').querySelector('[aria-pressed=true]').dataset.k===facing()"), 'the dots should follow the picture in view'
     page.click('#pshare')
     page.wait_for_function("document.getElementById('simg').naturalWidth===1080")
+    for shape, words, size in (('wide', 'on', 2560), ('wide', 'off', 2560), ('story', 'off', 1296)):
+        page.click(f'#swords [data-k={words}]')
+        page.click(f'#sfmt [data-k={shape}]')
+        page.wait_for_function("n=>document.getElementById('simg').naturalWidth===n&&!document.getElementById('ssave').disabled", arg=size, timeout=60000)
     page.click('#dshare [data-x]')
     page.click('[data-t=workout]')
     page.click('#wstart')
