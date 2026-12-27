@@ -95,7 +95,7 @@ function glowDot(cx,x,y,f,c){const orb=(r,S)=>{const g=cx.createRadialGradient(x
 function colourKey(cx,W,H,st,K){let R,f=30;for(;f>=22;f-=2){cx.font=`400 ${f}px ${FONT}`;R=[[]];let kx=72;K.forEach(k=>{const w=cx.measureText(GN[k]).width+f*2.1;if(kx+w-f*.9>W-40){kx=72;R.push([])}R[R.length-1].push([k,kx]);kx+=w});if(R.length<3)break}R.forEach((q,i)=>{const ky=H-(st?270:84)-186-46*(R.length-1-i);q.forEach(([k,x])=>{glowDot(cx,x+9,ky-f/3,f,COLS[k]);say(cx,GN[k],x+28,ky,f,500,rgbHex(mix(COLS[k],'#ffffff',.42)))})})}
 /* Aurora: a curtain of light for each muscle group and kind of cardio, brightest on the days it was trained */
 async function artAurora(cx,W,H,st,P){
-  const r=rng(P.seed+13),C=P.pal,hor=H*(P.bare&&st?.70:st?.66:.68),T=document.createElement('canvas');T.width=W;T.height=Math.ceil(hor);const c=T.getContext('2d');
+  const r=rng(P.seed+13),C=P.pal,hor=H*(P.bare&&st?.70:st?.66:W>H&&!P.bare?.58:.68),T=document.createElement('canvas');T.width=W;T.height=Math.ceil(hor);const c=T.getContext('2d');
   c.fillStyle=vgrad(c,0,hor,[[0,rgbHex(mix(C.near,'#02040a',.4))],[.6,rgbHex(mix(C.near,C.sky[1],.7))],[1,rgbHex(mix(C.sky[1],C.mid,.55))]]);c.fillRect(0,0,W,hor);stars(c,W,hor,330,r);
   const D={};P.L.forEach(w=>{const x=(dn(w)-P.a+.5)/P.n,l=lines(w),add=(k,v)=>(D[k]=D[k]||[]).push([x,v]);l.forEach(e=>{const g=muscleOf(e.n);if(g)add(g,e.sets.length)});if(!l.length||!isStr(w))add(kindKey(w),w.min/3)});
   const COL=COLS,K=Object.keys(D).sort((a,b)=>D[b].reduce((s,q)=>s+q[1],0)-D[a].reduce((s,q)=>s+q[1],0)),sg=P.k==='week'?.047:P.k==='month'?.04:.02;

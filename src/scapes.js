@@ -79,15 +79,15 @@ async function artIsland(cx,W,H,st,P){
 /* Canyon: a tower of rock for each workout (or week, or month), as high as its sets. Its layers are the exercises (or workouts), the oldest at the bottom, on one scale throughout */
 function towersOf(P){const short=(d,o)=>fmtDate(dayStr(d),{year:undefined,...o}),sum=A=>A.reduce((q,l)=>q+l.v,0);let T;
   if(P.k==='week')T=P.L.map(w=>{const l=lines(w).filter(e=>e.sets.length);return {t:wd3(w),L:l.length?l.map(e=>({v:e.sets.length,k:muscleOf(e.n)||'soft'})):[{v:w.min/3,k:chiefOf(w)}]}});
-  else T=P.rows.filter(q=>q.L.length).map(q=>({t:P.k==='year'?short(q.s,{day:undefined,month:'short'}):q.c>1?`${+dayStr(q.s).slice(8)}–${+dayStr(q.s+q.c-1).slice(8)}`:String(+dayStr(q.s).slice(8)),L:q.L.map(w=>({v:amount(w),k:chiefOf(w)}))}));
+  else T=P.rows.map((q,i)=>({i,t:P.k==='year'?short(q.s,{day:undefined,month:'short'}):q.c>1?`${+dayStr(q.s).slice(8)}–${+dayStr(q.s+q.c-1).slice(8)}`:String(+dayStr(q.s).slice(8)),L:q.L.map(w=>({v:amount(w),k:chiefOf(w)}))}));
   return T.map(t=>({...t,L:t.L.filter(l=>l.v>0)})).map(t=>({...t,v:sum(t.L)})).filter(t=>t.v>0)}
 /* the muscle groups as natural stone: rust, slate, mauve, sage, ochre and cream, all close to one another */
 const STONE={chest:'#a06a54',back:'#7f7a78',shoulders:'#8c6f6b',arms:'#8b8a70',legs:'#c29a6c',core:'#d9c8a4',hard:'#875848',easy:'#c0b6a2',soft:'#a3958a',str:'#ad9b82'};
 async function artCanyon(cx,W,H,st,P){
   const rest=pacer(P.stop),A=towersOf(P),n=A.length,r=rng(P.seed+41),S=daySky(P),sd=(P.seed*3.7)%180,wide=W>H,side=r()<.5?-1:1,Wb=Math.min(W,1180),F=Wb*1.42,cam=2.35,hor=H*(P.bare?(wide?.55:st?.60:.50):wide?.46:st?.435:.43),N=512;
   /* height on a fixed scale, so that two weeks, months or years can be compared */
-  const full={week:28,month:140,year:480}[P.k],room=W*.90/n,tall=(P.k==='year'?wide?.44:.31:wide?.50:.38)*Math.min(H,1350);
-  const T=A.map((t,i)=>{const z=n<4?[12.2,11.2,12.6][i%3]:[11.4,13.4,12.1,14.2][i%4],x=(W*(.05)+room*(i+.5)-W/2+(r()-.5)*room*.10)*z/F,h=Math.max(.07,Math.min(1.12,t.v/full))*tall*z/F,R=Math.min(2.0,Math.max(.50,room*z/F*(n<4?.68:n<7?.84:1.12))),LU=new Float32Array(N*3);let u=0;
+  const full={week:28,month:140,year:480}[P.k],slots=P.k==='week'?n:P.rows.length,room=W*.90/slots,tall=(P.k==='year'?wide?.44:.31:wide?.50:.38)*Math.min(H,1350);
+  const T=A.map((t,j)=>{const i=t.i??j,z=slots<4?[12.2,11.2,12.6][i%3]:[11.4,13.4,12.1,14.2][i%4],x=(W*(.05)+room*(i+.5)-W/2+(r()-.5)*room*.10)*z/F,h=Math.max(.07,Math.min(1.12,t.v/full))*tall*z/F,R=Math.min(2.0,Math.max(.50,room*z/F*(slots<4?.68:slots<7?.84:1.12))),LU=new Float32Array(N*3);let u=0;
     t.L.forEach((l,q)=>{const a=u/t.v,b=(u+=l.v)/t.v,c=mix(STONE[l.k]||STONE.str,'#a58c76',P.k==='year'?.46:.28),lift=.92+.16*((q*.618+i*.31)%1);for(let m=Math.floor(a*N);m<Math.min(N,Math.ceil(b*N));m++){const e=lift*(.82+.36*vnoise(m*h*.10,q*3.3+i*7))*(.90+.20*vnoise(m*h*.42,q+i*5));for(let k=0;k<3;k++)LU[m*3+k]=c[k]/255*e}});
     return {x,z,h,R,LU,t:t.t,a:r()*6.28,j:(r()-.5)*.08,k:3+Math.floor(r()*3)}});
   /* rubble at the foot, then cliffs with a ledge between them, and a flat top */
@@ -96,7 +96,7 @@ async function artCanyon(cx,W,H,st,P){
   const hf=(x,z)=>{const wx=vnoise(x*.8+sd,z*.8)-.5,wz=vnoise(x*.8+40,z*.8+sd)-.5,plain=.05*(vnoise(x*.7+sd,z*.7)-.3)+.018*(vnoise(x*3.1,z*3.1)-.5);let v=plain,g=null;who=-1;
     for(let i=0;i<n;i++){const t=T[i],dx=x-t.x,dz=(z-t.z)/1.35;if(Math.abs(dx)>t.R*1.35||Math.abs(dz)>t.R*1.35)continue;const px=dx+wx*t.R*.55,pz=dz+wz*t.R*.55,l=Math.hypot(px,pz)/t.R;if(l>1.12)continue;
       if(!g)g=[ridged(x*1.05+wx+sd,z*1.05+wz,4)-.45,(ridged(x*3.1+sd,z*3.1,3)-.45)*(.45+.55*sstep(24,10,z)),vnoise(x*9,z*9)-.5];
-      const d=(1-l)*1.42+.13*Math.cos(Math.atan2(pz,px)*t.k+t.a)*l+g[0]*(n>6?.42:.27)+g[1]*(n>6?.11:.085)+g[2]*.03,h=t.h*prof(d,t.j)+(d>0&&d<.45?.05*g[1]:0);if(h>v){v=h;who=i}}
+      const d=(1-l)*1.42+.13*Math.cos(Math.atan2(pz,px)*t.k+t.a)*l+g[0]*(slots>6?.42:.27)+g[1]*(slots>6?.11:.085)+g[2]*.03,h=t.h*prof(d,t.j)+(d>0&&d<.45?.05*g[1]:0);if(h>v){v=h;who=i}}
     const e=Math.abs(z-riv(x));if(who<0)v-=.05*sstep(.5,.15,e);
     /* only scenery: low land very far away */
     if(z>26)v=Math.max(v,sstep(26,40,z)*(.25+1.0*sstep(.42,.62,ridged(x*.045+sd,z*.05,4))+.12*ridged(x*.3,z*.3,3)));return v};
