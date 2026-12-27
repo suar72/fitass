@@ -110,7 +110,7 @@ let sart='peaks',sfmt='post',shotN=0,dl=null,lastPic=null,galKey='',gk='week',gi
 /* `gi` counts back from the latest week or month with a workout in it */
 async function gallery(){const ids=periodsOf(gk);gi=Math.max(0,Math.min(ids.length-1,gi));const id=ids[ids.length-1-gi],key=[gk,id,wo.length,dayStr(Math.floor(nowNo()))].join();
   segs('gper',[['week','Week'],['month','Month'],['year','Year']],gk,k=>{if(k===gk)return;gk=k;gi=0;gallery()});
-  if(key===galKey)return;galKey=key;GP=period(gk,id);
+  if(key===galKey)return;galKey=key;GP=period(gk,id);GP.stop=()=>key!==galKey;
   $('gdate').textContent=gk==='year'?'Last 12 months':GP.t;$('gprev').disabled=gi>=ids.length-1;$('gnext').disabled=gi<1;['gprev','gnext'].forEach(i=>$(i).style.visibility=gk==='year'?'hidden':'');
   const g=$('gal'),K=Object.keys(ART).filter(k=>!ART[k].ok||ART[k].ok(GP)),was=[...g.children].map(b=>b.dataset.a).join();
   if(was!==K.join())g.innerHTML=K.map(k=>`<button data-a="${k}"></button>`).join('');
@@ -118,7 +118,8 @@ async function gallery(){const ids=periodsOf(gk);gi=Math.max(0,Math.min(ids.leng
   readOut(true);
   /* the picture in view first */
   const f=facing(),B=[...g.children].sort((a,b)=>(b.dataset.a===f)-(a.dataset.a===f)),P=GP;
-  for(const b of B){await new Promise(ok=>setTimeout(ok,20));if(key!==galKey)return;try{const c=await paintArt(b.dataset.a,false,P,.7);if(key!==galKey)return;b.replaceChildren(c)}catch(e){b.textContent='The picture could not be drawn.'}}}
+  B.forEach(b=>b.firstChild&&b.firstChild.classList&&b.firstChild.classList.add('old'));
+  for(const b of B){await new Promise(ok=>setTimeout(ok,20));if(key!==galKey)return;try{const c=await paintArt(b.dataset.a,false,P,.7);if(key!==galKey)return;b.replaceChildren(c)}catch(e){if(key!==galKey)return;b.textContent='The picture could not be drawn.'}}}
 const facing=()=>{const g=$('gal'),B=[...g.children],x=g.scrollLeft;if(x>8&&x>=g.scrollWidth-g.clientWidth-8)return B[B.length-1].dataset.a;return B.map(b=>[Math.abs(b.offsetLeft-B[0].offsetLeft-x),b.dataset.a]).sort((a,b)=>a[0]-b[0])[0][1]};
 let readKey='';
 function readOut(force){if(!GP||!$('gal').children.length)return;const k=facing();if(k===readKey&&force!==true)return;readKey=k;$('gread').innerHTML=`<h3>How to read ${ART[k].n}</h3>${ART[k].read(GP)}`}

@@ -36,14 +36,14 @@ with sync_playwright() as p:
     page.evaluate("pday=dayNo(wo.filter(w=>w.log).pop().date);mapCard()")
     assert page.evaluate("pstate.some(x=>x.s==='worked')"), 'the last session should show on the muscle map'
     assert page.evaluate("wo.flatMap(lines).every(l=>musOf(l.n).length)"), 'an example exercise has no muscle'
-    page.wait_for_function("document.querySelectorAll('#gal canvas').length===5")
+    page.wait_for_function("document.querySelectorAll('#gal canvas').length===5",timeout=40000)
     first = page.evaluate("$('gal').querySelector('canvas').toDataURL()")
     page.click('#gprev')
-    page.wait_for_timeout(1500)
+    page.wait_for_function("document.querySelectorAll('#gal canvas').length===$('gal').children.length&&!document.querySelector('#gal canvas.old')",timeout=40000)
     assert page.evaluate("$('gal').querySelector('canvas').toDataURL()") != first, 'two weeks should not share a picture'
     for k in ['month', 'year']:
         page.click(f'#gper [data-k={k}]')
-        page.wait_for_timeout(1800)
+        page.wait_for_function("document.querySelectorAll('#gal canvas').length===$('gal').children.length&&!document.querySelector('#gal canvas.old')",timeout=40000)
         assert page.evaluate("[...document.querySelectorAll('#gal button')].every(b=>b.querySelector('canvas'))"), k
     for i in range(5):
         page.evaluate("i=>{const g=$('gal');g.scrollLeft=g.children[i].offsetLeft-g.children[0].offsetLeft}", i)
