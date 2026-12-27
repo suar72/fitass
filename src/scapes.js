@@ -15,7 +15,7 @@ function hillsOf(P,W){const base=W*({week:.150,month:.078,year:.0262}[P.k]),M=[]
 /* a height field seen from a height, like a photograph from a plane: `hf` gives the land, `paint` its colour; far slopes sink into the air */
 async function relief(cx,W,H,o,rest){
   const q=Math.min(1.12,(cx.getTransform().a||1)*1.3),w=Math.round(W*q),h=Math.round(H*q),{hor,F,cam,z0,z1,nz,side}=o,Z=new Float32Array(nz),hs=new Float32Array(w*nz);
-  for(let k=0;k<nz;k++)Z[k]=z0*Math.pow(z1/z0,k/(nz-1));
+  {const m=o.split?Math.round(nz*o.split[1]):nz,ze=o.split?o.split[0]:z1;for(let k=0;k<nz;k++)Z[k]=k<m?z0*Math.pow(ze/z0,k/(m-1)):ze*Math.pow(z1/ze,(k-m+1)/(nz-m))}
   for(let k=0;k<nz;k++){await rest();const z=Z[k];for(let i=0;i<w;i++)hs[k*w+i]=o.hf((i/q-W/2)*z/F,z)}
   const T=document.createElement('canvas');T.width=w;T.height=h;const g=T.getContext('2d'),im=g.createImageData(w,h),D=im.data,L=o.L,s0=new Float32Array(w),s1=new Float32Array(w),yT=new Float32Array(w).fill(h+1),pl=new Float32Array(w*3),out=[0,0,0],p={};
   for(let k=0;k<nz-1;k++){if(k%4===0)await rest();const z=Z[k],dz=Z[k+1]-z,dx=z/F/q,sl=dx*o.sl;let m=-9;
@@ -37,43 +37,57 @@ async function erode(E,n,drops,r,rest,m0,o){const N2=m0||n,O=o||{},CAP=O.cap||5.
       if(sd>cp||dh>0){const q=dh>0?Math.min(dh,sd):(sd-cp)*.25;sd-=q;E[k]+=q*(1-u)*(1-v);E[k+1]+=q*u*(1-v);E[k+n]+=q*(1-u)*v;E[k+n+1]+=q*u*v}
       else{const q=Math.min((cp-sd)*.28,-dh);for(const [z,g] of B)E[k+z]-=q*g;sd+=q}
       sp=Math.sqrt(Math.max(.01,sp*sp-dh*60));wa*=.985;if(h1<=0)break}}}
+/* what a low sun does to a whole map: the height of the shadow over each place, and how closed in it is */
+async function bake(V,gw,gh,C,side,kz,fall,near,deep,rest){const SH=new Float32Array(gw*gh),AO=new Float32Array(gw*gh),sl=fall/C*Math.hypot(1,kz);
+  for(let q=0;q<gw;q++){const i=side>0?gw-1-q:q,p=i+side;for(let j=0;j<gh;j++){let m=-1;if(q){const t=Math.max(0,Math.min(gh-1.01,j+kz)),b=t|0,f=t-b,k=b*gw+p;m=Math.max(V[k]*(1-f)+V[k+gw]*f,SH[k]*(1-f)+SH[k+gw]*f)-sl}SH[j*gw+i]=m}if(q%60===0)await rest()}
+  const B=Float32Array.from(V),t=new Float32Array(Math.max(gw,gh)),R=Math.round(C*near),pass=(s,d,n)=>{let a=0,c=0;for(let i=-R;i<n;i++){if(i+R<n){a+=B[s+(i+R)*d];c++}if(i-R-1>=0){a-=B[s+(i-R-1)*d];c--}if(i>=0)t[i]=a/c}for(let i=0;i<n;i++)B[s+i*d]=t[i]};
+  for(let u=0;u<2;u++){for(let j=0;j<gh;j++)pass(j*gw,1,gw);await rest();for(let i=0;i<gw;i++)pass(i,gw,gh);await rest()}for(let k=0;k<V.length;k++)AO[k]=Math.max(0,Math.min(1,(B[k]-V[k])*deep+.18));return [SH,AO]}
 /* the same sky as the other pictures, by day: quiet, and pale where it meets the land */
 const daySky=P=>({top:mix2(P.pal.sky[1],'#5f7f97',.66),mid:mix2(P.pal.sky[2],'#9db2c0',.70),low:mix2(P.pal.sky[4],'#e6ddd2',.62)});
 async function artIsland(cx,W,H,st,P){
-  const rest=pacer(P.stop),Wm=Math.min(W,1080),M=hillsOf(P,Wm),r=rng(P.seed+77),yr=P.k==='year',S=daySky(P),seed=P.seed%97,side=-1;
-  /* the island on its own map, 1 unit wide, worn by rain */
+  const rest=pacer(P.stop),Wm=1080,M=hillsOf(P,Wm),r=rng(P.seed+77),wide=W>H,yr=P.k==='year',S=daySky(P),sd=P.seed%97,side=r()<.5?-1:1;
+  /* from a helicopter, late in the day */
+  const F=Wm*1.56*(wide?1.2:1),cam=5.9,zc=20,hor=H*(P.bare?(st?.30:wide?.10:.14):st?.155:wide?.055:.105),span=17.2,n=500,C=n/span,pu=span/(Wm*1.06);
   let a=1e9,b=-1e9,c=1e9,d=-1e9;M.forEach(m=>{a=Math.min(a,m.x-m.s);b=Math.max(b,m.x+m.s);c=Math.min(c,m.y-m.s);d=Math.max(d,m.y+m.s)});
-  const n=400,span=Wm*1.02,f=Math.min(1,Wm*.74/(b-a),Wm*.80/(d-c)),E=new Float32Array(n*n),U=span/n,big=Math.max(...M.map(m=>m.s))*f;M.forEach(m=>{m.x=((m.x-(a+b)/2)*f+span/2)/U;m.y=((m.y-(c+d)/2)*f+span/2)/U;m.s*=f/U});
-  const wob=Math.max(9,big/U*.55),fr=1/Math.max(16,Math.min(46,big/U*1.15)),B=new Float32Array(n*n),K=new Float32Array(n*n);
-  for(const m of M){const R=m.s*2.6,hi=.55+.45*m.s*U/big,x0=Math.max(0,Math.floor(m.x-R)),x1=Math.min(n-1,Math.ceil(m.x+R)),y0=Math.max(0,Math.floor(m.y-R)),y1=Math.min(n-1,Math.ceil(m.y+R));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=((x-m.x)**2+(y-m.y)**2)/(m.s*m.s),e=hi*Math.exp(-t*1.05),p=hi*Math.exp(-t*2.6),k=y*n+x;B[k]+=e*e;if(p>K[k])K[k]=p}}
-  await rest();const bi=(A,x,y)=>{x=Math.max(0,Math.min(n-1.01,x));y=Math.max(0,Math.min(n-1.01,y));const i=x|0,j=y|0,u=x-i,v=y-j,k=j*n+i;return (A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+n]*(1-u)+A[k+n+1]*u)*v};
-  for(let y=0;y<n;y++){if(y%20===0)await rest();for(let x=0;x<n;x++){const X=x*fr+seed,Y=y*fr+seed*.7,w1=vnoise(X*.9,Y*.9)-.5+.5*(vnoise(X*2.1,Y*2.1+9)-.5)+.28*(vnoise(X*4.7,Y*4.7+3)-.5)+.16*(vnoise(X*10,Y*10+3)-.5),w2=vnoise(X*.9+31,Y*.9+17)-.5+.5*(vnoise(X*2.1+7,Y*2.1+40)-.5)+.28*(vnoise(X*4.7+5,Y*4.7+60)-.5)+.16*(vnoise(X*10+5,Y*10+60)-.5),e=Math.sqrt(bi(B,x+w1*wob*1.7,y+w2*wob*1.7))-.36,p=bi(K,x+w1*wob*.8,y+w2*wob*.8);
-    E[y*n+x]=e<=0?e*.5:sstep(0,.34,e)*(Math.min(e,.5)*.30+p*(.40+.62*ridged(X*.8+w1*.5,Y*.8+w2*.5,5)))+e*.05}}
-  await erode(E,n,yr?52000:60000,r,rest);
-  /* seen from the south, from a plane */
-  const F=Wm*1.75*(W>H?1.12:1),cam=P.bare&&st?10.4:7.4,zc=14,sc=9.7/n,hor=H*(P.bare?.5:st?.41:W>H?.39:.415)-cam*F/zc,up=(yr?.36:.74)*Math.min(1.2,.62+big/Wm*2.6),mx=(x,z)=>[(x/sc)+n/2,n/2-(z-zc)/sc];
-  const sun=unit(dayTint(P,'#ffe7c6',.22)),amb=unit(mix2(S.mid,'#8fa3b8',.4)),hz=unit(mix2(S.low,S.mid,.45)),low=unit(S.low),deep=unit('#17394a'),shal=unit('#4f8583'),forest=unit('#36472f'),wood2=unit('#4d5b3a'),dry=unit('#8b8560'),rock=unit('#7d7466'),sand=unit('#c4b28f'),L=[side*.76,.52,.24],nt=[0,0,0],mw=Math.ceil(W/6)+2,MK=new Uint8Array(mw*(Math.ceil(H/6)+2));let q0,q1,n1,n2,n3,sea,shore,dep,rug;
-  const paint=(p,o)=>{const f1=1-Math.exp(-Math.max(0,p.z-11)*.030);
-    if(sea){const fres=Math.min(1,Math.max(0,.10+.62*Math.pow(sstep(9,46,p.z),.9))),gl=1+.10*(n1-.5)+.16*(n3-.5);for(let c=0;c<3;c++){let v=(deep[c]+(shal[c]-deep[c])*dep)*(.80+.25*n2)*gl;v+=(hz[c]-v)*fres*(.86+.28*(n3-.5));v+=(.90-v)*shore;v+=(hz[c]-v)*f1*.75;o[c]=v}return}
-    MK[(p.y/6|0)*mw+(p.px/6|0)]=1;const shd=1-.80*sstep(-.02,.16,p.sh-p.alt),li=p.lit*shd,st0=1-p.up,bare=sstep(.30,.56,st0+.22*(n1-.5)+.14*(n2-.5))*.9,be=1-sstep(.012,.035,p.v+.016*(n2-.5)),dr=sstep(.42,.74,n1*.55+n2*.45)*.62;
-    for(let c=0;c<3;c++){let al=forest[c]+(wood2[c]-forest[c])*n2;al+=(dry[c]-al)*dr;al+=(rock[c]*(.86+.3*n2)-al)*bare*.72;al+=(sand[c]-al)*be;al*=1+(1-bare)*(1-be)*.62*(rug-.5);let v=al*(amb[c]*(.46+.34*p.up)+sun[c]*li*1.22);v+=(hz[c]-v)*Math.min(1,f1*1.0+.05);o[c]=v}};
-  const pre=p=>{const [u,t]=mx(p.x,p.z);q0=u;q1=t;const x=p.x,z=p.z;n1=.6*vnoise(x*1.7+seed,z*1.7)+.4*vnoise(x*4.1+3,z*4.1+seed);n2=.6*vnoise(x*8+z*3,z*8-x*3)+.4*vnoise(x*17-z*6,z*17+x*6);const e=u>1&&t>1&&u<n-2&&t<n-2?bi(E,u,t):-.2;sea=p.v<=0;
-    if(sea){n3=.55*vnoise(x*6+z*1.2,z*22)+.45*vnoise(x*15,z*48+7);dep=sstep(-.075,-.004,e)*.62*(.7+.6*(n2-.2));const dd=-e+.010*(n1-.5);shore=(sstep(.0115,.001,dd)*sstep(.28,.62,n2)*.85+.30*sstep(.004,.0,Math.abs(dd-.022-.010*n1))*sstep(.5,.75,n1))}
-    else rug=.5*vnoise(x*34+z*11,z*34-x*11)+.5*vnoise(x*71-z*20,z*71+x*20)};
-  cx.fillStyle=S.low;cx.fillRect(0,0,W,H);
-  await relief(cx,W,H,{hor,F,cam,z0:cam*F/(H*1.01-hor),z1:hor<-H*.17?44:cam*F/-hor*1.03,nz:900,side,sl:.62,L,pre,paint,hf:(x,z)=>{const [u,t]=mx(x,z);if(u<1||t<1||u>n-3||t>n-3)return 0;const e=bi(E,u,t);return e<=0?0:e*up+(sstep(.03,.09,e)*.020*(vnoise(x*30,z*30)+.6*vnoise(x*61+4,z*61)-.8))}},rest);
-  /* the distance melts into the air, and thin mist lies on the water around the island */
-  cx.fillStyle=vgrad(cx,0,H*.30,[[0,rgba(S.low,.55)],[.5,rgba(S.low,.16)],[1,rgba(S.low,0)]]);cx.fillRect(0,0,W,H*.30);
-  const at=(u,t,v)=>{const x=(u-n/2)*sc,z=zc-(t-n/2)*sc;return [W/2+x*F/z,hor+(cam-(v||0))*F/z]},[,yb]=at(n/2,n*.16),[,yf]=at(n/2,n*.80);clouds(cx,W,-H*.08,Math.max(H*.10,yb),mix2(S.low,'#ffffff',.3),'#ffffff',W*.3,P.seed+31,.42);
-  const dk=mix2('#0c2530',P.pal.near,.3);cx.fillStyle=vgrad(cx,H*.60,H,[[0,rgba(dk,0)],[.5,rgba(dk,P.bare?.12:.55)],[1,rgba(dk,P.bare?.3:.93)]]);cx.fillRect(0,H*.60,W,H);finish(cx,W,H,.10,P.seed);
+  const f=Math.min(1,Wm*.68/(b-a),Wm*.76/(d-c));M.forEach(m=>{m.x=((m.x-(a+b)/2)*f*pu+span/2)*C;m.y=((m.y-(c+d)/2)*f*pu+span/2)*C;m.s*=f*pu*C;m.h=m.s/C*(yr?.52:.66);m.a=r()*6.28});
+  const big=Math.max(...M.map(m=>m.s)),B=new Float32Array(n*n),K=new Float32Array(n*n),E=new Float32Array(n*n),fr=1/Math.max(30,Math.min(74,big*1.05)),wob=Math.max(13,big*.50);
+  for(const m of M){const R=m.s*2.7,x0=Math.max(0,Math.floor(m.x-R)),x1=Math.min(n-1,Math.ceil(m.x+R)),y0=Math.max(0,Math.floor(m.y-R)),y1=Math.min(n-1,Math.ceil(m.y+R));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x-m.x,dy=y-m.y,l=Math.hypot(dx,dy)/m.s,an=Math.atan2(dy,dx),sp=1+(.26*Math.cos(an*3+m.a+l*1.4)+.15*Math.cos(an*5+m.a*2.3-l))*Math.min(1,l*1.8),e=Math.exp(-l*l*1.05),p=m.h*Math.exp(-Math.pow(l/sp,1.24)*1.55),k=y*n+x;B[k]+=e*e;if(p>K[k])K[k]=p}}
+  await rest();const bi=(A,x,y)=>{x=x<0?0:x>n-1.01?n-1.01:x;y=y<0?0:y>n-1.01?n-1.01:y;const i=x|0,j=y|0,u=x-i,v=y-j,k=j*n+i;return (A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+n]*(1-u)+A[k+n+1]*u)*v};
+  /* how far inland a place is: the middle of a large island stands higher */
+  const I=new Float32Array(n*n);{const t=new Float32Array(n),R=Math.round(C*(yr?1.25:.8));for(let k=0;k<I.length;k++)I[k]=B[k]>.13?1:0;const pass=(s,d)=>{let a=0;for(let i=-R;i<n;i++){if(i+R<n)a+=I[s+(i+R)*d];if(i-R-1>=0)a-=I[s+(i-R-1)*d];if(i>=0)t[i]=a/(2*R+1)}for(let i=0;i<n;i++)I[s+i*d]=t[i]};for(let u=0;u<2;u++)for(let i=0;i<n;i++){pass(i*n,1);pass(i,n)}}
+  for(let y=0;y<n;y++){if(y%20===0)await rest();for(let x=0;x<n;x++){const X=x*fr+sd,Y=y*fr+sd*.7,w1=vnoise(X*.8,Y*.8)-.5+.5*(vnoise(X*1.9,Y*1.9+9)-.5)+.28*(vnoise(X*4.3,Y*4.3+3)-.5)+.17*(vnoise(X*9.7,Y*9.7+3)-.5),w2=vnoise(X*.8+31,Y*.8+17)-.5+.5*(vnoise(X*1.9+7,Y*1.9+40)-.5)+.28*(vnoise(X*4.3+5,Y*4.3+60)-.5)+.17*(vnoise(X*9.7+5,Y*9.7+60)-.5),
+      e=Math.sqrt(bi(B,x+w1*wob*1.6,y+w2*wob*1.6))-.36,up=bi(I,x+w1*wob*.6,y+w2*wob*.6),p=bi(K,x+w1*wob*.62,y+w2*wob*.62),rg=ridged(X*.75+w1*.5,Y*.75+w2*.5,5);
+      E[y*n+x]=e<=0?e*.6:sstep(0,.26,e)*(p*(.80+.42*(rg-.25))+(yr?1.15:.34)*sstep(.50,1,up)*(.40+1.0*rg))+.05*Math.min(1,e*9)*(.5+rg)}}
+  await erode(E,n,yr?62000:56000,r,rest,n,{cap:7.5,steps:54});
+  const mx=(x,z)=>[(x)*C+n/2,n/2-(z-zc)*C],smooth=(u,t)=>.4*bi(E,u,t)+.15*(bi(E,u-.65,t)+bi(E,u+.65,t)+bi(E,u,t-.65)+bi(E,u,t+.65));
+  /* rows run away from the camera in the light map */
+  const V=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)V[j*n+i]=Math.max(0,E[(n-1-j)*n+i]);const [SH,AO]=await bake(V,n,n,C,side,.10,.44,.42,1.35,rest),map=(A,u,t)=>bi(A,u,n-1-t);
+  const sun=unit(dayTint(P,'#ffcb92',.28)),amb=unit(mix2('#7f97bd',S.mid,.35)),glow=unit(mix2(mix2(S.low,dayTint(P,'#ffdcb4',.2),.4),S.mid,.34)),hz=unit(mix2(S.mid,mix2(S.low,'#8ea3c4',.45),.6)),sky1=unit(mix2(S.mid,S.top,.45)),deep=unit('#0e2a3a'),shal=unit('#3f7c7a'),forest=unit('#2b3827'),leaf=unit('#465237'),grass=unit('#74704c'),rock=unit('#5c5348'),sand=unit('#b09a78'),LD=[side*.80,.44,-.04],gx=side*W*.40;
+  let e,sh,ao,sea,n1,n2,n3,n4,ru,cs;
+  const pre=p=>{const {x,z}=p,[u,t]=mx(x,z),on=u>1&&t>1&&u<n-2&&t<n-2;e=on?bi(E,u,t):-.3;sh=on?map(SH,u,t):-1;ao=on?map(AO,u,t):.1;sea=p.v<=.0005;n1=.6*vnoise(x*1.3+sd,z*1.3)+.4*vnoise(x*3.7+3,z*3.7+sd);cs=sstep(.42,.70,vnoise(x*.16+sd,z*.12+3));
+    if(!sea){n2=.55*vnoise(x*9+z*3,z*9-x*3)+.45*vnoise(x*21-z*7,z*21+x*7);ru=.5*vnoise(x*29+z*9,z*29-x*9)+.5*vnoise(x*67-z*19,z*67+x*19)}};
+  /* the water is worked out for every point of the picture: long swell with smaller waves on it, seen as slopes that catch the light */
+  const water=p=>{const z=Math.min(1100,cam*F/Math.max(1,p.y-hor)),x=(p.px-W/2)*z/F,k=sstep(17,30,z),q=x*.35*side+z,far=1/(1+z*.012);p.z=z;n2=vnoise(q*2.1+x*.25,x*.55+sd)-.5;n3=(ridged(x*1.9+z*.7,z*3.6+sd,3)-.45)*(1-.6*sstep(26,60,z));
+    const near=k<1?vnoise(x*13+z*4,z*24)-.5+.7*(vnoise(x*31-z*8,z*55)-.5):0,sx=p.px*.16+p.y*.05,yy=p.y*.62,away=k>0?vnoise(sx,yy)-.5+.7*(vnoise(sx*2.6-yy*.3,yy*1.9)-.5):0;n4=near*(1-k)+away*k;ru=(.55*n2+.55*n3+.50*n4)*(k?1-k*(1-Math.max(.45,far)):1)};
+  const paint=(p,o)=>{if(sea)water(p);const air=1-Math.exp(-(Math.max(0,p.z-15)*.013+Math.max(0,p.z-34)*.020));
+    if(sea){const fres=Math.min(1,.06+.80*Math.pow(sstep(7,120,p.z),.55)+ru*.22),dd=-e+.012*(n1-.5),lee=1-.55*sstep(0,.30,sh),shal2=sstep(.085,.0,dd)*.60,surf=sstep(.040+.030*n1,.004,dd)*sstep(.24,.50,.5+n4*.7+n3*.4)+.35*sstep(.006,0,Math.abs(dd-.030-.016*n1))*sstep(.50,.72,n1),X=(p.px-W/2-gx)/(W*.26),path=Math.exp(-X*X)*sstep(5,30,p.z),gl=Math.pow(Math.max(0,.50+ru*1.25),5)*path*2.3*lee;
+      for(let c=0;c<3;c++){let v=(deep[c]+(shal[c]-deep[c])*shal2)*(1+.55*ru)*(.62+.38*lee)*(1-.16*cs);const m=sky1[c]+(glow[c]-sky1[c])*sstep(30,240,p.z);v+=(m*(.90+.35*ru)-v)*fres*(.55+.45*lee);v+=sun[c]*gl;v+=((.62*amb[c]+.40*sun[c]*lee)-v)*Math.min(1,surf*.85);v+=(hz[c]+(glow[c]-hz[c])*sstep(40,260,p.z)-v)*air;o[c]=v}return}
+    const shd=1-.95*sstep(-.015,.10,sh-p.alt),li=p.lit*shd*(1-.22*cs),st0=1-p.up,bare=sstep(.42,.66,st0+.30*(n1-.5)+.30*(n2-.5)),be=(1-sstep(.018,.045,p.v+.022*(n2-.5)))*sstep(.42,.60,n1),wetrock=1-sstep(.02,.075,p.v),dr=sstep(.45,.72,n1*.6+n2*.4)*.55+.25*sstep(.6,1.8,p.v),sk=(.26+.44*p.up)*(1-.66*ao),al0=p.x*.7+p.z*.7,rx=(1+.55*(vnoise(al0*10+sd,p.alt*13+al0*2)-.5)+.55*(vnoise(al0*31-p.alt*9,p.alt*38)-.5))*(.80+.40*vnoise(al0*2.2,p.alt*26+n1*3)),vein=sstep(.50,.66,vnoise(al0*14+3,p.alt*5+sd))*.55;
+    for(let c=0;c<3;c++){let al=forest[c]+(leaf[c]-forest[c])*sstep(.35,.7,n2);al+=(grass[c]-al)*dr;al*=1+.95*(ru-.5)*(1-bare);al+=(rock[c]*(.72+.60*n2)*rx-al)*bare*(1-vein)*.92;al+=(rock[c]*.55-al)*wetrock*(1-be)*.7;al+=(sand[c]-al)*be;let v=al*(amb[c]*sk*1.55+sun[c]*li*2.15+sun[c]*.08*(1-ao));v+=(hz[c]+(glow[c]-hz[c])*.25-v)*Math.min(1,air*1.7+.10*sstep(1.1,0,p.alt));o[c]=v}};
+  /* a frame cut from a tall sky: only the pale part near the sea shows */
+  const y0=Math.min(0,hor-Math.max(W,H)*.34);cx.fillStyle=vgrad(cx,y0,hor*1.02,[[0,S.top],[.42,mix2(S.top,S.mid,.7)],[.78,mix2(S.mid,rgbHex(glow.map(v=>Math.round(v*255))),.42)],[1,rgbHex(glow.map(v=>Math.round(v*255)))]]);cx.fillRect(0,0,W,H);clouds(cx,W,y0,hor*.97,mix2(S.low,'#ffffff',.1),dayTint(P,'#fff1e0',.2),side>0?W*.85:W*.15,P.seed+3,.55);
+  await relief(cx,W,H,{hor,F,cam,z0:cam*F/(H*1.01-hor),z1:1100,split:[29.5,.80],nz:980,side,sl:.36,L:LD,pre,paint,hf:(x,z)=>{const [u,t]=mx(x,z);if(u<1||t<1||u>n-3||t>n-3)return 0;const e=smooth(u,t);if(bi(E,u,t)<=0||e<=0)return 0;return e+sstep(.03,.12,e)*(.055*(ridged(x*3.1+sd,z*3.1,3)-.45)+.020*(vnoise(x*24,z*24)+.6*vnoise(x*55+4,z*55)-.8))}},rest);
+  const at=(u,t,v)=>{const x=(u-n/2)/C,z=zc-(t-n/2)/C;return [W/2+x*F/z,hor+(cam-(v||0))*F/z]};
+  const dk=mix2('#0a1a24',P.pal.near,.35),zz=P.bare?.4:1;cx.fillStyle=vgrad(cx,H*.60,H,[[0,rgba(dk,0)],[.5,rgba(dk,.52*zz)],[1,rgba(dk,.93*zz)]]);cx.fillRect(0,H*.60,W,H);
+  {const g=cx.createRadialGradient(W/2,H*.42,Math.min(W,H)*.45,W/2,H*.45,Math.hypot(W,H)*.62);g.addColorStop(0,rgba(dk,0));g.addColorStop(1,rgba(dk,.20));cx.fillStyle=g;cx.fillRect(0,0,W,H)}finish(cx,W,H,.13,P.seed);
   /* the names stand in the water, off their own coast */
-  const by={};M.forEach(m=>{const o=by[m.k]=by[m.k]||{k:m.k,x:0,y:0,v:0},v=m.s*m.s;o.x+=m.x*v;o.y+=m.y*v;o.v+=v});const put=[],land=(x,y)=>MK[(y/6|0)*mw+(x/6|0)];
-  if(!P.bare)Object.values(by).sort((a,b)=>b.v-a.v).forEach(o=>{cx.font=`500 27px ${FONT}`;const tw=cx.measureText(GN[o.k]).width,aa=SIDE.indexOf(o.k)/SIDE.length*Math.PI*2-Math.PI/2+.2;let best=null;
-    const [x0,y0]=at(o.x/o.v,o.y/o.v),fl=cam/zc;
-    for(const da of [0,.25,-.25,.5,-.5,.8,-.8,1.15,-1.15])for(let R=0;R<W;R+=8){const x=x0+R*Math.cos(aa+da),y=y0+R*Math.sin(aa+da)*fl*1.3;if(x-tw/2<34||x+tw/2>W-34||y<54||y>H*(st?.68:.735))break;let hit=false;
-      for(let k=0;k<=8&&!hit;k++)for(const dy of [-26,-13,0,11])if(land(x-tw/2-8+(tw+16)*k/8,y+9+dy)){hit=true;break}
-      if(hit||put.some(p=>Math.abs(p.x-x)<(p.w+tw)/2+22&&Math.abs(p.y-y)<44))continue;const cost=R+Math.abs(da)*90;if(!best||cost<best.cost)best={x,y,w:tw,cost};break}
-    if(best){put.push(best);cx.shadowColor='rgba(8,34,46,.6)';cx.shadowBlur=10;say(cx,GN[o.k],best.x,best.y+9,27,500,'rgba(246,248,244,.94)','center');cx.shadowBlur=0}});
+  if(!P.bare){const q=6,mw=Math.ceil(W/q)+2,MK=new Uint8Array(mw*(Math.ceil(H/q)+2)),by={};for(let j=0;j<n;j+=2)for(let i=0;i<n;i+=2){const v=E[j*n+i];if(v>0){const [x,y0]=at(i,j,v),[,y1]=at(i,j,0);for(let y=y0;y<=y1;y+=q)if(x>0&&x<W&&y>0&&y<H)MK[(y/q|0)*mw+(x/q|0)]=1}}
+    const land=(x,y)=>MK[(y/q|0)*mw+(x/q|0)]||MK[(y/q|0)*mw+(x/q|0)+1],put=[],fl=cam/zc;M.forEach(m=>{const o=by[m.k]=by[m.k]||{k:m.k,x:0,y:0,v:0},v=m.s*m.s;o.x+=m.x*v;o.y+=m.y*v;o.v+=v});
+    Object.values(by).sort((a,b)=>b.v-a.v).forEach(o=>{cx.font=`500 27px ${FONT}`;const tw=cx.measureText(GN[o.k]).width,aa=SIDE.indexOf(o.k)/SIDE.length*Math.PI*2-Math.PI/2+.2,[x0,y0]=at(o.x/o.v,o.y/o.v);let best=null;
+      for(const da of [0,.25,-.25,.5,-.5,.8,-.8,1.15,-1.15])for(let R=0;R<W;R+=8){const x=x0+R*Math.cos(aa+da),y=y0+R*Math.sin(aa+da)*fl*1.9;if(x-tw/2<34||x+tw/2>W-34||y<hor+44||y>H*(st?.68:.735))break;let hit=false;
+        for(let k=0;k<=8&&!hit;k++)for(const dy of [-26,-13,0,11])if(land(x-tw/2-8+(tw+16)*k/8,y+9+dy)){hit=true;break}
+        if(hit||put.some(p=>Math.abs(p.x-x)<(p.w+tw)/2+22&&Math.abs(p.y-y)<44))continue;const cost=R+Math.abs(da)*90;if(!best||cost<best.cost)best={x,y,w:tw,cost};break}
+      if(best){put.push(best);cx.shadowColor='rgba(8,24,36,.75)';cx.shadowBlur=11;say(cx,GN[o.k],best.x,best.y+9,27,500,'rgba(250,248,242,.96)','center');cx.shadowBlur=0}})}
   return {n:M.length}}
 
 /* Canyon: a summit for each workout (or week, or month), as high as its sets. The rock itself is laid down in order: a layer for each exercise (or workout), the oldest at the bottom, as thick as its sets */
@@ -105,9 +119,7 @@ async function artCanyon(cx,W,H,st,P){
   /* smoother than the grid */
   const G3=(x,z)=>{const o=.32/C;return .4*G(E,x,z)+.15*(G(E,x-o*2,z)+G(E,x+o*2,z)+G(E,x,z-o*2)+G(E,x,z+o*2))};
   /* low sun from the side and a little behind: long shadows over the whole map; and how closed in each place is */
-  const V=new Float32Array(gw*gh),SH=new Float32Array(gw*gh),AO=new Float32Array(gw*gh);for(let k=0;k<V.length;k++)V[k]=terr(E[k]);await rest();
-  const kz=.42,sl=.40/C*Math.hypot(1,kz);for(let q=0;q<gw;q++){const i=side>0?gw-1-q:q,p=i+side;for(let j=0;j<gh;j++){let m=-1;if(q){const t=Math.min(gh-1.01,j+kz),b=t|0,f=t-b,k=b*gw+p;m=Math.max(V[k]*(1-f)+V[k+gw]*f,SH[k]*(1-f)+SH[k+gw]*f)-sl}SH[j*gw+i]=m}if(q%60===0)await rest()}
-  {const B=Float32Array.from(V),t=new Float32Array(Math.max(gw,gh)),R=Math.round(C*.55),pass=(s,d,n)=>{let a=0,c=0;for(let i=-R;i<n;i++){if(i+R<n){a+=B[s+(i+R)*d];c++}if(i-R-1>=0){a-=B[s+(i-R-1)*d];c--}if(i>=0)t[i]=a/c}for(let i=0;i<n;i++)B[s+i*d]=t[i]};for(let u=0;u<2;u++){for(let j=0;j<gh;j++)pass(j*gw,1,gw);await rest();for(let i=0;i<gw;i++)pass(i,gw,gh);await rest()}for(let k=0;k<V.length;k++)AO[k]=Math.max(0,Math.min(1,(B[k]-V[k])*.85+.18))}
+  const V=new Float32Array(gw*gh);for(let k=0;k<V.length;k++)V[k]=terr(E[k]);await rest();const [SH,AO]=await bake(V,gw,gh,C,side,.42,.40,.55,.85,rest);
   /* the layers of the rock */
   const L=layersOf(P),tot=L.reduce((a,l)=>a+l.v,0),N=1400,LU=new Float32Array(N*3),cap=Math.max(...T.map(t=>t.h))*1.01;{let u=0;L.forEach((l,q)=>{const a=u/tot,b=(u+=l.v)/tot,c=mix(STONE[l.k]||STONE.str,'#a5795c',.38),lift=.90+.20*((q*.618)%1);for(let m=Math.floor(a*N);m<Math.min(N,Math.ceil(b*N));m++){const e=lift*(.80+.40*vnoise(m*.06,q*3.3))*(.92+.16*vnoise(m*.3,q));for(let k=0;k<3;k++)LU[m*3+k]=c[k]/255*e}})}
   const inside=(x,z)=>z<zF-.1&&Math.abs(x)<XW/2-.1;
