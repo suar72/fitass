@@ -41,7 +41,7 @@ with sync_playwright() as p:
     page.click('#pread')
     page.click('#dinfo [data-x]')
     assert page.evaluate("wo.flatMap(lines).every(l=>musOf(l.n).length)"), 'an example exercise has no muscle'
-    page.wait_for_function("document.querySelectorAll('#gal canvas').length===5",timeout=40000)
+    page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)
     assert page.evaluate("[...document.querySelectorAll('#gal .gcard')].every(c=>{const b=c.querySelector('button').getBoundingClientRect(),n=c.querySelector('b').getBoundingClientRect();return Math.abs(b.height/b.width-1.25)<.02&&n.top>=b.bottom})"), 'pictures should be whole with their name below'
     first = page.evaluate("$('gal').querySelector('canvas').toDataURL()")
     page.click('#gprev')

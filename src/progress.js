@@ -134,7 +134,7 @@ const mark=k=>{$('gdots').querySelectorAll('button').forEach(b=>b.setAttribute('
 /* a tap on a dot or a side picture slides to it */
 function goPic(k){readKey=k;mark(k);clearTimeout(pickN);pickN=setTimeout(()=>{pickN=0;readOut()},700);$('gal').scrollTo({left:spotOf(k),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function readOut(force){if(!GP||!$('gal').children.length||pickN&&force!==true)return;const k=facing();if(k===readKey&&force!==true)return;readKey=k;mark(k)}
-const readIt=()=>{const k=facing();info(`How to read ${ART[k].n}`,`${ART[k].read(GP)}<p class="mut">${k==='trails'?'Where a trail starts is only for the look. ':''}The sky follows your average training time, ${String(Math.floor(GP.hour)).padStart(2,'0')}:${String(Math.floor(GP.hour%1*60)).padStart(2,'0')} ${per(GP)}.</p>`)};
+const readIt=()=>{const k=facing();info(`How to read ${ART[k].n}`,`${ART[k].read(GP)}<p class="mut">${k==='trails'?'Where a trail starts is only for the look. ':''}${k==='island'||k==='canyon'?'The warmth of the light':'The sky'} follows your average training time, ${String(Math.floor(GP.hour)).padStart(2,'0')}:${String(Math.floor(GP.hour%1*60)).padStart(2,'0')} ${per(GP)}.</p>`)};
 /* share: the picture is already chosen, so only its shape is left to pick */
 async function preview(){const n=++shotN;segs('sfmt',[['post','Post'],['story','Story']],sfmt,k=>{if(k===sfmt)return;sfmt=k;preview()});
   $('sbox2').dataset.f=sfmt;$('sbox2').classList.add('busy');$('ssave').disabled=true;$('snote').textContent='Drawing the picture…';lastPic=null;
