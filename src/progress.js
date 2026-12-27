@@ -10,7 +10,7 @@ const MORE=[[/arm circles|stretch|mobility|elliptical|punch|high knees|downward|
 const muOf={},musOf=n=>{const f=flat(n);if(f in muOf)return muOf[f];const k=keyOf(n)[0];if(k)return muOf[f]=EX[k].mu;const m=MORE.find(([r])=>r.test(f));return muOf[f]=m&&m[1]?m[1].split(','):[]};
 const lightOf=(n)=>{const mu=musOf(n);return PARTS.map(p=>Math.max(0,...p[2].map(m=>{const i=mu.indexOf(m);return i<0?0:i?.5:1})))};
 const RC={worked:'#ff8f7d',rest:'#f7b877',ready:'#5cdcc2'},RN={worked:'Worked',rest:'Recovering',ready:'Ready'};
-let pmode='rec',pday=null,pmonth=null,pall=false,sall=false,pstate=[],atlas=null;
+let pmode='rec',pday=null,pall=false,sall=false,pstate=[],atlas=null;
 const img=()=>atlas||(atlas=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{atlas=null;no()};i.src='moves/map.webp'}));
 /* every session a muscle had in the days before `at` */
 function hits(at,days){const out=PARTS.map(()=>[]);
@@ -68,23 +68,30 @@ function mapCard(){
 }
 /* calendar */
 const KC=w=>isStr(w)?'#5cdcc2':isHard(w)?'#f7ad72':'#54747f';
-function monthData(m){const [y,mo]=m.split('-').map(Number),n=new Date(Date.UTC(y,mo,0)).getUTCDate(),first=(new Date(Date.UTC(y,mo-1,1)).getUTCDay()+6)%7,D=[...Array(n)].map(()=>[]);let min=0,c=0;
-  for(const w of wo)if(w.date.startsWith(m)){D[+w.date.slice(8)-1].push(w);min+=w.min;c++}
-  return {n,first,D,min,c,days:D.filter(d=>d.length).length,title:fmtDate(m+'-01',{day:undefined,month:'long'})}}
 const colours=d=>[...new Set([...d].sort((a,b)=>(isStr(b)-isStr(a))||(isHard(b)-isHard(a))).map(KC))].slice(0,2);
-function calendar(){
-  const today=dayStr(Math.floor(nowNo())),now=today.slice(0,7),first=wo[0].date.slice(0,7);if(!pmonth)pmonth=now;
-  const M=monthData(pmonth);$('ctitle').textContent=M.title;$('cprev').disabled=pmonth<=first;$('cnext').disabled=pmonth>=now;
-  $('csum').textContent=M.c?`${M.c} workout${M.c===1?'':'s'} on ${M.days} day${M.days===1?'':'s'}, ${Math.round(M.min/6)/10} hours`:'No workouts logged';
-  let h=['M','T','W','T','F','S','S'].map(x=>`<u aria-hidden="true">${x}</u>`).join('')+'<s></s>'.repeat(M.first);
-  M.D.forEach((d,i)=>{const k=`${pmonth}-${String(i+1).padStart(2,'0')}`,C=colours(d),t=k===today?' today':'';
-    h+=d.length?`<button class="cd on${t}" data-d="${k}" style="background:${C[1]?`linear-gradient(135deg,${C[0]} 50%,${C[1]} 50%)`:C[0]};color:${C[0]==='#54747f'?'#fff':'#06211d'}" aria-label="${fmtDate(k)}: ${d.map(w=>w.type).join(', ')}">${i+1}</button>`:`<span class="cd${t}${k>today?' fut':''}">${i+1}</span>`});
-  $('cgrid').innerHTML=h;$('cgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>dayInfo(b.dataset.d));
+const dur=m=>{m=Math.round(m);const h=`${Math.floor(m/60)}<small>h</small>`,q=`${m%60}<small>min</small>`;return m<60?q:m<6000?`${h} ${q}`:`${Math.round(m/60)}<small>h</small>`};
+/* what was done in the chosen period: totals, then days (or months, in the year), each one opens */
+function calendar(){if(!GP)return;
+  const P=GP,today=Math.floor(nowNo()),c=P.L.length,now=P.a+P.n>today,wk=P.k==='week',yr=P.k==='year',many1=(n,s)=>`${n} ${s}${n===1?'':'s'}`;
+  $('chead').textContent=wk?'What you did this week'.replace('this week',now?'this week':'that week'):yr?'What you did in 12 months':`What you did in ${fmtDate(P.id+'-01',{day:undefined,month:'long',year:undefined})}`;
+  const a0=wk?P.a-7:yr?null:dayNo(new Date(Date.UTC(+P.id.slice(0,4),+P.id.slice(5)-2,1)).toISOString().slice(0,10)),b4=a0==null?0:wo.filter(w=>{const d=dayNo(w.date);return d>=a0&&d<P.a}).length;
+  $('csum').textContent=yr?'Tap a month to open it.':`${many1(b4,'workout')} the ${wk?'week':'month'} before. Tap a coloured day for details.`;
+  $('cstat').innerHTML=[[c,c===1?'workout':'workouts'],[dur(P.min),'trained'],[P.sets.toLocaleString('en-GB'),P.sets===1?'set':'sets']].map(([v,n])=>`<div><b>${v}</b><span>${n}</span></div>`).join('');
+  const g=$('cgrid');g.classList.toggle('yr',yr);$('ckey').hidden=yr;
+  if(yr){const mx=Math.max(...P.rows.map(r=>r.L.length),1);g.innerHTML=P.rows.map((r,i)=>`<button class="cm" data-m="${P.M[i]}"${r.L.length?'':' disabled'} aria-label="${fmtDate(P.M[i]+'-01',{day:undefined,month:'long'})}: ${many1(r.L.length,'workout')}">${fmtDate(P.M[i]+'-01',{day:undefined,year:undefined})}<b>${r.L.length}</b><i style="width:${(r.L.length/mx*100).toFixed(1)}%"></i></button>`).join('');
+    g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ids=periodsOf('month');gk='month';gi=Math.max(0,ids.length-1-ids.indexOf(b.dataset.m));gallery();$('pcard').scrollIntoView({behavior:'smooth',block:'start'})});return}
+  let h=['M','T','W','T','F','S','S'].map(x=>`<u aria-hidden="true">${x}</u>`).join('')+'<s></s>'.repeat((new Date(P.a*DAY).getUTCDay()+6)%7);
+  for(let i=0;i<P.n;i++){const n=P.a+i,k=dayStr(n),d=P.L.filter(w=>w.date===k),C=colours(d),t=n===today?' today':'',x=+k.slice(8);
+    h+=d.length?`<button class="cd on${t}" data-d="${k}" style="background:${C[1]?`linear-gradient(135deg,${C[0]} 50%,${C[1]} 50%)`:C[0]};color:${C[0]==='#54747f'?'#fff':'#06211d'}" aria-label="${fmtDate(k)}: ${esc(d.map(w=>w.type).join(', '))}">${x}</button>`:`<span class="cd${t}${n>today?' fut':''}">${x}</span>`}
+  g.innerHTML=h;g.querySelectorAll('button').forEach(b=>b.onclick=()=>dayInfo(b.dataset.d));
 }
+/* the row that leads to the muscle map: always about now */
+function readyRow(){const a=pday,m=pmode;pday=null;pmode='rec';pstate=stateAt(atNow());const H=headline();pday=a;pmode=m;$('rtitle').textContent=H.h;$('rsub').textContent=H.s}
+function openReady(d){pday=d;pmode='rec';show($('dready'));mapCard();document.querySelector('#dready .db').scrollTop=0}
 const hm=m=>m>=60?`${Math.floor(m/60)} h ${Math.round(m%60)} min`:`${Math.round(m)} min`;
 function dayInfo(k){const L=wo.filter(w=>w.date===k);
   info(fmtDate(k,{weekday:'long',month:'long',year:undefined}),L.map(w=>{const x=lines(w);return `<h3>${esc(w.type)}</h3><p class="mut">${w.time}, ${hm(w.min)}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<ul class="plain">${x.map(l=>`<li><b>${esc(l.n)}</b><span>${l.sets.map(s=>esc(s.replace('.0kg',' kg').replace(/(\d)kg/,'$1 kg').replace('×',' × '))).join(', ')}</span></li>`).join('')}</ul>`:''}`}).join('')+(L.some(w=>lines(w).length)?`<button class="btn ghost big" id="dmapgo">Show on the muscle map</button>`:''));
-  const b=$('dmapgo');if(b)b.onclick=()=>{$('dinfo').close();pday=Math.floor(stamp(k));if(pday>=Math.floor(nowNo()))pday=null;mapCard();$('mapsec').scrollIntoView({behavior:'smooth',block:'start'})}}
+  const b=$('dmapgo');if(b)b.onclick=()=>{$('dinfo').close();const d=Math.floor(stamp(k));openReady(d>=Math.floor(nowNo())?null:d)}}
 /* strength: estimated one-rep max (Epley) from the best set of each session, reps counted up to 20. Circuit sets of more than 30 reps are no test of strength */
 const epley=(kg,r)=>kg*(1+Math.min(r,20)/30);
 /* a weight that swings more than threefold was noted in different ways (one side, both sides, with or without the bar), so no trend is shown */
@@ -98,7 +105,7 @@ function lifts(){const from=logEnd()-182,L=[];mixed=[];
   return L.sort((a,b)=>b.d-a.d)}
 const pct=d=>Math.abs(d)<2?'Level':`${d>0?'+':'−'}${Math.abs(Math.round(d))}%`;
 const curve=(S,W,H,p)=>{const V=S.map(s=>s.v),lo=Math.min(...V),hi=Math.max(...V),r=Math.max(hi-lo,hi*.08),t0=dayNo(S[0].date),t1=dayNo(S[S.length-1].date)||1;return S.map(s=>[p+(dayNo(s.date)-t0)/Math.max(1,t1-t0)*(W-2*p),p+(hi-s.v)/r*(H-2*p)])};
-function strength(){const L=lifts(),up=L.filter(l=>l.d>=2).length;$('sbox').hidden=!L.length;if(!L.length)return;
+function strength(){const L=lifts(),up=L.filter(l=>l.d>=2).length;$('golift').hidden=!L.length;if(!L.length)return;$('ssub0').textContent=`${up} of ${L.length} lifts are up over six months`;
   $('ssub').textContent=`${up} of ${L.length} lifts are up over the last six months.${mixed.length?` ${mixed.length} more ${mixed.length===1?'is':'are'} left out because the logged weights jump too much to compare.`:''}`;
   $('slist').innerHTML=(sall?L:L.slice(0,5)).map(l=>{const s=l.S[l.S.length-1];return `<button class="wx" data-k="${l.k}"><span><b>${esc(l.n)}</b><small>${s.r} × ${num(s.kg)} kg on ${shortDate(s.date)}</small></span>${spark(l.S.map(s=>s.v),l.d>-2?'lean':'')}<span class="end" style="min-width:52px;color:${l.d>=2?'var(--good)':'var(--muted)'}">${pct(l.d)}</span></button>`}).join('')+(L.length>5?`<button class="more">${sall?'Show fewer':`All ${L.length} lifts`}</button>`:'')+(mixed.length&&sall?`<p class="sub1" style="margin-top:10px">Left out: ${listOf(mixed.map(esc))}. To bring them back, log the weight the same way each time.</p>`:'');
   $('slist').querySelectorAll('.wx').forEach(b=>b.onclick=()=>liftInfo(L.find(l=>l.k===b.dataset.k)));const m=$('slist').querySelector('.more');if(m)m.onclick=()=>{sall=!sall;strength()}}
@@ -110,27 +117,33 @@ let sart='peaks',sfmt='post',shotN=0,dl=null,lastPic=null,galKey='',gk='week',gi
 /* `gi` counts back from the latest week or month with a workout in it */
 async function gallery(){const ids=periodsOf(gk);gi=Math.max(0,Math.min(ids.length-1,gi));const id=ids[ids.length-1-gi],key=[gk,id,wo.length,dayStr(Math.floor(nowNo()))].join();
   segs('gper',[['week','Week'],['month','Month'],['year','Year']],gk,k=>{if(k===gk)return;gk=k;gi=0;gallery()});
-  if(key===galKey)return;galKey=key;GP=period(gk,id);GP.stop=()=>key!==galKey;
+  if(key===galKey)return;galKey=key;GP=period(gk,id);GP.stop=()=>key!==galKey;calendar();
   $('gdate').textContent=gk==='year'?'Last 12 months':GP.t;$('gprev').disabled=gi>=ids.length-1;$('gnext').disabled=gi<1;['gprev','gnext'].forEach(i=>$(i).style.visibility=gk==='year'?'hidden':'');
   const g=$('gal'),K=Object.keys(ART).filter(k=>!ART[k].ok||ART[k].ok(GP)),was=[...g.children].map(b=>b.dataset.a).join();
   if(was!==K.join())g.innerHTML=K.map(k=>`<button data-a="${k}"></button>`).join('');
   g.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-label',`${ART[b.dataset.a].n}, ${GP.t}. Open to save`);b.onclick=()=>openShare(b.dataset.a)});
-  readOut(true);
+  segs('gpick',K.map(k=>[k,ART[k].n]),K.includes(readKey)?readKey:K[0],goPic);readOut(true);
   /* the picture in view first */
   const f=facing(),B=[...g.children].sort((a,b)=>(b.dataset.a===f)-(a.dataset.a===f)),P=GP;
   B.forEach(b=>b.firstChild&&b.firstChild.classList&&b.firstChild.classList.add('old'));
   for(const b of B){await new Promise(ok=>setTimeout(ok,20));if(key!==galKey)return;try{const c=await paintArt(b.dataset.a,false,P,.7);if(key!==galKey)return;b.replaceChildren(c)}catch(e){if(key!==galKey)return;b.textContent='The picture could not be drawn.'}}}
 const facing=()=>{const g=$('gal'),B=[...g.children],x=g.scrollLeft;if(x>8&&x>=g.scrollWidth-g.clientWidth-8)return B[B.length-1].dataset.a;return B.map(b=>[Math.abs(b.offsetLeft-B[0].offsetLeft-x),b.dataset.a]).sort((a,b)=>a[0]-b[0])[0][1]};
-let readKey='';
-function readOut(force){if(!GP||!$('gal').children.length)return;const k=facing();if(k===readKey&&force!==true)return;readKey=k;$('gread').innerHTML=`<h3>How to read ${ART[k].n}</h3>${ART[k].read(GP)}<p class="gsky">${k==='trails'?'Where a trail starts is only for the look. ':''}The sky follows your average training time, ${String(Math.floor(GP.hour)).padStart(2,'0')}:${String(Math.floor(GP.hour%1*60)).padStart(2,'0')} ${per(GP)}.</p>`}
-async function preview(){const n=++shotN;segs('sdes',Object.keys(ART).filter(k=>!ART[k].ok||ART[k].ok(GP)).map(k=>[k,ART[k].n]),sart,k=>{sart=k;preview()});segs('sfmt',[['post','Post'],['story','Story']],sfmt,k=>{sfmt=k;preview()});
-  $('snote').textContent='';try{const cv=await paintArt(sart,sfmt==='story',GP);if(n!==shotN)return;lastPic=cv;$('simg').src=cv.toDataURL('image/jpeg',.94);$('simg').alt=`${ART[sart].n}, ${GP.t}`;$('sbox2').dataset.f=sfmt;$('ssave').disabled=false}catch(e){$('ssave').disabled=true;$('snote').textContent='The picture could not be made. Close this and try again.'}}
-function openShare(k){sart=k;show($('dshare'));preview()}
+let readKey='',pickN=0;
+const mark=k=>{$('gpick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));$('gtip').textContent=ART[k].tip(GP)};
+/* a tap on a name slides to its picture; a swipe moves the name along */
+function goPic(k){const g=$('gal'),b=[...g.children].find(x=>x.dataset.a===k);if(!b)return;readKey=k;mark(k);clearTimeout(pickN);pickN=setTimeout(()=>{pickN=0;readOut()},700);g.scrollTo({left:b.offsetLeft-g.children[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function readOut(force){if(!GP||!$('gal').children.length||pickN&&force!==true)return;const k=facing();if(k===readKey&&force!==true)return;readKey=k;mark(k)}
+const readIt=()=>{const k=facing();info(`How to read ${ART[k].n}`,`${ART[k].read(GP)}<p class="mut">${k==='trails'?'Where a trail starts is only for the look. ':''}The sky follows your average training time, ${String(Math.floor(GP.hour)).padStart(2,'0')}:${String(Math.floor(GP.hour%1*60)).padStart(2,'0')} ${per(GP)}.</p>`)};
+/* share: the picture is already chosen, so only its shape is left to pick */
+async function preview(){const n=++shotN;segs('sfmt',[['post','Post'],['story','Story']],sfmt,k=>{if(k===sfmt)return;sfmt=k;preview()});
+  $('sbox2').dataset.f=sfmt;$('sbox2').classList.add('busy');$('ssave').disabled=true;$('snote').textContent='Drawing the picture…';lastPic=null;
+  const c=$('gal').querySelector(`[data-a=${sart}] canvas`);$('simg').src=sfmt==='post'&&c?c.toDataURL('image/jpeg',.9):'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 16"/%3E';
+  try{const cv=await paintArt(sart,sfmt==='story',GP);if(n!==shotN)return;lastPic=cv;$('simg').src=cv.toDataURL('image/jpeg',.94);$('simg').alt=`${ART[sart].n}, ${GP.t}`;$('sbox2').classList.remove('busy');$('ssave').disabled=false;$('snote').textContent=''}catch(e){if(n===shotN)$('snote').textContent='The picture could not be made. Close this and try again.'}}
+function openShare(k){sart=k;$('dsharet').textContent=`Share ${ART[k].n}`;show($('dshare'));preview()}
 async function savePic(){const b=$('ssave');b.disabled=true;const hold='Press and hold the picture, then choose Save.';try{
     if(!dl)dl=window.claude&&claude.use?await claude.use('downloads'):null;if(!dl)$('snote').textContent=hold;
     else{const blob=await new Promise(ok=>lastPic.toBlob(ok,'image/png'));await dl.save({filename:`fitass-${sart}-${gk}-${dayStr(GP.a)}.png`,data:blob});$('snote').textContent='Saved.'}
   }catch(e){$('snote').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'Not saved yet. Wait a moment and try again.':`Not saved here. ${hold}`}b.disabled=false}
-function progress(){const on=wo.length>0;$('pempty').hidden=on;['pcard','pbody'].forEach(i=>$(i).hidden=!on);if(!on)return;gallery();mapCard();calendar();strength()}
+function progress(){const on=wo.length>0;$('pempty').hidden=on;['pcard','pbody'].forEach(i=>$(i).hidden=!on);if(!on)return;gallery();calendar();readyRow();strength()}
 {const go=n=>{const t=Math.floor(nowNo()),d=(pday==null?t:pday)+n;pday=d>=t?null:d;mapCard()};$('pprevd').onclick=()=>go(-1);$('pnextd').onclick=()=>go(1);
- const mv=n=>{const [y,m]=pmonth.split('-').map(Number);pmonth=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7);calendar()};$('cprev').onclick=()=>mv(-1);$('cnext').onclick=()=>mv(1);
- $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('pshare').onclick=()=>openShare(facing());$('gal').addEventListener('scroll',readOut,{passive:true});$('gprev').onclick=()=>{gi++;gallery()};$('gnext').onclick=()=>{gi--;gallery()};$('ssave').onclick=savePic}
+ $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('pshare').onclick=()=>openShare(facing());$('pread').onclick=readIt;$('goready').onclick=()=>openReady(null);$('golift').onclick=()=>show($('dlift'));$('gal').addEventListener('scroll',readOut,{passive:true});$('gprev').onclick=()=>{gi++;gallery()};$('gnext').onclick=()=>{gi--;gallery()};$('ssave').onclick=savePic}

@@ -32,9 +32,14 @@ with sync_playwright() as p:
     page.click('#vb [data-v=muscle]')
     assert page.locator('#vb [data-v=muscle]').get_attribute('aria-pressed') == 'true'
     page.click('[data-t=progress]')
+    page.evaluate("openReady(dayNo(wo.filter(w=>w.log).pop().date))")
     page.wait_for_function("document.getElementById('pwait').textContent===''")
-    page.evaluate("pday=dayNo(wo.filter(w=>w.log).pop().date);mapCard()")
     assert page.evaluate("pstate.some(x=>x.s==='worked')"), 'the last session should show on the muscle map'
+    page.click('#dready [data-x]')
+    page.click('#golift')
+    page.click('#dlift [data-x]')
+    page.click('#pread')
+    page.click('#dinfo [data-x]')
     assert page.evaluate("wo.flatMap(lines).every(l=>musOf(l.n).length)"), 'an example exercise has no muscle'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===5",timeout=40000)
     first = page.evaluate("$('gal').querySelector('canvas').toDataURL()")
@@ -48,7 +53,7 @@ with sync_playwright() as p:
     for i in range(5):
         page.evaluate("i=>{const g=$('gal');g.scrollLeft=g.children[i].offsetLeft-g.children[0].offsetLeft}", i)
         page.wait_for_timeout(250)
-        assert page.evaluate("$('gread').textContent.includes(ART[facing()].n)"), 'the reading guide should follow the picture in view'
+        assert page.evaluate("$('gpick').querySelector('[aria-pressed=true]').dataset.k===facing()"), 'the picture names should follow the picture in view'
     page.click('#pshare')
     page.wait_for_function("document.getElementById('simg').naturalWidth===1080")
     page.click('#dshare [data-x]')
