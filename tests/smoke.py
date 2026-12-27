@@ -20,7 +20,7 @@ with sync_playwright() as p:
     page.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
     page.wait_for_timeout(2500)
-    for tab in ['overview', 'body-map', 'workout', 'plan']:
+    for tab in ['overview', 'body-map', 'workout', 'progress', 'plan']:
         page.click(f'[data-t={tab}]')
         page.wait_for_timeout(900)
         assert page.locator(f'[data-t={tab}]').get_attribute('aria-selected') == 'true', tab
@@ -31,6 +31,14 @@ with sync_playwright() as p:
     page.click('[data-t=body-map]')
     page.click('#vb [data-v=muscle]')
     assert page.locator('#vb [data-v=muscle]').get_attribute('aria-pressed') == 'true'
+    page.click('[data-t=progress]')
+    page.wait_for_function("document.getElementById('pwait').textContent===''")
+    page.evaluate("pday=dayNo(wo.filter(w=>w.log).pop().date);mapCard()")
+    assert page.evaluate("pstate.some(x=>x.s==='worked')"), 'the last session should show on the muscle map'
+    assert page.evaluate("wo.flatMap(lines).every(l=>musOf(l.n).length)"), 'an example exercise has no muscle'
+    page.click('#pshare')
+    page.wait_for_function("document.getElementById('simg').naturalWidth===1080")
+    page.click('#dshare [data-x]')
     page.click('[data-t=workout]')
     page.click('#wstart')
     page.wait_for_timeout(1200)

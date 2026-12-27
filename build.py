@@ -20,8 +20,9 @@ if not (data / 'config.json').exists():
 page = read('src/template.html')
 parts = {
     '/*PARSER*/': cut('parser.js') + cut('fields.js') + cut('workouts.js'),
-    '/*TRAIN*/': read('src/train.js') + read('src/workout.js'),
+    '/*TRAIN*/': read('src/train.js') + read('src/workout.js') + read('src/progress.js'),
     '/*SHARES*/{}': read('data/shares.json'),
+    '/*MAP*/{w:460,h:920,at:{}}': read('data/map.json'),
     "/*LIB*/{ex:{},prog:{},mus:{},gen:''}": read('data/guide.json'),
     '/*SEEDS*/[]': compact('scans.json'),
     '/*WSEED*/[]': compact('workouts.json'),
