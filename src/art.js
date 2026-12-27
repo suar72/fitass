@@ -84,10 +84,12 @@ async function artAurora(cx,W,H,st,P){
   const D={};P.L.forEach(w=>{const x=(dn(w)-P.a+.5)/P.n,l=lines(w),add=(k,v)=>(D[k]=D[k]||[]).push([x,v]);l.forEach(e=>{const g=muscleOf(e.n);if(g)add(g,e.sets.length)});if(!l.length||!isStr(w))add(isHard(w)?'hard':isStr(w)?'arms':w.kind==='Easy cardio'?'easy':'soft',w.min/4)});
   const COL={...GC,hard:HARD,easy:EASY,soft:SOFT},K=Object.keys(D).sort((a,b)=>D[b].reduce((s,q)=>s+q[1],0)-D[a].reduce((s,q)=>s+q[1],0)),sg=P.k==='week'?.047:P.k==='month'?.04:.02;
   const I=K.map(k=>{const A=[];for(let i=0;i<=240;i++){let v=0;D[k].forEach(([x,q])=>{v+=q*Math.exp(-(((i/240-x)/sg)**2)/2)});A.push(v)}return A}),mx=Math.max(...I.flat(),1),V=document.createElement('canvas');V.width=W;V.height=T.height;const v2=V.getContext('2d');v2.globalCompositeOperation='lighter';
+  /* the same curtains in both formats, measured up from the shore; a taller picture only gets more sky */
+  const A9=918,lift=st?120:0;
   /* a curtain is a ribbon seen edge on: where it folds back over itself its rays crowd together and shine */
-  K.forEach((k,j)=>{const col=COL[k],up=rgbHex(mix(col,'#7a5cff',.45)),a=r()*7,b=r()*7,e=r()*7,y0=hor*(.62+.22*(K.length>1?((j*.618)%1):.4)),N=1500,fo=W*(.0125+.0045*r());
+  K.forEach((k,j)=>{const col=COL[k],up=rgbHex(mix(col,'#7a5cff',.45)),a=r()*7,b=r()*7,e=r()*7,y0=hor-lift-A9*(.36-.22*(K.length>1?((j*.618)%1):.4)),N=1500,fo=W*(.0125+.0045*r());
     for(let i=0;i<N;i++){const t=i/N,x=W*(-.04+1.08*t)+fo*Math.sin(t*46+a)+fo*.8*Math.sin(t*19+b),u=Math.max(0,Math.min(239,x/W*240)),q=Math.pow((I[j][u|0]||0)/mx,.6);if(q<.03)continue;
-      const y=y0+hor*.045*Math.sin(t*6.5+e)+hor*.0045*Math.cos(t*46+a),fl=(.35+.9*vnoise(t*120+a*9,j*3.1))*(.55+.9*vnoise(t*420+b*9,j*1.7)),h=hor*(.16+.42*q)*(.72+.5*vnoise(t*33+b*9,j)),al=.115*q*fl*(K.length>5?.66:1);
+      const y=y0+A9*.045*Math.sin(t*6.5+e)+A9*.0045*Math.cos(t*46+a),fl=(.35+.9*vnoise(t*120+a*9,j*3.1))*(.55+.9*vnoise(t*420+b*9,j*1.7)),h=A9*(.15+.37*q)*(.72+.42*vnoise(t*33+b*9,j)),al=.115*q*fl*(K.length>5?.66:1);
       const g=v2.createLinearGradient(0,y-h,0,y+22);g.addColorStop(0,rgba(up,0));g.addColorStop(.35,rgba(up,al*.30));g.addColorStop(.72,rgba(col,al*.75));g.addColorStop(.90,rgba(col,al*1.2));g.addColorStop(.95,rgba(mix(col,'#ffffff',.08),al*1.05));g.addColorStop(1,rgba(col,0));v2.fillStyle=g;v2.fillRect(x,y-h,3.4,h+22)}});
   /* a blurred copy underneath for the glow in the air */
   const Bz=document.createElement('canvas');Bz.width=W/12;Bz.height=T.height/12;const bz=Bz.getContext('2d');bz.imageSmoothingQuality='high';bz.drawImage(V,0,0,Bz.width,Bz.height);c.globalCompositeOperation='screen';c.imageSmoothingQuality='high';c.globalAlpha=.6;c.drawImage(Bz,0,0,W,T.height);c.globalAlpha=1;c.drawImage(V,0,0);
