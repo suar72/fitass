@@ -41,6 +41,12 @@ with sync_playwright() as p:
     page.click('#pread')
     page.click('#dinfo [data-x]')
     assert page.evaluate("wo.flatMap(lines).every(l=>musOf(l.n).length)"), 'an example exercise has no muscle'
+    assert page.evaluate("findEx('ez bar').length") == 6, 'searching "ez bar" should list the six EZ bar moves'
+    need = page.evaluate("Object.values(EX).flatMap(e=>[e.id,...e.eq.map(n=>'eq-'+n)])")
+    gone = sorted({n for n in need if not (ROOT / 'public/moves' / f'{n}.js').exists()})
+    assert not gone, f'exercises without their files: {gone}'
+    rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
+    assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)
     assert page.evaluate("[...document.querySelectorAll('#gal .gcard')].every(c=>{const b=c.querySelector('button').getBoundingClientRect(),n=c.querySelector('b').getBoundingClientRect();return Math.abs(b.height/b.width-1.25)<.02&&n.top>=b.bottom})"), 'pictures should be whole with their name below'
     first = page.evaluate("$('gal').querySelector('canvas').toDataURL()")
