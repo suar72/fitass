@@ -42,6 +42,7 @@ with sync_playwright() as p:
     page.click('#dinfo [data-x]')
     assert page.evaluate("wo.flatMap(lines).every(l=>musOf(l.n).length)"), 'an example exercise has no muscle'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===5",timeout=40000)
+    assert page.evaluate("[...document.querySelectorAll('#gal .gcard')].every(c=>{const b=c.querySelector('button').getBoundingClientRect(),n=c.querySelector('b').getBoundingClientRect();return Math.abs(b.height/b.width-1.25)<.02&&n.top>=b.bottom})"), 'pictures should be whole with their name below'
     first = page.evaluate("$('gal').querySelector('canvas').toDataURL()")
     page.click('#gprev')
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===$('gal').children.length&&!document.querySelector('#gal canvas.old')",timeout=40000)
@@ -51,9 +52,9 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelectorAll('#gal canvas').length===$('gal').children.length&&!document.querySelector('#gal canvas.old')",timeout=40000)
         assert page.evaluate("[...document.querySelectorAll('#gal button')].every(b=>b.querySelector('canvas'))"), k
     for i in range(5):
-        page.evaluate("i=>{const g=$('gal');g.scrollLeft=g.children[i].offsetLeft-g.children[0].offsetLeft}", i)
+        page.evaluate("i=>{const g=$('gal');g.scrollLeft=spotOf(g.children[i].dataset.a)}", i)
         page.wait_for_timeout(250)
-        assert page.evaluate("$('gpick').querySelector('[aria-pressed=true]').dataset.k===facing()"), 'the picture names should follow the picture in view'
+        assert page.evaluate("$('gdots').querySelector('[aria-pressed=true]').dataset.k===facing()"), 'the dots should follow the picture in view'
     page.click('#pshare')
     page.wait_for_function("document.getElementById('simg').naturalWidth===1080")
     page.click('#dshare [data-x]')
