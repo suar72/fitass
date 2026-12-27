@@ -38,16 +38,16 @@ function sky(cx,W,H,hor,C,r,n,sx,sy,sr,seed,cl){cx.fillStyle=vgrad(cx,0,hor*1.06
   cx.globalCompositeOperation='screen';for(const [q,a] of [[W*.95,.16],[W*.42,.15],[sr*2.0,.22]]){const g=cx.createRadialGradient(sx,sy,0,sx,sy,q);for(let i=0;i<=8;i++)g.addColorStop(i/8,rgba(C.sun[1],a*(1-i/8)**2.2));cx.fillStyle=g;cx.fillRect(0,0,W,H)}cx.globalCompositeOperation='source-over';
   {const s0=rgbHex(mix(C.sun[0],C.sky[3],.12)),s1=rgbHex(mix(C.sun[1],C.sky[2],.18));for(let i=0;i<4;i++){cx.globalAlpha=[.22,.4,.7,.94][i];cx.fillStyle=vgrad(cx,sy-sr,sy+sr,[[0,s0],[1,s1]]);cx.beginPath();cx.arc(sx,sy,sr+2.4-i*.8,0,7);cx.fill()}cx.globalAlpha=1}clouds(cx,W,hor*.30,hor*.98,rgbHex(mix(C.sky[2],C.sky[3],.4)),C.sky[4],sx,seed,cl||.42)}
 async function artPeaks(cx,W,H,st,P){
-  const r=rng(P.seed),C=P.pal,wk=P.k==='week',yr=P.k==='year',hor=H*(st?.60:.625),day=w=>(new Date(dn(w)*DAY).getUTCDay()+6)%7;let M;
-  if(yr){const R=P.rows.map(q=>q.L.reduce((s,w)=>s+w.min,0)),mx=Math.max(...R,1);M=P.rows.map((q,i)=>({t:fmtDate(dayStr(q.s),{day:undefined,year:undefined}),x:W*(.07+.86*(i+.5)/12),S:H*.40*(.12+.88*Math.pow(R[i]/mx,.9)),z:[8.8,7.4,9.6,8.0][i%4],w:.95,n:5,v:R[i]})).filter(m=>m.v)}
+  const r=rng(P.seed),C=P.pal,wk=P.k==='week',yr=P.k==='year',U=1350,fb=H*(st?.80:.855),hor=fb-U*.23,day=w=>(new Date(dn(w)*DAY).getUTCDay()+6)%7;let M;
+  if(yr){const R=P.rows.map(q=>q.L.reduce((s,w)=>s+w.min,0)),mx=Math.max(...R,1);M=P.rows.map((q,i)=>({t:fmtDate(dayStr(q.s),{day:undefined,year:undefined}),x:W*(.07+.86*(i+.5)/12),S:U*.40*(.12+.88*Math.pow(R[i]/mx,.9)),z:[8.8,7.4,9.6,8.0][i%4],w:.95,n:5,v:R[i]})).filter(m=>m.v)}
   else{const mx=Math.max(...P.L.map(w=>w.min),wk?45:40),R=P.rows.length;M=P.L.map((w,i)=>{const same=P.L.filter(x=>x.date===w.date),k=same.indexOf(w),n=P.L.length,u=wk&&n===1?.5:(day(w)+.5+(same.length>1?(k-(same.length-1)/2)*.5:0))/7,row=P.rows.findIndex(x=>x.L.includes(w)),e=Math.pow(w.min/mx,.9);
-      return {w,t:fmtDate(w.date,{weekday:'short',day:undefined,month:undefined,year:undefined}),x:W*(.1+.8*u),n:lines(w).length,z:wk?[8.6,7.6,9.2,8.1,7.2,8.9,7.9][i%7]:9.9-3.3*(R>1?row/(R-1):.5),w:wk?.96:.92,S:H*(wk?.40*(.40+.60*e):(.31-.24*(R>1?row/(R-1):.4))*(.62+.38*e))}})}
-  let sx=W*.74,best=-1;for(let u=.17;u<=.84;u+=.03){const g=Math.min(9,...M.map(m=>Math.hypot((m.x-W*u)/W*1.25,(hor-m.S-hor*.36)/H)));if(g>best){best=g;sx=W*u}}
+      return {w,t:fmtDate(w.date,{weekday:'short',day:undefined,month:undefined,year:undefined}),x:W*(.1+.8*u),n:lines(w).length,z:wk?[8.6,7.6,9.2,8.1,7.2,8.9,7.9][i%7]:9.9-3.3*(R>1?row/(R-1):.5),w:wk?.96:.92,S:U*(wk?.40*(.40+.60*e):(.31-.24*(R>1?row/(R-1):.4))*(.62+.38*e))}})}
+  let sx=W*.74,best=-1;for(let u=.17;u<=.84;u+=.03){const g=Math.min(9,...M.map(m=>Math.hypot((m.x-W*u)/W*1.25,(hor-m.S-hor*.36)/U)));if(g>best){best=g;sx=W*u}}
   const sr=W*(.042+.022*Math.min(1,P.min/60/(wk?6:yr?200:22))),sy=hor*(.33+.07*r());sky(cx,W,H,hor,C,r,170,sx,sy,sr,P.seed);
   await terrain(cx,W,H,hor,M,C,sx,P.seed%1000,{stop:P.stop,bot:H,far:.75});
   /* mist in the valley, then the woods in front of it */
-  const fb=H*(st?.80:.855),mc=rgbHex(mix(C.far,C.sky[3],.35));cx.fillStyle=vgrad(cx,fb-H*.2,fb+H*.02,[[0,rgba(mc,0)],[.6,rgba(mc,.34)],[1,rgba(mc,.62)]]);cx.fillRect(0,fb-H*.2,W,H);
-  woods(cx,W,H,fb-H*.012,H*.02,rgbHex(mix(C.near,mc,.42)),r,74,13);cx.fillStyle=vgrad(cx,fb-H*.05,fb+H*.05,[[0,rgba(mc,0)],[1,rgba(mc,.32)]]);cx.fillRect(0,fb-H*.05,W,H*.2);woods(cx,W,H,fb+H*.03,H*.03,rgbHex(mix(C.near,C.mid,.12)),r,120,19);
+  const mc=rgbHex(mix(C.far,C.sky[3],.35));cx.fillStyle=vgrad(cx,fb-U*.2,fb+U*.02,[[0,rgba(mc,0)],[.6,rgba(mc,.34)],[1,rgba(mc,.62)]]);cx.fillRect(0,fb-U*.2,W,H);
+  woods(cx,W,H,fb-U*.012,U*.02,rgbHex(mix(C.near,mc,.42)),r,74,13);cx.fillStyle=vgrad(cx,fb-U*.05,fb+U*.05,[[0,rgba(mc,0)],[1,rgba(mc,.32)]]);cx.fillRect(0,fb-U*.05,W,H);woods(cx,W,H,fb+U*.03,U*.03,rgbHex(mix(C.near,C.mid,.12)),r,120,19);
   finish(cx,W,H,.08,P.seed);
   if(wk||yr){const T=[...M].sort((a,b)=>b.S-a.S).filter((m,i,A)=>A.findIndex(o=>o.t===m.t)===i),put=[];T.forEach(m=>{const x=Math.max(46,Math.min(W-46,m.x)),y=hor-m.S-20;if(put.some(q=>Math.abs(q[0]-x)<54&&Math.abs(q[1]-y)<30))return;put.push([x,y]);cx.shadowColor=rgba(C.near,.7);cx.shadowBlur=10;say(cx,m.t,x,y,yr?23:26,500,'rgba(255,255,255,.95)','center');cx.shadowBlur=0})}return {n:M.length}}
 /* Bloom: one flower of fine threads. Week and month: a ring of petals for each workout, a petal for each set (or four minutes of cardio). Year: a petal for each workout */
@@ -75,7 +75,7 @@ async function artTrails(cx,W,H,st,P){
     for(let j=0;j<n;j++){cx.strokeStyle=rgba(col,al*Math.pow((j+1)/n,1.5));cx.lineWidth=w*(.5+.5*j/n);cx.beginPath();cx.arc(X,Y,R,s+L*j/n,s+L*(j+1)/n);cx.stroke()}
     const x=X+R*Math.cos(s+L),y=Y+R*Math.sin(s+L),z=w*2.3,g=cx.createRadialGradient(x,y,0,x,y,z);g.addColorStop(0,rgba(mix(col,'#ffffff',.6),.8));g.addColorStop(.3,rgba(col,.3));g.addColorStop(1,rgba(col,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,z,0,7);cx.fill()});
   cx.globalCompositeOperation='source-over';
-  {const s=document.createElement('canvas');s.width=W;s.height=H;const x=s.getContext('2d');await terrain(x,W,H,hor*1.0,[.1,.36,.66,.92].map((u,i)=>({x:W*(u+(r()-.5)*.12),S:H*(.05+.085*r()),z:7.6+i%2*.9,w:1.6,n:5})),{...C,sky:C.sky.map(v=>rgbHex(mix(v,C.near,.38))),far:rgbHex(mix(C.far,C.near,.4))},X>W/2?W*.2:W*.8,(P.seed+31)%1000,{stop:P.stop,bot:H,far:.3,nz:560});cx.drawImage(s,0,0)}
+  {const s=document.createElement('canvas');s.width=W;s.height=H;const x=s.getContext('2d');await terrain(x,W,H,hor*1.0,[.1,.36,.66,.92].map((u,i)=>({x:W*(u+(r()-.5)*.12),S:1350*(.05+.085*r()),z:7.6+i%2*.9,w:1.6,n:5})),{...C,sky:C.sky.map(v=>rgbHex(mix(v,C.near,.38))),far:rgbHex(mix(C.far,C.near,.4))},X>W/2?W*.2:W*.8,(P.seed+31)%1000,{stop:P.stop,bot:H,far:.3,nz:560});cx.drawImage(s,0,0)}
   woods(cx,W,H,H*(st?.82:.875),H*.025,rgbHex(mix(C.near,C.mid,.1)),rng(P.seed+2),96,17);finish(cx,W,H,.10,P.seed);return {n:N}}
 /* Aurora: a curtain of light for each muscle group and kind of cardio, brightest on the days it was trained */
 async function artAurora(cx,W,H,st,P){
@@ -93,7 +93,7 @@ async function artAurora(cx,W,H,st,P){
   const Bz=document.createElement('canvas');Bz.width=W/12;Bz.height=T.height/12;const bz=Bz.getContext('2d');bz.imageSmoothingQuality='high';bz.drawImage(V,0,0,Bz.width,Bz.height);c.globalCompositeOperation='screen';c.imageSmoothingQuality='high';c.globalAlpha=.6;c.drawImage(Bz,0,0,W,T.height);c.globalAlpha=1;c.drawImage(V,0,0);
   c.globalCompositeOperation='source-over';
   {const s=document.createElement('canvas');s.width=W;s.height=H;const x=s.getContext('2d'),C2={...C,sky:C.sky.map(v=>rgbHex(mix(v,C.near,.62))),far:rgbHex(mix(C.far,C.near,.62)),sun:[C.lit,rgbHex(mix(C.lit,C.near,.35))],rim:rgbHex(mix(C.lit,C.near,.3))};
-    await terrain(x,W,H,hor*1.0,[.02,.24,.47,.70,.95].map((u,i)=>({x:W*(u+(r()-.5)*.1),S:H*(.030+.055*r()),z:8+i%2*.8,w:1.9,n:5})),C2,W*.7,(P.seed+77)%1000,{stop:P.stop,bot:hor,far:.45,nz:520,mist:6});c.drawImage(s,0,0);}
+    await terrain(x,W,H,hor*1.0,[.02,.24,.47,.70,.95].map((u,i)=>({x:W*(u+(r()-.5)*.1),S:1350*(.030+.055*r()),z:8+i%2*.8,w:1.9,n:5})),C2,W*.7,(P.seed+77)%1000,{stop:P.stop,bot:hor,far:.45,nz:520,mist:6});c.drawImage(s,0,0);}
   woods(c,W,hor+40,hor-2,6,rgbHex(mix(C.near,'#000000',.42)),rng(P.seed+4),62,12);
   cx.drawImage(T,0,0);const lh=H-hor;for(let y=0;y<lh;y+=2){const p=y/lh,sy=Math.max(0,hor-2-y*1.35),sw=Math.sin(y*.32/(.35+p)+r()*.5)*(1+p*13);cx.globalAlpha=.74*(1-p*.72);cx.drawImage(T,0,sy,W,2,sw-14,hor+y,W+28,2.4)}cx.globalAlpha=1;
   cx.fillStyle=vgrad(cx,hor-2,H,[[0,rgba(C.near,.1)],[1,rgba(C.near,.8)]]);cx.globalCompositeOperation='multiply';cx.fillRect(0,hor,W,lh);cx.globalCompositeOperation='source-over';
