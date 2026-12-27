@@ -89,7 +89,10 @@ async function artTrails(cx,W,H,st,P){
   {const s=document.createElement('canvas');s.width=W;s.height=H;const x=s.getContext('2d');await terrain(x,W,H,hor*1.0,[.1,.36,.66,.92].map((u,i)=>({x:W*(u+(r()-.5)*.12),S:1350*(.05+.085*r()),z:7.6+i%2*.9,w:1.6,n:5})),{...C,sky:C.sky.map(v=>rgbHex(mix(v,C.near,.38))),far:rgbHex(mix(C.far,C.near,.4))},X>W/2?W*.2:W*.8,(P.seed+31)%1000,{stop:P.stop,bot:H,far:.3,nz:560});cx.drawImage(s,0,0)}
   woods(cx,W,H,H*(st?.82:.875),H*.025,rgbHex(mix(C.near,C.mid,.1)),rng(P.seed+2),96,17);finish(cx,W,H,.10,P.seed);return {n:N}}
 /* names beside their colours */
-function colourKey(cx,W,H,st,K){let R,f=30;for(;f>=22;f-=2){cx.font=`400 ${f}px ${FONT}`;R=[[]];let kx=72;K.forEach(k=>{const w=cx.measureText(GN[k]).width+f*2.1;if(kx+w-f*.9>W-40){kx=72;R.push([])}R[R.length-1].push([k,kx]);kx+=w});if(R.length<3)break}R.forEach((q,i)=>{const ky=H-(st?270:84)-186-46*(R.length-1-i);q.forEach(([k,x])=>{cx.fillStyle=COLS[k];cx.beginPath();cx.arc(x+9,ky-f/3,9,0,7);cx.fill();say(cx,GN[k],x+28,ky,f,400,'rgba(240,248,250,.92)')})})}
+/* a point of light: a wide halo that fades out and a small bright heart with no hard edge */
+function glowDot(cx,x,y,f,c){const orb=(r,S)=>{const g=cx.createRadialGradient(x,y,0,x,y,r);S.forEach(([p,v])=>g.addColorStop(p,v));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+  orb(f*.9,[[0,rgba(c,.6)],[.3,rgba(c,.3)],[.6,rgba(c,.09)],[1,rgba(c,0)]]);orb(f*.31,[[0,rgba(mix(c,'#ffffff',.75),1)],[.45,rgba(mix(c,'#ffffff',.3),1)],[.78,rgba(c,.9)],[1,rgba(c,0)]])}
+function colourKey(cx,W,H,st,K){let R,f=30;for(;f>=22;f-=2){cx.font=`400 ${f}px ${FONT}`;R=[[]];let kx=72;K.forEach(k=>{const w=cx.measureText(GN[k]).width+f*2.1;if(kx+w-f*.9>W-40){kx=72;R.push([])}R[R.length-1].push([k,kx]);kx+=w});if(R.length<3)break}R.forEach((q,i)=>{const ky=H-(st?270:84)-186-46*(R.length-1-i);q.forEach(([k,x])=>{glowDot(cx,x+9,ky-f/3,f,COLS[k]);say(cx,GN[k],x+28,ky,f,500,rgbHex(mix(COLS[k],'#ffffff',.42)))})})}
 /* Aurora: a curtain of light for each muscle group and kind of cardio, brightest on the days it was trained */
 async function artAurora(cx,W,H,st,P){
   const r=rng(P.seed+13),C=P.pal,hor=H*(st?.66:.68),T=document.createElement('canvas');T.width=W;T.height=Math.ceil(hor);const c=T.getContext('2d');
