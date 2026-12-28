@@ -82,6 +82,8 @@ with sync_playwright() as p:
     page.click('#wchange'); page.click("[data-v='g:core']"); page.click('#wshelf [data-k=sit]'); page.click('[data-v=stand]'); page.click('#wuse')
     assert page.evaluate("current().title+'|'+current().sub+'|'+current().L.every(x=>STAND.has(x.k)&&groupOf(x.k)==='core')") == 'Core|All standing|true', 'body part and situation should go together'
     page.evaluate("choose(null)"); page.evaluate("t=>showTab(t)", back2); page.wait_for_timeout(500)
+    two = page.evaluate("(()=>{const d=W.db,k={...W.kg};W.kg={};delete W.db;const a=wt(EX.standpress,15),n=upFrom(EX.standpress,15);setDb('each');const b=wt(EX.standpress,15),m=upFrom(EX.standpress,15),o=wt(EX.goblet,15);W.db=d;W.kg=k;keepW();return [a,n,b,m,o]})()")
+    assert two == ['two 7.5 kg', 20, 'two 15 kg', 17.5, 'one 15 kg'], f'one dumbbell and two should not look the same: {two}'
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
     assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)

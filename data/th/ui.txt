@@ -369,8 +369,8 @@ Reach # reps each leg before adding weight.|ทำให้ได้ข้าง
 Build to # reps first.|ทำให้ได้ # ครั้งก่อน
 Build to # reps each leg first.|ทำให้ได้ข้างละ # ครั้งก่อน
 The next weight, # kg, is #% heavier.|น้ำหนักถัดไปคือ # kg หนักขึ้น #%
-You did # reps at # kg on # #.|คุณทำได้ # ครั้งที่ # kg เมื่อ # #
-You did # reps at # kg.|คุณทำได้ # ครั้งที่ # kg
+You did # reps with # kg on # #.|คุณทำได้ # ครั้งที่ # kg เมื่อ # #
+You did # reps with # kg.|คุณทำได้ # ครั้งที่ # kg
 Go up #% and expect fewer reps.|เพิ่มน้ำหนัก #% และจำนวนครั้งจะลดลง
 Last done # #, so start a little lighter than # kg.|ทำล่าสุดเมื่อ # # จึงควรเริ่มเบากว่า # kg เล็กน้อย
 # reps fewer than usual, so it stays easy.|น้อยกว่าปกติ # ครั้ง เพื่อให้เบา
@@ -453,3 +453,22 @@ Only the three main moves|เฉพาะสามท่าหลัก
 Two easy sets of each|ท่าละสองเซ็ตเบา ๆ
 Two moves in turn with little rest|สลับสองท่า พักสั้น
 Previous|ก่อนหน้า
+two dumbbells|dumbbell สองอัน
+# kg in all|รวม # kg
+The next weight, two # kg dumbbells, is #% heavier.|น้ำหนักถัดไปคือ dumbbell # kg สองอัน หนักขึ้น #%
+The next weight, one # kg dumbbell, is #% heavier.|น้ำหนักถัดไปคือ dumbbell # kg หนึ่งอัน หนักขึ้น #%
+You did # reps with two # kg dumbbells on # #.|คุณทำได้ # ครั้งด้วย dumbbell # kg สองอัน เมื่อ # #
+You did # reps with two # kg dumbbells.|คุณทำได้ # ครั้งด้วย dumbbell # kg สองอัน
+You did # reps with one # kg dumbbell on # #.|คุณทำได้ # ครั้งด้วย dumbbell # kg หนึ่งอัน เมื่อ # #
+You did # reps with one # kg dumbbell.|คุณทำได้ # ครั้งด้วย dumbbell # kg หนึ่งอัน
+Last done # #, so start a little lighter than two # kg dumbbells.|ทำล่าสุดเมื่อ # # จึงควรเริ่มเบากว่า dumbbell # kg สองอันเล็กน้อย
+Last done # #, so start a little lighter than one # kg dumbbell.|ทำล่าสุดเมื่อ # # จึงควรเริ่มเบากว่า dumbbell # kg หนึ่งอันเล็กน้อย
+You logged # kg.|คุณบันทึกไว้ # kg
+That was|ซึ่งหมายถึง
+Two # kg|# kg สองอัน
+Both together|รวมสองอัน
+Each one|แต่ละอัน
+Your logged weights for a pair of dumbbells mean|น้ำหนักที่บันทึกไว้สำหรับ dumbbell หนึ่งคู่คือ
+The weight is for each dumbbell.|น้ำหนักคือของ dumbbell แต่ละอัน
+Weight of one dumbbell in kg|น้ำหนัก dumbbell หนึ่งอันเป็น kg
+Dumbbell weights|น้ำหนัก dumbbell

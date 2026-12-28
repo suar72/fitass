@@ -16,20 +16,23 @@ function past(key){
   return out;
 }
 const num=k=>+(+k).toFixed(1),STEP={b:2.5,e:2.5,d1:2.5,d2:5,p:5,m:5};
+/* A pair of dumbbells is kept as it is logged, both together or each one, and shown as the weight of one dumbbell */
+const half=e=>e.k==='d2'&&W.db!=='each'?2:1,step=e=>e.k==='d2'&&W.db==='each'?2.5:STEP[e.k],inHand=(e,kg)=>+(kg/half(e)).toFixed(2),
+  wt=(e,kg)=>`${e.k==='d2'?'two ':e.k==='d1'?'one ':''}${inHand(e,kg)} kg`,wtOf=(e,kg)=>wt(e,kg)+(e.k==='d2'?' dumbbells':e.k==='d1'?' dumbbell':'');
 let stack=[];
 function stackSteps(){const s=new Set();for(const w of wo)for(const x of lines(w)){const g=Object.values(EX).find(e=>e.k==='m'&&e.log.map(flat).includes(flat(x.n)));if(g)for(const t of x.sets){const k=parseFloat(t.split('×')[1]);if(stacky(k))s.add(k)}}stack=[...s].sort((a,b)=>a-b)}
-const upFrom=(e,kg)=>e.k==='m'?(stack.find(x=>x>kg+.4&&x>=kg*1.06)||num(kg+7)):num(kg+STEP[e.k]),downFrom=(e,kg)=>e.k==='m'?([...stack].reverse().find(x=>x<kg-.4&&x<=kg*.95)||Math.max(0,num(kg-5))):Math.max(0,num(kg-STEP[e.k]));
+const upFrom=(e,kg)=>e.k==='m'?(stack.find(x=>x>kg+.4&&x>=kg*1.06)||num(kg+7)):num(kg+step(e)),downFrom=(e,kg)=>e.k==='m'?([...stack].reverse().find(x=>x<kg-.4&&x<=kg*.95)||Math.max(0,num(kg-5))):Math.max(0,num(kg-step(e)));
 /* what to lift next: the best repeated weight of the last six weeks, then one small step on */
 function target(key,mode){
   const e=EX[key],P=past(key),l=P[0];if(!l)return {none:true,kg:null,r:e.k==='w'?10:12,why:e.k==='w'?'New for you. Stop while you could still do 2 or 3 more.':'New for you. Pick a weight you could lift about 15 times.'};
   const now=nowNo(),near=P.filter(p=>now-dayNo(p.date)<=42),best=(near.length?near:[l]).reduce((a,b)=>b.kg>a.kg||b.kg===a.kg&&b.r>a.r?b:a),old=!near.length,o={last:l,best,kg:e.k==='w'?null:best.kg,r:Math.min(best.r,20),old};
-  if(old&&e.k!=='w'&&best.kg){o.kg=num(best.kg*.9);if(e.k==='m')o.kg=[...stack].reverse().find(x=>x<=best.kg*.93)||o.kg;else o.kg=Math.max(STEP[e.k],Math.floor(best.kg*.9/2.5)*2.5);o.r=12;o.why=`Last done ${shortDate(l.date)}, so start a little lighter than ${num(best.kg)} kg.`;return o}
+  if(old&&e.k!=='w'&&best.kg){o.kg=num(best.kg*.9);if(e.k==='m')o.kg=[...stack].reverse().find(x=>x<=best.kg*.93)||o.kg;else o.kg=Math.max(step(e),Math.floor(best.kg*.9/(e.k==='d2'?step(e):2.5))*(e.k==='d2'?step(e):2.5));o.r=12;o.why=`Last done ${shortDate(l.date)}, so start a little lighter than ${wtOf(e,best.kg)}.`;return o}
   if(mode==='same'||old){o.why=o.kg?'Same as your best recent sets.':'Same as last time.';return o}
   if(e.k==='w'||!o.kg){o.r=Math.min(30,o.r+1);o.why='One more rep per set than last time.';return o}
   /* move up only when about 8 reps are likely at the next weight (Epley estimate) */
   const legs=/^(lunge|split)$/.test(key)&&o.r>=14?2:1,bar=e.k==='b'&&W.bar!=='total'?20:0,r0=o.r/legs,up=upFrom(e,o.kg),f=(up+bar)/(o.kg+bar),p=f-1,likely=Math.floor(30*((1+r0/30)/f-1)),goal=Math.min(20,Math.max(12,Math.ceil(30*(f*(1+8/30)-1)))),on=best!==l?` on ${shortDate(best.date)}`:'';
-  if(r0>=goal){o.why=`You did ${o.r} reps at ${num(o.kg)} kg${on}. Go up ${Math.round(p*100)}% and expect fewer reps.`;o.kg=up;o.r=Math.max(6,Math.min(12,likely))}
-  else{o.why=goal>12?`The next weight, ${num(up)} kg, is ${Math.round(p*100)}% heavier. Build to ${goal} reps${legs>1?' each leg':''} first.`:`Reach 12 reps${legs>1?' each leg':''} before adding weight.`;o.r=r0+1}
+  if(r0>=goal){o.why=`You did ${o.r} reps with ${wtOf(e,o.kg)}${on}. Go up ${Math.round(p*100)}% and expect fewer reps.`;o.kg=up;o.r=Math.max(6,Math.min(12,likely))}
+  else{o.why=goal>12?`The next weight, ${wtOf(e,up)}, is ${Math.round(p*100)}% heavier. Build to ${goal} reps${legs>1?' each leg':''} first.`:`Reach 12 reps${legs>1?' each leg':''} before adding weight.`;o.r=r0+1}
   if(legs>1)o.why+=' Counted as '+r0+' reps on each leg.';
   return o;
 }
@@ -141,7 +144,7 @@ function cardBody(){
   if(cardTab==='how'){const bar=['bench','incline','military','bbrow','squat','deadlift','sumodl','rdl','pulldown'].includes(cardKey),n=['Set up','Hands',bar?'Bar path':'Path','Movement'];
     b.innerHTML=`<dl class="how">${n.map((t,i)=>`<dt>${t}</dt><dd>${e.c[i]}</dd>`).join('')}</dl>${placesHtml(e)}<dl class="how"><dt>Works</dt><dd>${e.mu.map(m=>PLAIN[m]||m.toLowerCase()).join(', ')}</dd><dt>Motion</dt><dd class="mut">${e.cap?(cardKey==='pushup'?'From OpenGym3D, based on a motion-capture animation library.':'Hips, legs and torso recorded from a real person (OpenGym3D, Carnegie Mellon motion capture). Arms by TalktoFit.')+' The mistakes are modelled.':'Modelled by TalktoFit, not recorded from a person.'}</dd><dt>Evidence</dt><dd class="mut">${e.s||LIB.gen}${e.h?'<br><br>'+gripWhy(e):''}${feetWhy()}${posWhy()}</dd></dl>`;bindFeet();bindPos();const gb=$('gripbox'),sw=()=>gb&&gb.querySelectorAll('[data-mix]').forEach(x=>x.onclick=()=>{gb.innerHTML=gripSvg(e.g,!!x.dataset.mix);sw();gb.querySelector(`[data-mix="${x.dataset.mix}"]`).focus()});sw()}
   else if(cardTab==='mis')b.innerHTML=`<div class="mis">${e.mis.map(m=>`<button data-w="${m[0]}" aria-pressed="${wrongId===m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div>`,b.querySelectorAll('.mis button').forEach(x=>x.onclick=()=>showForm(wrongId===x.dataset.w?'':x.dataset.w,true));
-  else{const P=past(cardKey).slice(0,6);b.innerHTML=P.length?`<table class="plog"><tbody>${P.map(p=>`<tr><td>${shortDate(p.date)}</td><td>${p.sets.map(s=>s.r+(s.kg?'×'+num(s.kg):'')).join('  ')}</td></tr>`).join('')}</tbody></table><p class="mut">Working sets as reps × kg.${e.k==='d2'?' Dumbbell weights are both hands together.':''}${e.f?' Dumbbell and machine sets share a name in your log, so they are told apart by their weights.':''}${e.k==='w'?' Weight is left out, because your log mixes body weight and assistance.':''}</p>`:'<p class="mut">No sets with reps in your log yet.</p>'}
+  else{const P=past(cardKey).slice(0,6);b.innerHTML=P.length?`<table class="plog"><tbody>${P.map(p=>`<tr><td>${shortDate(p.date)}</td><td>${p.sets.map(s=>s.r+(s.kg?'×'+num(s.kg):'')).join('  ')}</td></tr>`).join('')}</tbody></table><p class="mut">Working sets as reps × kg.${e.k==='d2'?(W.db==='each'?' The weight is for each dumbbell.':' Dumbbell weights are both hands together.'):''}${e.f?' Dumbbell and machine sets share a name in your log, so they are told apart by their weights.':''}${e.k==='w'?' Weight is left out, because your log mixes body weight and assistance.':''}</p>`:'<p class="mut">No sets with reps in your log yet.</p>'}
 }
 function showForm(id,wrong){
   wrongId=id;const bar=$('formbar');bar.hidden=!id;if(player&&cardKey)player.form(id||null,wrong);
@@ -295,11 +298,11 @@ function newDay(){const d=Math.floor(nowNo());if(W.on!==d){W.on=d;W.pick=null;W.
 /* editing: every change writes the whole list */
 let editing='';const planList=C=>C.B.flatMap((b,i)=>b.map(x=>b.length>1?{k:x.k,s:x.s,p:i}:{k:x.k,s:x.s}));
 function setList(C,L){if(C.own&&!W.min)C.own.L=L;else W.cu[C.key]=L;keepW();workout()}
-const each=(e,kg)=>e.k==='d2'?`${num(kg/2)} kg each hand`:e.k==='d1'?'one dumbbell':/[be]/.test(e.k)&&W.bar!=='total'?'plus the bar':'';
+const each=(e,kg)=>e.k==='d2'?`two dumbbells${half(e)>1?`<br>${num(kg)} kg in all`:''}`:e.k==='d1'?'one dumbbell':/[be]/.test(e.k)&&W.bar!=='total'?'plus the bar':'';
 /* heavy sets: near 80% of the best single estimated from past sets */
 function heavy(k,t){const e=EX[k];if(e.k==='w'||!t.best||!t.best.kg||t.old)return t;const bar=e.k==='b'&&W.bar!=='total'?20:0,one=(t.best.kg+bar)*(1+Math.min(t.best.r,15)/30),aim=one*.8-bar;let kg=t.best.kg;while(upFrom(e,kg)<=aim+(e.k==='m'?one*.05:.5)&&kg<400)kg=upFrom(e,kg);const r=Math.max(4,Math.min(8,Math.floor(30*(one/(kg+bar)-1))-1));return {...t,kg,r,why:`About ${Math.round((kg+bar)/one*100)}% of your estimated best single lift. Do 1 or 2 lighter sets first.`}}
 function shownW(k,scheme){let t=target(k,W.mode);if(scheme==='heavy')t=heavy(k,t);if(scheme==='easy'&&!t.none)t={...t,r:Math.max(6,t.r-3),why:'3 reps fewer than usual, so it stays easy.'};const o=W.kg[k],use=o&&o.at===(t.last?t.last.date:'')?o.kg:null;return {...t,kg:use==null?t.kg:use,own:use!=null}}
-const HOLD_S=new Set(['plank','carry']),goalText=(k,t,n=3)=>HOLD_S.has(k)?`${n} × 30 s${t.kg!=null&&EX[k].k!=='w'?`, ${num(t.kg)} kg`:''}`:`${n} × ${t.r}${t.kg!=null&&EX[k].k!=='w'?`, ${num(t.kg)} kg`:''}`;
+const HOLD_S=new Set(['plank','carry']),goalText=(k,t,n=3)=>HOLD_S.has(k)?`${n} × 30 s${t.kg!=null&&EX[k].k!=='w'?`, ${wt(EX[k],t.kg)}`:''}`:`${n} × ${t.r}${t.kg!=null&&EX[k].k!=='w'?`, ${wt(EX[k],t.kg)}`:''}`;
 const MIN=[['0','Any'],['15','15'],['30','30'],['45','45'],['60','60 min']],setMin=k=>{W.min=+k;keepW();workout()};
 const pairText=b=>`One set of each, ${SWAP} s to change over, then rest ${mins(Math.max(...b.map(x=>x.rest)))}.`;
 function restRows(C){
@@ -435,25 +438,29 @@ $('wweekrow').onclick=$('wplanb').onclick=()=>{
     $('wplannote').textContent=W.plan==='ppl'?(d<4?`At ${d} days, each muscle is trained about once a week. Twice is the usual advice, so the other plans fit better.`:'At 4 days, most muscles are trained once or twice a week.'):W.plan==='full'?`Each muscle is trained ${d===2?'twice':d+' times'} a week.`:d===2?'At 2 days, each muscle is trained once a week. Full body suits 2 days better.':'Each muscle is trained twice a week.';
     $('wseq').innerHTML=q.up.map((g,i)=>`<li>${pic(LIB.prog[W.t][g][0])}<span><b>${NM[g]}</b><small>${['Next','Then','After that'][i]}</small></span></li>`).join('');
     segs('wbar2',[['plates','Plates only'],['total','Bar included']],W.bar||'plates',k=>{W.bar=k;keepW();workout();draw()});
+    segs('wdb2',[['both','Both together'],['each','Each one']],W.db||'both',k=>{setDb(k);workout();draw()});
     segs('wmode',[['up','Improve'],['same','Repeat last']],W.mode,k=>{W.mode=k;keepW();workout();draw()})};
   draw();show($('dplan'));$('dplan').querySelector('.db').scrollTop=0;
 };
 /* plain text, to enter in another app */
 function copyPlan(C){
-  let n=0;const one=x=>{const t=shownW(x.k,C.scheme);return `${++n}. ${EX[x.k].n}: ${goalText(x.k,t,x.s)}${t.kg!=null&&each(EX[x.k],t.kg)?` (${each(EX[x.k],t.kg)})`:''}`},txt=`${C.title}, about ${C.min} min\n`+C.B.map(b=>b.length>1?b.map(one).join('\n')+`\n   Superset: ${pairText(b)}`:`${one(b[0])}, rest ${mins(b[0].rest)}`).join('\n')+'\n\n'+restRows(C).map(r=>r.join(': ')).join('\n'),ok=()=>{$('wcopy').textContent='Copied'},old=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();d?ok():$('wcopy').textContent='Copying is blocked here'};
+  let n=0;const one=x=>{const t=shownW(x.k,C.scheme);return `${++n}. ${EX[x.k].n}: ${goalText(x.k,t,x.s)}${t.kg!=null&&/[be]/.test(EX[x.k].k)&&each(EX[x.k],t.kg)?` (${each(EX[x.k],t.kg)})`:''}`},txt=`${C.title}, about ${C.min} min\n`+C.B.map(b=>b.length>1?b.map(one).join('\n')+`\n   Superset: ${pairText(b)}`:`${one(b[0])}, rest ${mins(b[0].rest)}`).join('\n')+'\n\n'+restRows(C).map(r=>r.join(': ')).join('\n'),ok=()=>{$('wcopy').textContent='Copied'},old=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();d?ok():$('wcopy').textContent='Copying is blocked here'};
   try{navigator.clipboard.writeText(txt).then(ok,old)}catch(e){old()}
 }
 /* one exercise, with steps through the whole program */
 function cardIn(host){inDlg=true;openM='';$('moveseg').hidden=true;$('moveneed').hidden=true;$(host).appendChild($('movebox'));$('movebox').hidden=false}
+const DBELL='<svg viewBox="0 0 22 12"><path d="M7 6h8M5.500 1.500v9M16.500 1.500v9M2.500 3.500v5M19.500 3.500v5"/></svg>';
+/* what a logged weight of a pair stands for */
+const DBS=kg=>[['both',`Two ${+(kg/2).toFixed(2)} kg`],['each',`Two ${num(kg)} kg`]],setDb=v=>{if(v!==(W.db||'both'))for(const k in W.kg)if(EX[k]&&EX[k].k==='d2')delete W.kg[k];W.db=v;keepW()};
 function openEx(x,C){
   const k=x.k,e=EX[k];$('dext').textContent=e.n;cardIn('dexb');const look=!C;C=C||{L:[{k}],B:[],id:'look'};$('dex').querySelector('.dfoot').hidden=look;const G=C.L.filter(y=>y.k),at=G.findIndex(y=>y.k===k),N=G.length;$('dexc').textContent=look?'':`${at+1} of ${N}`;$('dexprev').disabled=!at;$('dexprev').onclick=()=>openEx(G[at-1],C);$('dexnext').textContent=at===N-1?'Done':'Next exercise';$('dexnext').onclick=()=>at===N-1?$('dex').close():openEx(G[at+1],C);
   const pr=C.B.find(b=>b.length>1&&b.some(y=>y.k===k)),ns=x.s||3,restLine=pr?`Superset with ${EX[pr.find(y=>y.k!==k).k].n}. ${pairText(pr)}`:`Rest ${mins(x.rest||restOf(k))} between sets.`;
   const slot=()=>{const t=shownW(k,C.scheme),bw=e.k==='w';
-    $('cardslot').innerHTML=`<div class="tgt"><div><b>${HOLD_S.has(k)?ns+' × 30 s':ns+' × '+t.r}</b><small>${bw?'body weight':t.kg==null?'choose a weight':each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step"><button data-s="-1" aria-label="Less weight">−</button><label><input inputmode="decimal" aria-label="Weight in kg" value="${t.kg==null?'':num(t.kg)}" placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?'Your own weight. <button class="lnk" data-own>Use suggestion</button>':t.why}</p><p class="why">${restLine}</p>${/[be]/.test(e.k)&&!W.bar?'<div class="barq"><span>Your barbell weights mean</span><div class="seg" id="wbars" role="group" aria-label="Barbell weights"></div></div>':''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
+    $('cardslot').innerHTML=`<div class="tgt"><div><b>${HOLD_S.has(k)?ns+' × 30 s':ns+' × '+t.r}</b><small>${bw?'body weight':t.kg==null?(e.k==='d2'?'two dumbbells<br>choose a weight':e.k==='d1'?'one dumbbell<br>choose a weight':'choose a weight'):each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step${/^d/.test(e.k)?' dbw':''}"><button data-s="-1" aria-label="Less weight">−</button><label>${/^d/.test(e.k)?`<i aria-hidden="true">${DBELL.repeat(+e.k[1])}</i>`:''}<input inputmode="decimal" aria-label="${/^d/.test(e.k)?'Weight of one dumbbell in kg':'Weight in kg'}" value="${t.kg==null?'':inHand(e,t.kg)}" placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?'Your own weight. <button class="lnk" data-own>Use suggestion</button>':t.why}</p><p class="why">${restLine}</p>${/[be]/.test(e.k)&&!W.bar?'<div class="barq"><span>Your barbell weights mean</span><div class="seg" id="wbars" role="group" aria-label="Barbell weights"></div></div>':''}${e.k==='d2'&&t.last&&t.last.kg&&!W.db?`<div class="barq"><span>You logged ${num(t.last.kg)} kg. That was</span><div class="seg" id="wdbs" role="group" aria-label="Dumbbell weights"></div></div>`:''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
     const put=v=>{W.kg[k]={kg:v,at:t.last?t.last.date:''};keepW();slot()},Q=s=>$('cardslot').querySelector(s);
-    $('cardslot').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>put(t.kg==null?(e.k==='m'?stack[0]||10:STEP[e.k]):b.dataset.s==='1'?upFrom(e,t.kg):downFrom(e,t.kg)));
-    const i=Q('input');if(i)i.onchange=()=>{const v=parseFloat(i.value.replace(',','.'));v>=0&&v<=500?put(num(v)):slot()};
-    if(Q('[data-own]'))Q('[data-own]').onclick=()=>{delete W.kg[k];keepW();slot()};if($('wbars'))segs('wbars',[['plates','Plates only'],['total','Bar included']],W.bar||'',v=>{W.bar=v;keepW();slot()});
+    $('cardslot').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>put(t.kg==null?(e.k==='m'?stack[0]||10:step(e)):b.dataset.s==='1'?upFrom(e,t.kg):downFrom(e,t.kg)));
+    const i=Q('input');if(i)i.onchange=()=>{const v=parseFloat(i.value.replace(',','.'));v>=0&&v<=500?put(num(v*half(e))):slot()};
+    if(Q('[data-own]'))Q('[data-own]').onclick=()=>{delete W.kg[k];keepW();slot()};if($('wdbs'))segs('wdbs',DBS(t.last.kg),'',v=>{setDb(v);slot()});if($('wbars'))segs('wbars',[['plates','Plates only'],['total','Bar included']],W.bar||'',v=>{W.bar=v;keepW();slot()});
     if(look)return;const L=planList(C),i0=L.findIndex(y=>y.k===k);Q('[data-rm]').onclick=()=>{L.splice(i0,1);setList(C,L);$('dex').close()};
     Q('[data-swap]').onclick=()=>pickEx({swap:k,have:L.map(y=>y.k),done:n=>{L[i0]={...L[i0],k:n};setList(C,L);const D=current();openEx(D.L[i0],D)}})};
   slot();show($('dex'));$('dexb').scrollTop=0;openCard(k);
