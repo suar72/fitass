@@ -226,14 +226,13 @@ const FILL={machine:{chest:['chestpress','pecdeck'],back:['pulldown','row'],shou
   none:{chest:['pushup'],legs:['bwsquat','bridge'],core:['bicycle','deadbug','legraise','crunch']}};
 const NEXT={chest:['back','shoulders','legs','core','arms'],back:['chest','shoulders','legs','core','arms'],shoulders:['back','chest','legs','core','arms'],arms:['back','chest','shoulders','legs','core'],legs:['core','back','chest','shoulders'],core:['legs','chest','back','shoulders'],push:['core','legs','back','arms'],pull:['core','legs','chest','arms'],full:['legs','back','chest','shoulders','arms','core']};
 const poolOf=(first,focus,kit)=>{const F=FILL[kit],G=(NEXT[focus]||NEXT.full).filter(g=>F[g]),R=[];for(let i=0;i<3;i++)for(const g of G)if(F[g][i])R.push(F[g][i]);return [...(first||[]),...R]};
-const HERO={chest:'push',pushcore:'push',back:'pull',pullarms:'pull',sit:'pull',shoulders:'upper',arms:'upper',ez:'upper',busy:'upper',legs:'lower',core:'core',abs:'core',travel:'core',strong:'legs',easy:'legs'};
 /* how long since a muscle was the main one in 3 or more sets, in days */
 const sinceM=m=>{const i=MK.indexOf(m);for(let j=wo.length-1;j>=0;j--)if(split(wo[j]).main[i]>=3)return nowNo()-stamp(wo[j].date,wo[j].time);return 99};
 function build(p){
   const q=queue(),short=!!p&&p.k==='o'&&/^(quick|abs)$/.test(p.id),M=short&&W.min>30?0:W.min||0;let c=null,more=null; // a quick workout has no long version
-  if(p&&p.k==='o'){const o=goals().find(o=>o.id===p.id);if(o){c={id:'o:'+o.id+W.t,title:o.n,sub:o.sub,why:o.m&&sinceM(o.m)<1.5?`You trained ${o.m} in the last day or so. If they are still sore, pick another today.`:o.tip,L:o.L.map(k=>({k})),scheme:o.scheme,hero:HERO[o.id]||'full',kit:{ez:'EZ bar',busy:'dumbbells',travel:'no equipment',abs:'no equipment'}[o.id]};more=poolOf(o.more||{arms:['ezskull','curl'],ez:['ezup'],shoulders:['arnold'],chest:W.t==='home'?[]:['cdip'],back:['backext'],core:['bicycle']}[o.id],o.m||{pushcore:'push',pullarms:'pull',sit:'back'}[o.id],{busy:'db',travel:'none',abs:'none'}[o.id]||W.t)}}
-  if(p&&p.k==='u'){const u=W.own.find(u=>u.id===p.id);if(u)c={id:'u:'+u.id,own:u,title:u.n,sub:'Your own workout',why:'',L:u.L.filter(x=>EX[x.k]).map(x=>({...x})),hero:({chest:'push',back:'pull',shoulders:'upper',arms:'upper',legs:'legs',core:'core'})[u.L[0]&&EX[u.L[0].k]&&groupOf(u.L[0].k)]||'full'}}
-  if(!c){const own=p&&p.k==='g'&&NM[p.id],g=own?p.id:q.up[0],on=q.last&&nowNo()-dayNo(q.last.date)<1;c={id:'g:'+g+W.t,g,hero:g,title:NM[g],sub:GT[g],why:own?'':q.last?(on?'You trained today, so this is for next time.':`Next in your plan, after ${q.k==='full'?'full body':q.k==='core'?'core':q.k} on ${shortDate(q.last.date)}.`):'A good place to start.',L:LIB.prog[W.t][g].map(k=>({k}))};more=poolOf({legs:['bridge'],lower:['bridge'],upper:['lateral']}[g],{upper:'full',lower:'legs'}[g]||g,W.t)}
+  if(p&&p.k==='o'){const o=goals().find(o=>o.id===p.id);if(o){c={id:'o:'+o.id+W.t,title:o.n,sub:o.sub,why:o.m&&sinceM(o.m)<1.5?`You trained ${o.m} in the last day or so. If they are still sore, pick another today.`:o.tip,L:o.L.map(k=>({k})),scheme:o.scheme,kit:{ez:'EZ bar',busy:'dumbbells',travel:'no equipment',abs:'no equipment'}[o.id]};more=poolOf(o.more||{arms:['ezskull','curl'],ez:['ezup'],shoulders:['arnold'],chest:W.t==='home'?[]:['cdip'],back:['backext'],core:['bicycle']}[o.id],o.m||{pushcore:'push',pullarms:'pull',sit:'back'}[o.id],{busy:'db',travel:'none',abs:'none'}[o.id]||W.t)}}
+  if(p&&p.k==='u'){const u=W.own.find(u=>u.id===p.id);if(u)c={id:'u:'+u.id,own:u,title:u.n,sub:'Your own workout',why:'',L:u.L.filter(x=>EX[x.k]).map(x=>({...x}))}}
+  if(!c){const own=p&&p.k==='g'&&NM[p.id],g=own?p.id:q.up[0],on=q.last&&nowNo()-dayNo(q.last.date)<1;c={id:'g:'+g+W.t,g,title:NM[g],sub:GT[g],why:own?'':q.last?(on?'You trained today, so this is for next time.':`Next in your plan, after ${q.k==='full'?'full body':q.k==='core'?'core':q.k} on ${shortDate(q.last.date)}.`):'A good place to start.',L:LIB.prog[W.t][g].map(k=>({k}))};more=poolOf({legs:['bridge'],lower:['bridge'],upper:['lateral']}[g],{upper:'full',lower:'legs'}[g]||g,W.t)}
   /* his own version of a list, kept for this workout at this length, is shown exactly as he left it */
   c.at=M;c.short=short;c.key=c.id+(M?':'+M:'');const my=c.own&&!M?c.own.L:W.cu[c.key];c.edited=!c.own&&!!my||!!(c.own&&M&&my);
   if(my){c.B=[];for(const x of my){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
@@ -264,6 +263,18 @@ function restRows(C){
     ['Between exercises',mat?'About 1 min.':'About 2 min, while you set up the next one.'],
     ['Before the same muscles again','About 48 hours.']];
 }
+/* the picture on the card: the muscles this list works, lit on his own body. Main muscles count in full, helpers a third */
+let hero=null,heroKey='',heroList=null;
+function targetsOf(C){const L={};for(const x of C.L)EX[x.k].mu.forEach((m,i)=>{m={Abductors:'Glutes','Hip Flexors':'Core'}[m]||m;L[m]=(L[m]||0)+x.s*(i?.35:1)});const top=Math.max(1,...Object.values(L));for(const m in L)L[m]=Math.min(1,(L[m]/top)**.6);return L}
+function heroPic(C){
+  heroList=C||heroList;const el=$('wpic'),W0=el.clientWidth,H0=el.clientHeight;if(!heroList||!W0||!H0||!scans.length)return;
+  const L=targetsOf(heroList),s=scans[scans.length-1],key=JSON.stringify([L,W0,H0,s.date,s.weight]);if(key===heroKey)return;
+  try{hero=hero||MuscleHero()}catch(e){hero=null}if(!hero){el.hidden=!document.getElementById('cv').querySelector('canvas');return}
+  heroKey=key;const cv=document.createElement('canvas');hero.draw(cv,W0,H0,{shape:bodyShape(s,true),light:L});
+  const old=el.querySelectorAll('canvas');el.append(cv);old.forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),360)});
+  el.setAttribute('aria-label','Muscles worked: '+(Object.keys(L).sort((a,b)=>L[b]-L[a]).filter(m=>L[m]>.5).map(m=>PLAIN[m]||m.toLowerCase()).join(', ')||'none yet'));
+}
+new ResizeObserver(()=>heroPic()).observe($('wpic'));
 function workout(){
   newDay();
   stackSteps();const C=current(),q=queue();
@@ -271,7 +282,7 @@ function workout(){
   const today=Math.floor(nowNo()),mon=today-((new Date(today*DAY).getUTCDay()+6)%7),done=[...Array(7)].map((_,i)=>wo.filter(w=>dayNo(w.date)===mon+i&&isStr(w))),n=done.flat().length,D=days();
   $('wweekrow').innerHTML=`<div class="days">${done.map((d,i)=>`<span class="${d.length?'on':''}${mon+i===today?' now':''}"><i>${d.length?'<svg viewBox="0 0 12 12"><path d="M2.8 6.4 5 8.6l4.2-5"/></svg>':''}</i>${'MTWTFSS'[i]}</span>`).join('')}</div><p>${n} of ${D} this week</p><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;$('wweekrow').setAttribute('aria-label',`${n} of ${D} strength sessions done this week. Open your weekly plan`);
   // today's workout
-  const hi=['push','pull','legs','upper','lower','full','core'].indexOf(C.hero);$('wpic').style.backgroundPosition=`50% ${hi/6*100}%`;
+  heroPic(C);
   $('wtitle').textContent=C.title;$('wmeta').textContent=C.L.length?`${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min${C.own?'':`, ${C.kit||TP.find(t=>t[0]===W.t)[1].toLowerCase()}`}`:'No exercises yet';$('wsub').textContent=C.sub+'.';$('wwhy').textContent=C.why;$('wwhy').hidden=!C.why;
   segs('wmin',C.short?MIN.slice(0,2).concat([['30','30 min']]):MIN,String(C.at),setMin);const fixed=C.kit&&!/^o:ez/.test(C.id)||C.own;$('wfit').hidden=!!(C.own&&!C.own.L.length);$('wtype').hidden=!!fixed;if(!fixed)segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout()});
   const first=C.L[0],E=editing===C.key;if(!E)editing='';$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').hidden=!first||E;$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);$('wrestd').hidden=!first||E;

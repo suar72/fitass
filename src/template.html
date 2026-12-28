@@ -256,7 +256,8 @@ table.s tbody tr:hover td,table.s tbody tr.on td{background:var(--soft)}
 <style>
 #workout{scroll-margin-top:52px;max-width:640px}.pic{display:block;flex:none;width:64px;height:64px;border-radius:14px;background:#122127 url(moves/thumbs.webp) 0 0/800% 900% no-repeat}span.pic:not([style]){background-image:none}
 #wweekrow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}#wweekrow p{margin:0;font-size:14px;color:var(--muted);white-space:nowrap}.days{display:flex;gap:clamp(6px,2.4vw,14px)}.days span{display:grid;justify-items:center;gap:5px;font-size:13px;color:var(--muted)}.days i{width:24px;height:24px;border-radius:50%;border:1.5px solid #35505a;display:grid;place-content:center}.days .on i{background:#5cdcc2;border-color:#5cdcc2;box-shadow:0 0 14px rgba(92,220,194,.55)}.days svg{width:14px;height:14px;fill:none;stroke:#06211d;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.days .now{color:var(--ink);font-weight:600}.days .now:not(.on) i{border-color:#5cdcc2}
-#whero{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(80% 60% at 60% 30%,#1d4a4a,rgba(29,74,74,0)),linear-gradient(#14282d,#101d22);padding:0 20px 20px}#wpic{height:244px;margin:0 -20px -12px;filter:brightness(1.12);background:url(moves/hero.webp) 50% 0/auto 700% no-repeat;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+#whero{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(80% 60% at 60% 30%,#1d4a4a,rgba(29,74,74,0)),linear-gradient(#14282d,#101d22);padding:0 20px 20px}#wpic{height:244px;margin:0 -20px -12px;position:relative;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+#wpic canvas{position:absolute;inset:0;width:100%;height:100%;animation:lit .36s ease-out}#wpic canvas.out{opacity:0;transition:opacity .34s}@keyframes lit{from{opacity:0}}@media (prefers-reduced-motion:reduce){#wpic canvas{animation:none}}
 #workout #wtitle{position:relative;font-size:30px;line-height:1.1;margin:0 0 6px}#wmeta{margin:0;font-weight:500}#wsub,#wwhy{margin:4px 0 0;color:var(--muted);font-size:15px}.hb{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:18px}.btn.big{min-height:52px;font-size:16px;padding:0 22px}#whero .btn.ghost{border-color:#35505a}
 #workout h3,.db h3{font-size:18px;margin:30px 0 8px}#wlist{list-style:none;margin:14px 0 0;padding:0}.wx[hidden]{display:none!important}.wx{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;text-align:left;padding:9px 0;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}div.wx{cursor:default}.wx>span:not(.pic){flex:1;min-width:0}.wx b{display:block;font-weight:600;font-size:16px;line-height:1.3}.wx small{display:block;color:var(--muted);font-size:14px;margin-top:2px}.go{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#wlist li+li .wx,#wup .wx+.wx,.db .wx+.wx,#cardslot .wx+.wx{border-top:1px solid var(--hair)}
 .lnk{border:0;background:transparent;color:var(--accent);text-decoration:none;font-weight:500;padding:10px 4px 10px 0;min-height:44px;cursor:pointer}.lnk[hidden]{display:none}
@@ -276,7 +277,7 @@ dialog.dl{border:0;padding:0;color:var(--ink);background:#0f1b20;width:100%;max-
 <section class="blk" id="workout" data-tab="workout">
   <h2 class="vh">Workout</h2>
   <button id="wweekrow"></button>
-  <div id="whero"><div id="wpic" aria-hidden="true"></div><h3 id="wtitle"></h3><p id="wmeta"></p><p id="wsub"></p><p id="wwhy"></p>
+  <div id="whero"><div id="wpic" role="img"></div><h3 id="wtitle"></h3><p id="wmeta"></p><p id="wsub"></p><p id="wwhy"></p>
     <div class="hb"><button class="btn big" id="wstart">Start workout</button><button class="btn ghost big" id="wchange">Choose another</button></div></div>
   <div id="wfit"><h3 id="wfith">Fit it to today</h3><div class="seg" id="wmin" role="group" aria-label="Minutes you have"></div><div class="seg" id="wtype" role="group" aria-label="Equipment"></div></div>
   <div class="hrow2"><h3>Exercises</h3><button class="lnk" id="wedit">Edit</button></div><ul id="wlist"></ul>
@@ -514,6 +515,7 @@ nav.tabs .drag button[aria-selected="true"]:not([data-near]){color:#b4c6c8}nav.t
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="bodyfit.js"></script>
 <script src="scan3d.js"></script>
+<script src="target.js"></script>
 <script>
 /*PARSER*/
 </script>

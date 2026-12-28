@@ -34,7 +34,7 @@ gl_FragColor=vec4(c*A,A);}`;
     o.base=o.pos.slice();o.d=new Int8Array(bytes(B.d).buffer);normals(o);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER,o.vb);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);
-    B.v=B.f=B.i=B.d=null;return o;
+    B.raw={base:o.base,d:o.d,I,n,f:fl,m:bytes(B.m)};B.v=B.f=B.i=B.d=B.m=null;return o;
   }
   function normals(o){
     const {pos:p,I,Y,n}=o,N=o.N||(o.N=new Float32Array(n*3));N.fill(0);

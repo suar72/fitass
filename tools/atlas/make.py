@@ -57,7 +57,11 @@ with sync_playwright() as p:
     g.goto(f'http://127.0.0.1:{sv.server_port}/moves/LICENSES.txt'); g.add_script_tag(url='/moves/rig-grip-male.js')
     for i in {*(v[0] for v in names.values()), BASE}: g.add_script_tag(url=f'/moves/{i}.js')
     g.add_script_tag(content=js); call = lambda labels: g.evaluate('([a,f,n,w,h,l])=>atlas(a,f,n,w,h,l)', [BASE, int(FRAME), names, CW, CH, labels])
-    out = call(regions(call(None))); b.close()
+    mesh = call(None); lab = regions(mesh); out = call(lab); b.close()
+# which muscle each point of the skin belongs to, for the body on the workout card (0 = none)
+own = list(lab); best = np.array([lab[k] for k in own]); m = np.where(best.max(0) > .3, best.argmax(0) + 1, 0).astype('u1')
+(ROOT / 'data/muscles.json').write_text(json.dumps({'names': own, 'at': base64.b64encode(m.tobytes()).decode()}, separators=(',', ':')))
+np.save('/tmp/mesh_tris.npy', np.array(mesh['tris']))
 pic = {k: Image.open(io.BytesIO(base64.b64decode(v.split(',')[1]))).convert('RGBA').resize((CW, CH), Image.LANCZOS) for k, v in out['img'].items()}
 cells, index = [], {}
 for k, im in pic.items():

@@ -116,7 +116,8 @@ nrm = np.zeros((n, 3)); fn = np.cross(Q[T[:, 1]]-Q[T[:, 0]], Q[T[:, 2]]-Q[T[:, 0
 groove = np.clip(soft((D*nrm).sum(1), 1)/.006, -1, 1)
 sc, ds = [], []
 for q in F/H: m = np.abs(q).max()/127; sc.append(float('%.6g' % m)); ds.append(np.round(q/m).astype('i1'))
+MU = json.loads((ROOT/'data/muscles.json').read_text())  # made by tools/atlas/make.py: the muscle under each point
 data = dict(n=n, height=EXA['height'], scale=scale, top=float(np.round(v[:, 1].max(), 4)), shapeScale=sc, M=np.round(M, 6).tolist(), JE=np.round(JE, 6).tolist(), refTargets=np.round(want, 6).tolist(), refExplicit=np.round(expl, 6).tolist(),
-    v=b64(np.round(v/scale*32767).astype('<i2')), f=b64(np.stack([f8(np.clip((arm-.5)*2, -1, 1)), f8(np.clip((leg-.5)*2, -1, 1)), f8(groove)], 1)), i=b64(T.astype('<u2')), d=b64(np.array(ds)))
+    v=b64(np.round(v/scale*32767).astype('<i2')), f=b64(np.stack([f8(np.clip((arm-.5)*2, -1, 1)), f8(np.clip((leg-.5)*2, -1, 1)), f8(groove)], 1)), i=b64(T.astype('<u2')), d=b64(np.array(ds)), muscles=MU['names'], m=MU['at'])
 (ROOT/'public/bodyfit.js').write_text('/* Body that follows the scan. The exercise model of TalktoFit 3D Exercises (MIT License, Copyright (c) 2026 Mustafa Cihat Aykas; see moves/LICENSES.txt), reshaped by tools/body/make.py. base = shape of the made-up scan in example/scans.json; shapes = change per unit of each control. */\nwindow.BODYC='+json.dumps(data, separators=(',', ':'))+';\n')
 print('file', (ROOT/'public/bodyfit.js').stat().st_size); np.savez('/tmp/body.npz', P=P, Q=Q, T=T, F=F, arm=arm, leg=leg, groove=groove, sm=sm, want=want, M=M, JE=JE)

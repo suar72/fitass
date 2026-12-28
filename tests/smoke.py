@@ -54,6 +54,10 @@ with sync_playwright() as p:
     assert not gone, f'exercises without their files: {gone}'
     back = page.evaluate("tab")
     page.evaluate("showTab('workout')")
+    page.wait_for_timeout(900)
+    look = "(()=>{const c=[...$('wpic').querySelectorAll('canvas:not(.out)')].pop();return c?c.toDataURL():''})()"
+    one = page.evaluate(look); page.evaluate("choose({k:'g',id:'legs'})"); page.wait_for_timeout(700); two = page.evaluate(look); page.evaluate("choose(null)"); page.wait_for_timeout(500)
+    assert len(one) > 5000 and len(two) > 5000 and one != two, 'the card should show the muscles of its own workout'
     was = page.evaluate("current().L.map(x=>x.k)")
     page.click('#wedit'); page.click('[data-rm="0"]'); page.click('[data-more="0"]'); page.click('#wadd')
     page.click('#flist button:not(:has(.in)) >> nth=0'); page.click('#dfind .fh .lnk'); page.click('#wedit')
