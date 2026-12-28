@@ -276,7 +276,7 @@ dialog.dl{border:0;padding:0;color:var(--ink);background:#0f1b20;width:100%;max-
 <section class="blk" id="workout" data-tab="workout">
   <h2 class="vh">Workout</h2>
   <button id="wweekrow"></button>
-  <div id="whero"><div id="wpic" aria-hidden="true"></div><h3 id="wtitle"></h3><p id="wmeta"></p><p id="wsub"></p><p id="wwhy"></p><button class="lnk" id="wback" hidden></button>
+  <div id="whero"><div id="wpic" aria-hidden="true"></div><h3 id="wtitle"></h3><p id="wmeta"></p><p id="wsub"></p><p id="wwhy"></p>
     <div class="hb"><button class="btn big" id="wstart">Start workout</button><button class="btn ghost big" id="wchange">Choose another</button></div></div>
   <div id="wfit"><h3 id="wfith">Fit it to today</h3><div class="seg" id="wmin" role="group" aria-label="Minutes you have"></div><div class="seg" id="wtype" role="group" aria-label="Equipment"></div></div>
   <div class="hrow2"><h3>Exercises</h3><button class="lnk" id="wedit">Edit</button></div><ul id="wlist"></ul>
@@ -428,7 +428,7 @@ dialog.dl{border-radius:var(--card) var(--card) 0 0}
 section.blk{padding-bottom:0}section.blk h3.sh,#workout>h3{margin:36px 0 8px}
 .lnk+h3.sh,.more+h3.sh,.rows:has(>.more:last-child)+h3.sh{margin-top:24px}#musbox>h3.sh:first-child,#trends>h3.sh:first-of-type,#training>h3.sh:first-of-type{margin-top:32px}
 #wweekrow{margin-bottom:16px;width:100%;border:0;background:transparent;padding:0;min-height:44px;cursor:pointer;text-align:left;gap:10px}#wweekrow p{margin-left:auto}#wweekrow .days{gap:clamp(4px,1.5vw,14px)}#wweekrow .go{margin-right:-3px;flex:none}
-.hrow2{display:flex;align-items:center;justify-content:space-between;margin:24px 0 0;min-height:44px}.hrow2 h3{margin:0!important}.hrow2 .lnk{padding:10px 0}#wfit h3{margin:36px 0 8px}#wfit .seg{display:flex;width:100%;margin:0 0 8px}#wfit .seg button,#wshelf button{flex:1;padding:10px 2px;min-height:40px}#wfit .seg[hidden]{display:none}#wback{padding:8px 0 0;min-height:36px;text-align:left}#wwhy[hidden]{display:none}
+.hrow2{display:flex;align-items:center;justify-content:space-between;margin:24px 0 0;min-height:44px}.hrow2 h3{margin:0!important}.hrow2 .lnk{padding:10px 0}#wfit h3{margin:36px 0 8px}#wfit .seg{display:flex;width:100%;margin:0 0 8px}#wfit .seg button,#wshelf button{flex:1;padding:10px 2px;min-height:40px}#wfit .seg[hidden]{display:none}#wwhy[hidden]{display:none}
 #wrestd{margin:0}#wrestd summary{padding:12px 0}#wcopy{margin-top:8px}#wcopy[hidden]{display:none}#wrows .wx .tick,.plus{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wx .in{font-style:normal;font-size:13px;color:var(--muted);flex:none}
 #wseq{list-style:none;margin:16px 0 0;padding:0}#wseq li{display:flex;align-items:center;gap:14px;padding:8px 0}#wseq li+li{border-top:1px solid var(--hair)}#wseq .pic{width:48px;height:48px}#wseq b{display:block;font-weight:600}#wseq small{color:var(--muted);font-size:14px}
 /* editing the list */
