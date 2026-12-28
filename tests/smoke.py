@@ -54,6 +54,8 @@ with sync_playwright() as p:
     assert not gone, f'exercises without their files: {gone}'
     bad = page.evaluate("""()=>{const o=[],t0=W.t,m0=W.min;for(const t of ['machine','free','home'])for(const m of [0,15,30,45,60]){W.t=t;W.min=m;for(const p of [...goals().map(g=>({k:'o',id:g.id})),...GR.map(g=>({k:'g',id:g[0]}))]){const c=build(p);if(!c.L.length||m&&c.min>m||c.L.some(x=>!x.rest||!x.s)||new Set(c.L.map(x=>x.k)).size!==c.L.length)o.push([t,m,p.id].join(' '))}}W.t=t0;W.min=m0;return o}""")
     assert not bad, f'workouts that miss their time, rest or list: {bad}'
+    said = page.evaluate("[['A',['0×14.0kg']],['Plank',['0×bw','0×bw']],['B',['10×bw','12×bw']],['C',['8×20.0kg','0×20.0kg']]].map(([n,sets])=>setsText({n,sets}))")
+    assert said == ['1 set at 14 kg, reps not logged', '2 sets, body weight, time not logged', '10, 12 reps, body weight', '8 × 20 kg, and 1 more set at 20 kg, reps not logged'], said
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
     assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)

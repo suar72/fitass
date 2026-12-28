@@ -85,12 +85,18 @@ function calendar(){if(!GP)return;
     h+=d.length?`<button class="cd on${t}" data-d="${k}" style="background:${C[1]?`linear-gradient(135deg,${C[0]} 50%,${C[1]} 50%)`:C[0]};color:${C[0]==='#54747f'?'#fff':'#06211d'}" aria-label="${fmtDate(k)}: ${esc(d.map(w=>w.type).join(', '))}">${x}</button>`:`<span class="cd${t}${n>today?' fut':''}">${x}</span>`}
   g.innerHTML=h;g.querySelectorAll('button').forEach(b=>b.onclick=()=>dayInfo(b.dataset.d));
 }
+/* the sets of one exercise in plain words. A set saved without a count has 0 reps in the log, which means unknown, not none */
+function setsText({n,sets}){
+  const S=sets.map(t=>({r:parseInt(t)||0,kg:parseFloat(t.split('×')[1])||0,drop:/drop/.test(t)})),A=S.filter(s=>s.r),Z=S.filter(s=>!s.r),un=/plank|stretch|hold/i.test(n)?'time':'reps',kgs=[...new Set(Z.map(s=>s.kg).filter(Boolean))].map(num).join(', '),many=(k,w)=>`${k} ${w}${k===1?'':'s'}`;
+  const a=!A.length?'':A.every(s=>!s.kg)?`${A.map(s=>s.r).join(', ')} rep${A.length===1&&A[0].r===1?'':'s'}, body weight`:A.map(s=>`${s.r} × ${s.kg?num(s.kg)+' kg':'body weight'}${s.drop?' (drop set)':''}`).join(', ');
+  return a+(Z.length?`${a?', and ':''}${many(Z.length,a?'more set':'set')}${kgs?` at ${kgs} kg`:a?'':', body weight'}, ${un} not logged`:'');
+}
 /* the row that leads to the muscle map: always about now */
 function readyRow(){const a=pday,m=pmode;pday=null;pmode='rec';pstate=stateAt(atNow());const H=headline();pday=a;pmode=m;$('rtitle').textContent=H.h;$('rsub').textContent=H.s}
 function openReady(d){pday=d;pmode='rec';show($('dready'));mapCard();document.querySelector('#dready .db').scrollTop=0}
 const hm=m=>m>=60?`${Math.floor(m/60)} h ${Math.round(m%60)} min`:`${Math.round(m)} min`;
 function dayInfo(k){const L=wo.filter(w=>w.date===k);
-  info(fmtDate(k,{weekday:'long',month:'long',year:undefined}),L.map(w=>{const x=lines(w);return `<h3>${esc(w.type)}</h3><p class="mut">${w.time}, ${hm(w.min)}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<ul class="plain">${x.map(l=>`<li><b>${esc(l.n)}</b><span>${l.sets.map(s=>esc(s.replace('.0kg',' kg').replace(/(\d)kg/,'$1 kg').replace('×',' × '))).join(', ')}</span></li>`).join('')}</ul>`:''}`}).join('')+(L.some(w=>lines(w).length)?`<button class="btn ghost big" id="dmapgo">Show on the muscle map</button>`:''));
+  info(fmtDate(k,{weekday:'long',month:'long',year:undefined}),L.map(w=>{const x=lines(w);return `<h3>${esc(w.type)}</h3><p class="mut">${w.time}, ${hm(w.min)}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<ul class="plain">${x.map(l=>`<li><b>${esc(l.n)}</b><span>${esc(setsText(l))}</span></li>`).join('')}</ul>`:''}`}).join('')+(L.some(w=>lines(w).length)?`<button class="btn ghost big" id="dmapgo" style="width:100%;margin-top:20px">Show on the muscle map</button>`:''));
   const b=$('dmapgo');if(b)b.onclick=()=>{$('dinfo').close();const d=Math.floor(stamp(k));openReady(d>=Math.floor(nowNo())?null:d)}}
 /* strength: estimated one-rep max (Epley) from the best set of each session, reps counted up to 20. Circuit sets of more than 30 reps are no test of strength */
 const epley=(kg,r)=>kg*(1+Math.min(r,20)/30);
