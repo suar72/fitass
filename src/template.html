@@ -79,7 +79,7 @@ nav.tabs button{position:relative;border-radius:999px;display:grid;justify-items
 nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 nav.tabs button[aria-selected="true"]{color:var(--accent)}nav.tabs button:active svg{transform:scale(.88)}
 .find2[hidden]{display:none!important}.hbtns{display:flex;gap:10px}.find2{background:#17292f}.find2 svg{stroke:var(--ink);stroke-width:1.6}
-.btn,.addb,.gc,.seg button,.chips button{transition:transform .14s,background-color .18s,color .18s}.btn:active,.addb:active,.gc:active{transform:scale(.97)}.wx{transition:opacity .14s}button.wx:active,a.wx:active,.prow summary:active{opacity:.6}
+.btn,.addb,.seg button,.chips button{transition:transform .14s,background-color .18s,color .18s}.btn:active,.addb:active{transform:scale(.97)}.wx{transition:opacity .14s}button.wx:active,a.wx:active,.prow summary:active{opacity:.6}
 section.blk.on{animation:tab .24s ease-out}@keyframes tab{from{opacity:0;transform:translateY(6px)}}
 /* sheets: a grabber, and drag down to close */
 .dh,.fh{position:relative;touch-action:none;padding-top:24px!important}.dh::before,.fh::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:#3a525b}
@@ -259,7 +259,6 @@ table.s tbody tr:hover td,table.s tbody tr.on td{background:var(--soft)}
 #whero{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(80% 60% at 60% 30%,#1d4a4a,rgba(29,74,74,0)),linear-gradient(#14282d,#101d22);padding:0 20px 20px}#wpic{height:244px;margin:0 -20px -12px;filter:brightness(1.12);background:url(moves/hero.webp) 50% 0/auto 700% no-repeat;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
 #workout #wtitle{position:relative;font-size:30px;line-height:1.1;margin:0 0 6px}#wmeta{margin:0;font-weight:500}#wsub,#wwhy{margin:4px 0 0;color:var(--muted);font-size:15px}.hb{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:18px}.btn.big{min-height:52px;font-size:16px;padding:0 22px}#whero .btn.ghost{border-color:#35505a}
 #workout h3,.db h3{font-size:18px;margin:30px 0 8px}#wlist{list-style:none;margin:14px 0 0;padding:0}.wx[hidden]{display:none!important}.wx{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;text-align:left;padding:9px 0;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}div.wx{cursor:default}.wx>span:not(.pic){flex:1;min-width:0}.wx b{display:block;font-weight:600;font-size:16px;line-height:1.3}.wx small{display:block;color:var(--muted);font-size:14px;margin-top:2px}.go{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#wlist li+li .wx,#wup .wx+.wx,.db .wx+.wx,#cardslot .wx+.wx{border-top:1px solid var(--hair)}
-#wgoals{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:2px 20px 8px;scroll-snap-type:x proximity;scroll-padding:20px;scrollbar-width:none}#wgoals::-webkit-scrollbar{display:none}.gc{flex:0 0 236px;scroll-snap-align:start;border:0;border-radius:20px;background:linear-gradient(#14282d,#111f24);padding:14px 16px 16px;text-align:left;cursor:pointer}.gp{display:flex;margin:0 0 10px -6px}.gp .pic{background-color:transparent;width:70px;height:70px}.gc b{display:block;font-size:16px;font-weight:600}.gc small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:4px}
 .lnk{border:0;background:transparent;color:var(--accent);text-decoration:none;font-weight:500;padding:10px 4px 10px 0;min-height:44px;cursor:pointer}.lnk[hidden]{display:none}
 dialog.dl{border:0;padding:0;color:var(--ink);background:#0f1b20;width:100%;max-width:640px;margin:auto auto 0;height:min(92dvh,900px,calc(100dvh - env(safe-area-inset-top) - 10px));max-height:none;border-radius:26px 26px 0 0;overflow:hidden}dialog.dl[open]{display:flex;flex-direction:column;animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.dl::backdrop{background:rgba(4,9,11,.66)}@keyframes up{from{transform:translateY(40px);opacity:0}}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 12px 10px 20px}.dh h2{font-size:22px;margin:0}.xb{width:44px;height:44px;border:0;border-radius:50%;background:transparent;cursor:pointer;display:grid;place-content:center}.xb svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round}.db{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--dt,68px) 20px calc(28px + env(safe-area-inset-bottom));scroll-padding:var(--dt,68px) 0 var(--df,0px)}.db:has(+.dfoot:not([hidden])){padding-bottom:calc(20px + var(--df,90px))}.db h3:first-child{margin-top:6px}.db .seg{display:flex;width:100%;margin-bottom:10px}.db .seg button{flex:1;padding:11px 6px}
@@ -272,17 +271,17 @@ dialog.dl{border:0;padding:0;color:var(--ink);background:#0f1b20;width:100%;max-
 .find{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;border-radius:14px;background:#14262c;color:var(--muted);padding:0 14px;font-size:16px;text-align:left}button.find{cursor:pointer;margin-bottom:20px}.find svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round}.find input{flex:1 1 0;width:0;min-width:0;height:48px;border:0;background:transparent;color:var(--ink);font:400 17px var(--sans);outline:0;padding:0;-webkit-appearance:none;appearance:none}.find input::-webkit-search-cancel-button{display:none}.find input::placeholder{color:var(--muted)}.find:focus-within{box-shadow:0 0 0 1.5px #3b8f84}#fclear{width:44px;height:44px;margin-right:-12px;border:0;background:transparent;display:grid;place-content:center;cursor:pointer}#fclear[hidden],.dfoot[hidden]{display:none}#fclear svg{width:13px;height:13px}
 .fh{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 20px}.fh .find{flex:1 1 0;width:auto;min-width:0}.fh .lnk{flex:none;text-decoration:none;font-size:16px;min-height:44px}#fgroup{flex-wrap:nowrap;overflow-x:auto;padding:2px 20px 10px;scrollbar-width:none;flex:none}#fgroup::-webkit-scrollbar{display:none}#fgroup button{flex:none}#fcount{margin:4px 0 4px;font-size:14px}
 .evi{margin-top:32px;max-width:66ch}.evi summary{cursor:pointer;padding:13px 0;font-weight:500;color:var(--accent);list-style:none}.evi summary::-webkit-details-marker{display:none}.evi li{margin:0 0 10px}.evi ul{padding-left:18px;margin:6px 0;font-size:15px}
-@media (min-width:700px){#wgoals{margin:0;padding-left:0}dialog.dl{margin:auto}}
+@media (min-width:700px){dialog.dl{margin:auto}}
 </style>
 <section class="blk" id="workout" data-tab="workout">
   <h2 class="vh">Workout</h2>
-  <div id="wweekrow" role="img"></div>
-  <div id="whero"><div id="wpic" aria-hidden="true"></div><h3 id="wtitle"></h3><p id="wmeta"></p><p id="wsub"></p><p id="wwhy"></p>
-    <div class="hb"><button class="btn big" id="wstart">View workout</button><button class="btn ghost big" id="wchange">Change</button></div></div>
-  <h3 id="wminh">How much time do you have?</h3><div class="seg" id="wmin" role="group" aria-labelledby="wminh"></div>
-  <ul id="wlist"></ul><h3>Rest</h3><dl class="how" id="wrest"></dl><button class="btn ghost big" id="wcopy" style="width:100%">Copy plan</button>
-  <h3>For the day you are having</h3><div id="wgoals"></div>
-  <div id="wnext"><h3 id="wnexth">Coming up</h3><div id="wup"></div></div>
+  <button id="wweekrow"></button>
+  <div id="whero"><div id="wpic" aria-hidden="true"></div><h3 id="wtitle"></h3><p id="wmeta"></p><p id="wsub"></p><p id="wwhy"></p><button class="lnk" id="wback" hidden></button>
+    <div class="hb"><button class="btn big" id="wstart">Start workout</button><button class="btn ghost big" id="wchange">Choose another</button></div></div>
+  <div id="wfit"><h3 id="wfith">Fit it to today</h3><div class="seg" id="wmin" role="group" aria-label="Minutes you have"></div><div class="seg" id="wtype" role="group" aria-label="Equipment"></div></div>
+  <div class="hrow2"><h3>Exercises</h3><button class="lnk" id="wedit">Edit</button></div><ul id="wlist"></ul>
+  <details class="evi" id="wrestd"><summary>Rest times</summary><dl class="how" id="wrest"></dl></details><button class="btn ghost big" id="wcopy" style="width:100%">Copy plan</button>
+  <div id="wnext"><div class="hrow2"><h3 id="wnexth">Coming up</h3><button class="lnk" id="wplanb">Weekly plan</button></div><div id="wup"></div></div>
   <details class="evi"><summary>How this is worked out</summary><ul>
     <li><b>Sets.</b> About 10 sets a week for each muscle, trained at least twice a week (<a href="https://acsm.org/resistance-training-guidelines-update-2026/">ACSM, 2026</a>, 137 reviews). Each session here uses 3 sets an exercise, 2 on easy or very short days, and up to 4 when you have the time.</li>
     <li><b>Split.</b> Push, pull, upper, lower or full body: no clear difference in strength or size when the sets are equal (<a href="https://pubmed.ncbi.nlm.nih.gov/38595233/">Ramos-Campo et al., 2024</a>, 14 studies). Choose what you will keep doing.</li>
@@ -300,14 +299,11 @@ dialog.dl{border:0;padding:0;color:var(--ink);background:#0f1b20;width:100%;max-
     <li><b>Your weights.</b> The reps likely at a new weight come from the Epley formula, which is an estimate. The starting point is the best weight you repeated for 8 or more reps in the last 6 weeks. After a longer gap it starts about 10% lighter. That gap rule is a cautious choice, not a study result.</li>
     <li><b>Technique studies.</b> <a href="https://pubmed.ncbi.nlm.nih.gov/38974522/">Noteboom 2024</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/20543740/">Lusk 2010</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/19855327/">Sperandei 2009</a>, <a href="https://www.mdpi.com/2411-5142/10/3/345">Buonsenso 2025</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/24077379/">Kolber 2014</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/35819335/">Maeo 2023</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/33009197/">Maeo 2021</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/14636100/">Fry 2003</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/23821469/">Hartmann 2013</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/34170576/">Pallarés 2021</a>, Saraceni 2020 (JOSPT 50:121). Bar marks: <a href="https://eleiko.com/stories/how-bar-knurling-differs">Eleiko</a>. Other cues are standard coaching.</li>
   </ul><p class="mut" style="font-size:14px">General guidance, not coaching or medical advice. Stop if something hurts, and have a trainer check your heavier barbell lifts.</p></details></section>
-<dialog class="dl" id="dsheet" aria-label="Change workout"><div class="dh"><h2>Change workout</h2><button class="xb" data-x aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="db">
-  <h3>Equipment</h3><div class="seg" id="wtype" role="group" aria-label="Equipment"></div>
-  <h3>Time</h3><div class="seg" id="wmin2" role="group" aria-label="Minutes"></div>
-  <h3>By situation</h3><div id="wsit"></div>
-  <h3>By goal</h3><div id="wobj"></div>
-  <h3>By body part</h3><div class="chips" id="wgroup" role="group" aria-label="Session"></div>
-  <h3>Your weekly plan</h3><div class="seg" id="wplan" role="group" aria-label="Plan"></div><div class="seg" id="wdays" role="group" aria-label="Days a week"></div><p id="wplannote"></p>
-  <h3>Weights</h3><div class="seg" id="wmode" role="group" aria-label="Weights"></div><p class="mut" style="margin:14px 0 8px;font-size:14px">Your logged barbell weights mean</p><div class="seg" id="wbar2" role="group" aria-label="Barbell weights"></div></div></dialog>
+<dialog class="dl" id="dsheet" aria-label="Choose a workout"><div class="dh"><h2>Choose a workout</h2><button class="xb" data-x aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="db"><div class="seg" id="wshelf" role="group" aria-label="Kind of workout"></div><div id="wrows"></div></div></dialog>
+<dialog class="dl auto" id="dplan" aria-label="Weekly plan"><div class="dh"><h2>Weekly plan</h2><button class="xb" data-x aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="db">
+  <div class="seg" id="wplan" role="group" aria-label="How the week is split"></div><div class="seg" id="wdays" role="group" aria-label="Days a week"></div><p id="wplannote"></p>
+  <ul id="wseq"></ul>
+  <h3>Suggested weights</h3><div class="seg" id="wmode" role="group" aria-label="Suggested weights"></div><p class="mut" style="margin:16px 0 8px;font-size:14px">Your logged barbell weights mean</p><div class="seg" id="wbar2" role="group" aria-label="Barbell weights"></div></div></dialog>
 <dialog class="dl" id="dfind" aria-label="Search exercises"><div class="dtop"><div class="fh"><div class="find"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg><input id="fq" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Name, muscle or equipment" aria-label="Search exercises"><button id="fclear" aria-label="Clear" hidden><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><button class="lnk" data-x>Cancel</button></div>
   <div class="chips" id="fgroup" role="group" aria-label="Muscle"></div></div><div class="db" id="ffb"><p class="mut" id="fcount" role="status"></p><div id="flist"></div></div></dialog>
 <dialog class="dl" id="dex" aria-labelledby="dext"><div class="dh"><h2 id="dext"></h2><span class="mut" id="dexc"></span><button class="xb" data-x aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="db" id="dexb"></div><div class="dfoot"><button class="btn ghost big" id="dexprev">Back</button><button class="btn big" id="dexnext"></button></div></dialog>
@@ -415,7 +411,6 @@ dialog.dl{border-radius:var(--card) var(--card) 0 0}
 .addb{width:44px;height:44px}.hbtns{gap:8px}
 /* the row card and suggestion cards */
 #onow{border-radius:24px;padding:10px 16px 10px 10px;margin-top:12px}
-.gc{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border-radius:24px;padding:16px}.gp{margin:-2px 0 10px -6px}
 /* right edges: the arrow's tip, not its box, meets the edge */
 .wx>.go,.prow .go,.mrow>svg:last-child{margin-right:-3px}#onow>.go{margin-right:-2px}.wx .spk{margin-left:-4px}
 .acts{margin:2px 0 14px;gap:20px}.acts .lnk{padding-right:0}
@@ -430,9 +425,18 @@ dialog.dl{border-radius:var(--card) var(--card) 0 0}
 /* the last button of a popup sits in its corner like a card's button */
 #ssave,#dmapgo{width:calc(100% + 16px)!important;margin-left:calc(var(--in) - 20px);margin-right:calc(var(--in) - 20px)}#dshare .db,#dinfo .db:has(#dmapgo){padding-bottom:max(var(--in),env(safe-area-inset-bottom))}
 /* even rhythm between sections; a text link already carries its own space */
-section.blk{padding-bottom:0}section.blk h3.sh,#workout>h3,#wnext>h3{margin:36px 0 8px}
+section.blk{padding-bottom:0}section.blk h3.sh,#workout>h3{margin:36px 0 8px}
 .lnk+h3.sh,.more+h3.sh,.rows:has(>.more:last-child)+h3.sh{margin-top:24px}#musbox>h3.sh:first-child,#trends>h3.sh:first-of-type,#training>h3.sh:first-of-type{margin-top:32px}
-#wweekrow{margin-bottom:16px}#wlist{margin-top:8px}#wrest{margin:0 0 16px}#wmin{display:flex;width:100%}#wmin button{flex:1;padding:10px 2px}#wlist .pairh{border-top:1px solid var(--hair);padding:14px 0 4px;font-size:14px;color:var(--muted)}#wlist .pairh:first-child{border-top:0;padding-top:4px}#wlist .pairh b{color:var(--accent);font-weight:600}.evi{margin-top:24px}
+#wweekrow{margin-bottom:16px;width:100%;border:0;background:transparent;padding:0;min-height:44px;cursor:pointer;text-align:left;gap:10px}#wweekrow p{margin-left:auto}#wweekrow .days{gap:clamp(4px,1.5vw,14px)}#wweekrow .go{margin-right:-3px;flex:none}
+.hrow2{display:flex;align-items:center;justify-content:space-between;margin:24px 0 0;min-height:44px}.hrow2 h3{margin:0!important}.hrow2 .lnk{padding:10px 0}#wfit h3{margin:36px 0 8px}#wfit .seg{display:flex;width:100%;margin:0 0 8px}#wfit .seg button,#wshelf button{flex:1;padding:10px 2px;min-height:40px}#wfit .seg[hidden]{display:none}#wback{padding:8px 0 0;min-height:36px;text-align:left}#wwhy[hidden]{display:none}
+#wrestd{margin:0}#wrestd summary{padding:12px 0}#wcopy{margin-top:8px}#wcopy[hidden]{display:none}#wrows .wx .tick,.plus{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wx .in{font-style:normal;font-size:13px;color:var(--muted);flex:none}
+#wseq{list-style:none;margin:16px 0 0;padding:0}#wseq li{display:flex;align-items:center;gap:14px;padding:8px 0}#wseq li+li{border-top:1px solid var(--hair)}#wseq .pic{width:48px;height:48px}#wseq b{display:block;font-weight:600}#wseq small{color:var(--muted);font-size:14px}
+/* editing the list */
+.er{display:flex;align-items:center;gap:12px;padding:10px 0;background:var(--bg);position:relative;transition:transform .16s}.er+.er{border-top:1px solid var(--hair)}.er.lift{z-index:2;transition:none;background:#16282e;border-radius:14px;box-shadow:0 0 0 8px #16282e,0 14px 32px rgba(0,0,0,.45)}.er>div{flex:1;min-width:0}.er b{display:block;font-weight:600;font-size:16px;line-height:1.3}.er .pic{width:48px;height:48px}
+.erm{position:relative;width:24px;height:24px;flex:none;border:0;border-radius:50%;background:rgba(255,156,116,.15);cursor:pointer;padding:0;display:grid;place-content:center}.erm::after{content:"";position:absolute;inset:-10px}.erm svg{width:12px;height:12px;stroke:#ff9c74;stroke-width:1.8;stroke-linecap:round}
+.esets{display:flex;align-items:center;font-size:14px;color:var(--muted)}.esets button:not(.lnk){width:36px;height:36px;border:0;background:transparent;color:var(--accent);font-size:18px;cursor:pointer;touch-action:manipulation}.esets button:first-child{margin-left:-12px}.esets button:disabled{opacity:.3}.esets i{font-style:normal;min-width:42px;text-align:center}.esets .lnk{margin-left:auto;padding:0 4px;min-height:36px;font-size:14px}
+.egrip{width:36px;height:44px;margin-right:-10px;flex:none;border:0;background:transparent;cursor:grab;touch-action:none;display:grid;place-content:center}.egrip svg{width:18px;height:18px;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round}
+.eadd{padding:12px 0 4px}.eadd .btn{width:100%}.lnk.warn{color:#ff9c74}.ename{padding:4px 0 8px}.ename input{width:100%;height:44px;border:1px solid #35505a;border-radius:999px;background:transparent;color:var(--ink);font:600 16px var(--sans);padding:0 18px}#wlist{margin-top:8px}#wrest{margin:0 0 16px}#wlist .pairh{border-top:1px solid var(--hair);padding:14px 0 4px;font-size:14px;color:var(--muted)}#wlist .pairh:first-child{border-top:0;padding-top:4px}#wlist .pairh b{color:var(--accent);font-weight:600}.evi{margin-top:24px}
 footer{padding-top:28px}footer p{margin:0}
 @media (min-width:700px){dialog.dl{border-radius:var(--card)}}
 </style>
@@ -447,7 +451,7 @@ footer{padding-top:28px}footer p{margin:0}
  .btn.big{font-size:15px;padding:0 14px}#wweekrow{gap:10px}#wweekrow p{font-size:13px}.days{gap:5px}.days i{width:21px;height:21px}
  .bodylead .slot{margin:0 -16px 8px}.bodylead .ctl .seg button{padding:8px 9px;font-size:13px}.db .seg button{padding:10px 3px;font-size:13px}#cardseg button{font-size:13px}
  nav.tabs{padding-left:10px;padding-right:10px}nav.tabs button{font-size:10px}.dh{padding-left:16px}.db{padding-left:16px;padding-right:16px}.fh{padding-left:16px}#fgroup{padding-left:16px}
- #wgoals{margin:0 -16px;padding-left:16px;scroll-padding:16px}.gc{flex-basis:210px}.step button{width:42px}}
+ .step button{width:42px}}
 /* side rail */
 @media (min-width:900px),(min-width:600px) and (max-height:520px){
  :root{--rail:calc(98px + env(safe-area-inset-left))}
@@ -466,7 +470,7 @@ footer{padding-top:28px}footer p{margin:0}
  main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(39,auto) 1fr;column-gap:clamp(24px,4vw,56px);padding-top:22px}
  main>section.blk.on{display:contents}main>section.blk.on>*,main>footer{grid-column:2}
  main>section.blk.on>.lead,main>section.blk.on>#whero{grid-column:1;grid-row:1/span 40;align-self:start;animation:tab .24s ease-out}
- .blk.on>.lead+.sh,.blk.on>#onow{margin-top:0}.blk.on>.lnk{justify-self:start}#wgoals{margin:0;padding-left:0}#chsel{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+ .blk.on>.lead+.sh,.blk.on>#onow{margin-top:0}.blk.on>.lnk{justify-self:start}#chsel{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
  .hero .slot{height:clamp(200px,25vw,340px)}.bodylead .slot{height:clamp(220px,calc(100dvh - 450px),440px)}
  #dex{max-width:1040px}#dexb #movebox:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(9,auto) 1fr;column-gap:clamp(20px,3vw,40px)}
  #dexb #movebox>*{grid-column:2;min-width:0}#dexb #movebox>#movestage{grid-column:1;grid-row:1/span 10;align-self:start;position:sticky;top:0;height:min(520px,calc(100dvh - var(--dt,68px) - var(--df,75px) - 60px))}}

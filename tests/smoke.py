@@ -52,6 +52,16 @@ with sync_playwright() as p:
     need = page.evaluate("Object.values(EX).flatMap(e=>[e.id,...e.eq.map(n=>'eq-'+n)])")
     gone = sorted({n for n in need if not (ROOT / 'public/moves' / f'{n}.js').exists()})
     assert not gone, f'exercises without their files: {gone}'
+    back = page.evaluate("tab")
+    page.evaluate("showTab('workout')")
+    was = page.evaluate("current().L.map(x=>x.k)")
+    page.click('#wedit'); page.click('[data-rm="0"]'); page.click('[data-more="0"]'); page.click('#wadd')
+    page.click('#flist button:not(:has(.in)) >> nth=0'); page.click('#dfind .fh .lnk'); page.click('#wedit')
+    now = page.evaluate("current().L.map(x=>[x.k,x.s])")
+    assert len(now) == len(was) and now[0] == [was[1], 4] and now[-1][0] not in was, f'removing, one more set and adding should all stick, {was} {now}'
+    page.click('#wreset')
+    assert page.evaluate("current().L.map(x=>x.k)") == was, 'undo should bring the list back'
+    page.evaluate("t=>showTab(t)", back); page.wait_for_timeout(900)
     bad = page.evaluate("""()=>{const o=[],t0=W.t,m0=W.min;for(const t of ['machine','free','home'])for(const m of [0,15,30,45,60]){W.t=t;W.min=m;for(const p of [...goals().map(g=>({k:'o',id:g.id})),...GR.map(g=>({k:'g',id:g[0]}))]){const c=build(p);if(!c.L.length||m&&c.min>m||c.L.some(x=>!x.rest||!x.s)||new Set(c.L.map(x=>x.k)).size!==c.L.length)o.push([t,m,p.id].join(' '))}}W.t=t0;W.min=m0;return o}""")
     assert not bad, f'workouts that miss their time, rest or list: {bad}'
     said = page.evaluate("[['A',['0×14.0kg']],['Plank',['0×bw','0×bw']],['B',['10×bw','12×bw']],['C',['8×20.0kg','0×20.0kg']]].map(([n,sets])=>setsText({n,sets}))")

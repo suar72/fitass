@@ -173,10 +173,10 @@ function openMuscle(k){
 }
 
 /* ---- Workout tab: today's program and templates by goal. It plans only: training is logged in his own app ---- */
-let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{}},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed'])if(!W[k]||typeof W[k]!=='object')W[k]={};
+let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{},cu:{},own:[]},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed','cu'])if(!W[k]||typeof W[k]!=='object')W[k]={};if(!Array.isArray(W.own))W.own=[];
 const keepW=()=>store.set('evolt-plan-v1',W),GR=[['push','Push'],['pull','Pull'],['legs','Legs'],['upper','Upper body'],['lower','Lower body'],['full','Full body'],['core','Core']],TP=[['machine','Machines'],['free','Free weights'],['home','Home']],NM=Object.fromEntries(GR);
 const GT={push:'Chest, shoulders and triceps',pull:'Back, rear shoulders and biceps',legs:'Thighs, glutes and calves',upper:'Chest, back, shoulders and arms',lower:'Legs with some trunk work',full:'One main move for each big muscle',core:'Abs and lower back'};
-const PL=[['ul','Upper and lower'],['ppl','Push, pull, legs'],['full','Full body']],ORDER=Object.keys(EX),KIND={m:'Machine',p:'Machine',b:'Barbell',e:'EZ bar',d1:'Dumbbell',d2:'Dumbbells',w:'Body weight'};
+const PL=[['ul','Upper, lower'],['ppl','Push, pull, legs'],['full','Full body']],ORDER=Object.keys(EX),KIND={m:'Machine',p:'Machine',b:'Barbell',e:'EZ bar',d1:'Dumbbell',d2:'Dumbbells',w:'Body weight'};
 const pic=(k,c='')=>{const i=ORDER.indexOf(k);return `<span class="pic ${c}" aria-hidden="true"${i<0?'':` style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/8*100}%"`}></span>`};
 /* a session's kind, from where its sets went */
 function kindName(w){const s=split(w),v=MK.map((k,i)=>s.main[i]+s.help[i]*.5),[c,b,sh,a,l,o]=v,t=c+b+sh+a+l+o||1;if(l/t>.6)return 'legs';if(o/t>.6)return 'core';if(l/t>.2&&(c+b+sh)/t>.3)return 'full';const L=lines(w).map(x=>x.n),pl=L.filter(n=>/row|pull|rear delt|reverse fly|curl/i.test(n)&&!/leg curl/i.test(n)).length,ps=L.filter(n=>/press|fly$|dip|tricep|raise/i.test(n)&&!/leg (press|raise)|rear|reverse/i.test(n)).length;return ps>=3*Math.max(1,pl)?'push':pl>=3*Math.max(1,ps)?'pull':'upper'}
@@ -216,7 +216,11 @@ const sinceM=m=>{const i=MK.indexOf(m);for(let j=wo.length-1;j>=0;j--)if(split(w
 function build(p){
   const q=queue();let c=null,more=null;
   if(p&&p.k==='o'){const o=goals().find(o=>o.id===p.id);if(o){c={id:'o:'+o.id+W.t,title:o.n,sub:o.sub,why:o.m&&sinceM(o.m)<1.5?`You trained ${o.m} in the last day or so. If they are still sore, pick another today.`:o.tip,L:o.L.map(k=>({k})),scheme:o.scheme,hero:HERO[o.id]||'full',kit:{ez:'EZ bar',busy:'dumbbells',travel:'no equipment',abs:'no equipment'}[o.id]};more=o.more||{arms:['ohext','curl','ezskull','ezcurl','ezrev'],ez:['ezrevp','ezup','ohext'],shoulders:['ezup','arnold','front']}[o.id]||LIB.prog[W.t][REL[o.m]||{pushcore:'push',pullarms:'pull'}[o.id]||'full']}}
+  if(p&&p.k==='u'){const u=W.own.find(u=>u.id===p.id);if(u)c={id:'u:'+u.id,own:u,title:u.n,sub:'Your own workout',why:'',L:u.L.filter(x=>EX[x.k]).map(x=>({...x})),hero:({chest:'push',back:'pull',shoulders:'upper',arms:'upper',legs:'legs',core:'core'})[u.L[0]&&EX[u.L[0].k]&&groupOf(u.L[0].k)]||'full'}}
   if(!c){const own=p&&p.k==='g'&&NM[p.id],g=own?p.id:q.up[0],on=q.last&&nowNo()-dayNo(q.last.date)<1;c={id:'g:'+g+W.t,g,hero:g,title:NM[g],sub:GT[g],why:own?'':q.last?(on?'You trained today, so this is for next time.':`Next in your plan, after ${q.k==='full'?'full body':q.k==='core'?'core':q.k} on ${shortDate(q.last.date)}.`):'A good place to start.',L:LIB.prog[W.t][g].map(k=>({k}))};more={push:['ohext','front'],pull:['hammer','curl'],legs:['bridge','mcalf'],upper:['lateral','hammer'],lower:['bridge','plank'],full:['curl','ohext'],core:['bicycle','deadbug']}[g]}
+  /* his own version of a list, kept for this workout at this length, is shown exactly as he left it */
+  c.key=c.id+(W.min?':'+W.min:'');const my=c.own&&!W.min?c.own.L:W.cu[c.key];c.edited=!c.own&&!!my||!!(c.own&&W.min&&my);
+  if(my){c.B=[];for(const x of my){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
   const e=W.ed[c.id],seen=new Set();if(e)c.edited=true;
   if(W.min>=45)c.L=c.L.concat((more||[]).filter(k=>!c.L.some(x=>x.k===k)).map(k=>({k})));
   if(e)c.L=c.L.map(x=>e[x.k]!==undefined?(e[x.k]?{k:e[x.k],was:x.k}:null):x).filter(Boolean);
@@ -224,6 +228,11 @@ function build(p){
   c.B=fit(c.L,W.min||0,c.scheme);c.L=c.B.flat();c.min=Math.max(5,Math.round(secs(c.B)/300)*5);return c;
 }
 const current=()=>build(W.pick);
+/* a choice and a length of time are for one day. The next day starts from the weekly plan again */
+function newDay(){const d=Math.floor(nowNo());if(W.on!==d){W.on=d;W.pick=null;W.min=0;keepW()}}
+/* editing: every change writes the whole list */
+let editing='';const planList=C=>C.B.flatMap((b,i)=>b.map(x=>b.length>1?{k:x.k,s:x.s,p:i}:{k:x.k,s:x.s}));
+function setList(C,L){if(C.own&&!W.min)C.own.L=L;else W.cu[C.key]=L;keepW();workout()}
 const each=(e,kg)=>e.k==='d2'?`${num(kg/2)} kg each hand`:e.k==='d1'?'one dumbbell':/[be]/.test(e.k)&&W.bar!=='total'?'plus the bar':'';
 /* heavy sets: near 80% of the best single estimated from past sets */
 function heavy(k,t){const e=EX[k];if(e.k==='w'||!t.best||!t.best.kg||t.old)return t;const bar=e.k==='b'&&W.bar!=='total'?20:0,one=(t.best.kg+bar)*(1+Math.min(t.best.r,15)/30),aim=one*.8-bar;let kg=t.best.kg;while(upFrom(e,kg)<=aim+(e.k==='m'?one*.05:.5)&&kg<400)kg=upFrom(e,kg);const r=Math.max(4,Math.min(8,Math.floor(30*(one/(kg+bar)-1))-1));return {...t,kg,r,why:`About ${Math.round((kg+bar)/one*100)}% of your estimated best single lift. Do 1 or 2 lighter sets first.`}}
@@ -239,28 +248,44 @@ function restRows(C){
     ['Before the same muscles again','About 48 hours.']];
 }
 function workout(){
+  newDay();
   stackSteps();const C=current(),q=queue();
   // this week
   const today=Math.floor(nowNo()),mon=today-((new Date(today*DAY).getUTCDay()+6)%7),done=[...Array(7)].map((_,i)=>wo.filter(w=>dayNo(w.date)===mon+i&&isStr(w))),n=done.flat().length,D=days();
-  $('wweekrow').innerHTML=`<div class="days">${done.map((d,i)=>`<span class="${d.length?'on':''}${mon+i===today?' now':''}"><i>${d.length?'<svg viewBox="0 0 12 12"><path d="M2.8 6.4 5 8.6l4.2-5"/></svg>':''}</i>${'MTWTFSS'[i]}</span>`).join('')}</div><p>${n} of ${D} this week</p>`;$('wweekrow').setAttribute('aria-label',`${n} of ${D} strength sessions done this week`);
+  $('wweekrow').innerHTML=`<div class="days">${done.map((d,i)=>`<span class="${d.length?'on':''}${mon+i===today?' now':''}"><i>${d.length?'<svg viewBox="0 0 12 12"><path d="M2.8 6.4 5 8.6l4.2-5"/></svg>':''}</i>${'MTWTFSS'[i]}</span>`).join('')}</div><p>${n} of ${D} this week</p><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;$('wweekrow').setAttribute('aria-label',`${n} of ${D} strength sessions done this week. Open your weekly plan`);
   // today's workout
   const hi=['push','pull','legs','upper','lower','full','core'].indexOf(C.hero);$('wpic').style.backgroundPosition=`50% ${hi/6*100}%`;
-  $('wtitle').textContent=C.title;$('wmeta').textContent=`${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min, ${C.kit||TP.find(t=>t[0]===W.t)[1].toLowerCase()}`;$('wsub').textContent=C.sub+'.';$('wwhy').textContent=C.why;
-  segs('wmin',MIN,String(W.min||0),setMin);
-  const first=C.L.find(x=>x.k);$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);
+  $('wtitle').textContent=C.title;$('wmeta').textContent=C.L.length?`${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min${C.own?'':`, ${C.kit||TP.find(t=>t[0]===W.t)[1].toLowerCase()}`}`:'No exercises yet';$('wsub').textContent=C.sub+'.';$('wwhy').textContent=C.why;$('wwhy').hidden=!C.why;
+  $('wback').hidden=!W.pick;$('wback').textContent=`Back to your plan: ${low1(NM[q.up[0]])}`;$('wback').onclick=()=>choose(null);
+  segs('wmin',MIN,String(W.min||0),setMin);const fixed=C.kit&&!/^o:ez/.test(C.id)||C.own;$('wfit').hidden=!!(C.own&&!C.own.L.length);$('wtype').hidden=!!fixed;if(!fixed)segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout()});
+  const first=C.L[0],E=editing===C.key;if(!E)editing='';$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').hidden=!first||E;$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);$('wrestd').hidden=!first||E;
+  $('wedit').textContent=E?'Done':'Edit';$('wedit').setAttribute('aria-pressed',String(E));$('wedit').onclick=()=>{editing=E?'':C.key;workout()};
   let at=0;const line=(x,two)=>{const t=shownW(x.k,C.scheme),i=at++;return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t,x.s)}${two?'':`, rest ${mins(x.rest)}`}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`};
-  $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Pair</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes to this list</button></li>':'');
+  $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Pair</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes</button></li>':'');
   $('wrest').innerHTML=restRows(C).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-  $('wlist').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openEx(C.L[+b.dataset.i],C));if(C.edited)$('wreset').onclick=()=>{delete W.ed[C.id];keepW();workout()};
+  $('wlist').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openEx(C.L[+b.dataset.i],C));if(E)editList(C);if($('wreset'))$('wreset').onclick=()=>{delete W.ed[C.id];delete W.cu[C.key];keepW();workout()};
   const on=$('onow');on.hidden=!first;on.innerHTML=first?`${pic(first.k)}<span><b>Next workout: ${low1(C.title)}</b><small>${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`:'';on.onclick=()=>{showTab('workout');$('scroll').scrollTop=0};
-  // goals
-  $('wgoals').innerHTML=goals().filter(g=>g.sit&&!(W.pick&&W.pick.k==='o'&&W.pick.id===g.id)).map(goalCard).join('');bindGoals($('wgoals'));
-  const up=q.up.slice(W.pick?0:1,W.pick?1:3).filter((g,i,a)=>a.indexOf(g)===i&&(W.pick||g!==q.up[0]));$('wnext').hidden=!up.length;$('wnexth').textContent=W.pick?'Back to your plan':'Coming up';$('wup').innerHTML=up.map(g=>`<button class="wx" data-g="${g}">${pic(LIB.prog[W.t][g][0])}<span><b>${NM[g]}</b><small>${GT[g]}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>`).join('');
+  // the weekly plan: what comes after today
+  const up=q.up.slice(W.pick?0:1,3);$('wup').innerHTML=up.map((g,i)=>`<button class="wx" data-g="${g}" data-n="${i}">${pic(LIB.prog[W.t][g][0])}<span><b>${NM[g]}</b><small>${W.pick&&!i?'Next in your plan':GT[g]}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>`).join('');
   $('wup').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.g===q.up[0]?null:{k:'g',id:b.dataset.g}));
 }
-const goalCard=g=>`<button class="gc" data-o="${g.id}"><span class="gp">${g.L.slice(0,3).map(k=>pic(k)).join('')}</span><b>${g.n}</b><small>${g.sub}. About ${build({k:'o',id:g.id}).min} min.</small></button>`;
-const bindGoals=el=>el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>choose({k:'o',id:b.dataset.o}));
-function choose(p){W.pick=p;keepW();if($('dsheet').open)$('dsheet').close();workout();$('workout').scrollIntoView({block:'start'})}
+/* the list while it is being edited: remove, sets, swap, and a handle to drag */
+function editList(C){
+  const L=planList(C),ul=$('wlist');
+  ul.innerHTML=(C.own?`<li class="ename"><input id="wname" value="${esc(C.own.n)}" maxlength="30" aria-label="Name of your workout" autocomplete="off"></li>`:'')+L.map((x,i)=>`<li class="er" data-r="${i}"><button class="erm" data-rm="${i}" aria-label="Remove ${EX[x.k].n}"><svg viewBox="0 0 12 12"><path d="M3 6h6"/></svg></button>${pic(x.k)}<div><b>${EX[x.k].n}</b><span class="esets"><button data-less="${i}" aria-label="One set less"${x.s<2?' disabled':''}>−</button><i>${x.s} set${x.s===1?'':'s'}</i><button data-more="${i}" aria-label="One set more"${x.s>5?' disabled':''}>+</button><button class="lnk" data-sw="${i}">Swap</button></span></div><button class="egrip" data-g="${i}" aria-label="Move ${EX[x.k].n}. Use the up and down arrow keys"><svg viewBox="0 0 16 16"><path d="M3 6h10M3 10h10"/></svg></button></li>`).join('')
+    +`<li class="eadd"><button class="btn ghost big" id="wadd">Add exercise</button></li>`+(C.own?'<li><button class="lnk warn" id="wdel">Delete this workout</button></li>':C.edited?'<li><button class="lnk" id="wreset">Undo my changes</button></li>':'');
+  const on=(a,f)=>ul.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>f(+b.dataset[a])),put=()=>setList(C,L);
+  on('rm',i=>{L.splice(i,1);put()});on('less',i=>{L[i].s--;put()});on('more',i=>{L[i].s++;put()});on('sw',i=>pickEx({swap:L[i].k,have:L.map(x=>x.k),done:k=>{L[i]={...L[i],k};put()}}));
+  $('wadd').onclick=()=>pickEx({have:L.map(x=>x.k),add:k=>{L.push({k,s:C.scheme==='easy'?2:3});put()}});
+  if(C.own){$('wname').onchange=()=>{C.own.n=$('wname').value.trim()||'My workout';keepW();workout()};$('wdel').onclick=()=>{const b=$('wdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}W.own=W.own.filter(u=>u!==C.own);editing='';choose(null)}}
+  const move=(i,j)=>{const [x]=L.splice(i,1);delete x.p;L.splice(j,0,x);put()};
+  ul.querySelectorAll('.egrip').forEach(h=>{const i=+h.dataset.g,li=h.closest('li');let y0=0,R=null,to=i;
+    h.onkeydown=e=>{const j=i+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0);if(j!==i&&j>=0&&j<L.length){e.preventDefault();move(i,j);const n=ul.querySelector(`[data-g="${j}"]`);if(n)n.focus()}};
+    h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);y0=e.clientY;R=[...ul.querySelectorAll('.er')];to=i;li.classList.add('lift')};
+    h.onpointermove=e=>{if(!R)return;const dy=e.clientY-y0,H=li.offsetHeight;to=Math.max(0,Math.min(R.length-1,i+Math.round(dy/H)));li.style.transform=`translateY(${dy}px)`;R.forEach((r,j)=>{if(r!==li)r.style.transform=j>i&&j<=to?`translateY(${-H}px)`:j<i&&j>=to?`translateY(${H}px)`:''})};
+    const up=ok=>{if(!R)return;R.forEach(r=>r.style.transform='');R=null;li.classList.remove('lift');if(ok&&to!==i)move(i,to)};h.onpointerup=()=>up(true);h.onpointercancel=()=>up(false)});
+}
+function choose(p){W.pick=p;W.on=Math.floor(nowNo());keepW();document.querySelectorAll('#dsheet[open],#dplan[open]').forEach(d=>d.close());workout();$('workout').scrollIntoView({block:'start'})}
 /* buttons that already show the same choices are kept, so a switch can glide instead of being rebuilt */
 const keepBtns=(el,A,attr,v)=>{const B=[...el.querySelectorAll('button')];if(B.length!==A.length||B.some((b,i)=>b.textContent!==A[i][1]||b.dataset[attr]!==A[i][0]))return false;B.forEach((b,i)=>b.setAttribute('aria-pressed',String(A[i][0]===v)));return true};
 const segs=(id,A,v,f)=>{const el=$(id);if(!keepBtns(el,A,'k',v)){el.querySelectorAll('button').forEach(b=>b.remove());el.insertAdjacentHTML('beforeend',A.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===v}">${n}</button>`).join(''))}el.querySelectorAll('button').forEach(b=>b.onclick=()=>f(b.dataset.k))};
@@ -294,26 +319,38 @@ function findEx(text){
     let s=0;for(const q of Q){const a=wordScore(q,x.name),b=wordScore(q,x.rest);if(!a&&!b){s=-1;break}s+=Math.max(a*3,b)}
     if(s<0&&joined.length>3&&x.name.join('').startsWith(joined))s=8;if(s>0&&Q.length>1&&x.all.includes(Q.join(' ')))s+=12;if(s>0&&x.name[0].startsWith(Q[0]))s+=1.5;return {k:x.k,s,i}}).filter(x=>!Q.length||x.s>0).sort((a,b)=>b.s-a.s||a.i-b.i).map(x=>x.k);
 }
+let picking=null;
+const likeIt=k=>{const e=EX[k],v=shareOf(e.log[0]),g=v.indexOf(Math.max(...v));return ORDER.filter(y=>y!==k&&!picking.have.includes(y)&&shareOf(EX[y].log[0])[g]>.95).sort((a,b)=>(EX[b].mu[0]===e.mu[0])-(EX[a].mu[0]===e.mu[0])||past(b).length-past(a).length).slice(0,10)};
+function pickEx(p){picking=p;$('fq').value='';fGroup='';drawFind();show($('dfind'));$('ffb').scrollTop=0}
 function drawFind(){
-  const v=$('fq').value.trim(),L=findEx(v),row=k=>{const p=past(k)[0];return `<button class="wx" data-k="${k}">${pic(k)}<span><b>${EX[k].n}</b><small>${KIND[EX[k].k]}, ${EX[k].mu.slice(0,2).map(m=>PLAIN[m]||m.toLowerCase()).join(' and ')}${p?`. Last done ${shortDate(p.date)}`:''}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>`};
+  const v=$('fq').value.trim(),P=picking,sw=P&&P.swap,L=sw&&!v&&!fGroup?likeIt(P.swap):findEx(v),row=k=>{const p=past(k)[0];return `<button class="wx" data-k="${k}">${pic(k)}<span><b>${EX[k].n}</b><small>${KIND[EX[k].k]}, ${EX[k].mu.slice(0,2).map(m=>PLAIN[m]||m.toLowerCase()).join(' and ')}${p?`. Last done ${shortDate(p.date)}`:''}</small></span>${P?(P.have.includes(k)?'<em class="in">In your list</em>':sw?'':'<svg class="plus" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>'):'<svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>'}</button>`};
+  $('fq').placeholder=sw?`Swap ${EX[P.swap].n} for`:P?'Add an exercise':'Name, muscle or equipment';$('dfind').querySelector('.fh .lnk').textContent=P&&P.add?'Done':'Cancel';
   $('fclear').hidden=!v;segs('fgroup',[['','All'],...MUSCLES.map(m=>[m[0],m[1]])],fGroup,k=>{fGroup=k;drawFind()});
-  const n=NEAR.find(x=>x[0].test(plainWords(v).join(' ')));$('fcount').textContent=L.length?(v||fGroup?`${L.length} exercise${L.length===1?'':'s'}`:'Your most recent first'):n?`No animation for “${v}” yet. The closest are:`:`Nothing found for “${v}”${fGroup?' in this muscle group. Try All.':'. Try a muscle, such as chest, or the equipment, such as dumbbell.'}`;
-  $('flist').innerHTML=(L.length?L:n?n[1]:[]).map(row).join('');$('flist').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('fq').blur();openEx({k:b.dataset.k},null)});
+  const n=NEAR.find(x=>x[0].test(plainWords(v).join(' ')));$('fcount').textContent=L.length?(v||fGroup?`${L.length} exercise${L.length===1?'':'s'}`:sw?'Works the same muscles':'Your most recent first'):n?`No animation for “${v}” yet. The closest are:`:`Nothing found for “${v}”${fGroup?' in this muscle group. Try All.':'. Try a muscle, such as chest, or the equipment, such as dumbbell.'}`;
+  $('flist').innerHTML=(L.length?L:n?n[1]:[]).map(row).join('');$('flist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;$('fq').blur();if(!P)return openEx({k},null);if(P.have.includes(k))return;if(sw){$('dfind').close();P.done(k)}else{P.have.push(k);P.add(k);drawFind()}});
 }
-$('wfind').onclick=()=>{$('fq').value='';fGroup='';drawFind();show($('dfind'));$('ffb').scrollTop=0;$('fq').focus()};
+$('wfind').onclick=()=>{picking=null;$('fq').value='';fGroup='';drawFind();show($('dfind'));$('ffb').scrollTop=0;$('fq').focus()};
 $('fq').oninput=()=>{drawFind();$('ffb').scrollTop=0};$('fq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('fq').blur()}};$('fclear').onclick=()=>{$('fq').value='';drawFind();$('fq').focus()};
-/* change workout */
+/* choose another workout for today */
+let shelf='sit';const SHELF=[['sit','Situation'],['goal','Goal'],['part','Body part'],['own','Yours']];
 $('wchange').onclick=()=>{
-  const draw=()=>{const q=queue(),C=current();
-    segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout();draw()});
-    segs('wgroup',GR,C.g||'',k=>choose(k===q.up[0]?null:{k:'g',id:k}));
-    segs('wmin2',MIN,String(W.min||0),k=>{setMin(k);draw()});
-    for(const [id,sit] of [['wsit',true],['wobj',false]]){$(id).innerHTML=goals().filter(g=>g.sit===sit).map(g=>`<button class="wx" data-o="${g.id}">${pic(g.L[{strong:1,lean:2,quick:1,busy:1,easy:0,once:2,pullarms:2}[g.id]||0])}<span><b>${g.n}</b><small>${g.sub}. About ${build({k:'o',id:g.id}).min} min.</small></span></button>`).join('');bindGoals($(id))}
-    segs('wplan',PL,W.plan,k=>{W.plan=k;W.pick=null;keepW();workout();draw()});segs('wdays',[['2','2 days'],['3','3 days'],['4','4 days']],String(days()),k=>{W.days=+k;W.pick=null;keepW();workout();draw()});
-    const d=days();$('wplannote').textContent=W.plan==='ppl'?(d<4?`At ${d} days, each muscle is trained about once a week. Twice is the usual advice, so the other plans fit better.`:'At 4 days, most muscles are trained once or twice a week.'):W.plan==='full'?`Each muscle is trained ${d===2?'twice':d+' times'} a week.`:d===2?'At 2 days, each muscle is trained once a week. Full body suits 2 days better.':'Each muscle is trained twice a week.';
+  const draw=()=>{segs('wshelf',SHELF,shelf,k=>{shelf=k;draw();$('dsheet').querySelector('.db').scrollTop=0});const on=W.pick,q=queue(),G=goals();
+    const row=(p,im,n,sub)=>{const now=on?on.k===p.k&&on.id===p.id:p.k==='g'&&p.id===q.up[0],m=build(p).min;return `<button class="wx" data-k="${p.k}" data-id="${esc(p.id)}"${now?' aria-current="true"':''}>${pic(im)}<span><b>${esc(n)}</b><small>${sub}${m?`. About ${m} min`:''}.</small></span>${now?'<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.5 12.5 5"/></svg>':''}</button>`};
+    const lead={strong:1,lean:2,quick:1,busy:1,easy:0,once:2,pullarms:2};
+    $('wrows').innerHTML=shelf==='part'?GR.map(([g,n])=>row({k:'g',id:g},LIB.prog[W.t][g][0],n,g===q.up[0]?'Next in your plan':GT[g])).join(''):shelf==='own'?W.own.map(u=>row({k:'u',id:u.id},(u.L[0]||{}).k,u.n,u.L.length?`${u.L.length} exercise${u.L.length===1?'':'s'}`:'No exercises yet')).join('')+`<p class="mut" style="margin:14px 0">${W.own.length?'':'Nothing here yet. '}Put your own list together and it stays here.</p><button class="btn ghost big" id="wnew" style="width:100%">Build your own</button>`:G.filter(g=>g.sit===(shelf==='sit')).map(g=>row({k:'o',id:g.id},g.L[lead[g.id]||0],g.n,g.sub)).join('');
+    $('wrows').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choose(b.dataset.k==='g'&&b.dataset.id===q.up[0]?null:{k:b.dataset.k,id:b.dataset.id}));
+    if($('wnew'))$('wnew').onclick=()=>{const u={id:String(Date.now()),n:W.own.length?`My workout ${W.own.length+1}`:'My workout',L:[]};W.own.push(u);W.min=0;editing='u:'+u.id;choose({k:'u',id:u.id});$('wedit').parentNode.scrollIntoView({block:'start'});$('wadd').click()}};
+  draw();show($('dsheet'));$('dsheet').querySelector('.db').scrollTop=0;
+};
+/* the weekly plan and how weights are suggested: set once, seldom touched */
+$('wweekrow').onclick=$('wplanb').onclick=()=>{
+  const draw=()=>{const q=queue(),d=days(),re=()=>{W.pick=null;keepW();workout();draw()};
+    segs('wplan',PL,W.plan,k=>{W.plan=k;re()});segs('wdays',[['2','2 days'],['3','3 days'],['4','4 days']],String(d),k=>{W.days=+k;re()});
+    $('wplannote').textContent=W.plan==='ppl'?(d<4?`At ${d} days, each muscle is trained about once a week. Twice is the usual advice, so the other plans fit better.`:'At 4 days, most muscles are trained once or twice a week.'):W.plan==='full'?`Each muscle is trained ${d===2?'twice':d+' times'} a week.`:d===2?'At 2 days, each muscle is trained once a week. Full body suits 2 days better.':'Each muscle is trained twice a week.';
+    $('wseq').innerHTML=q.up.map((g,i)=>`<li>${pic(LIB.prog[W.t][g][0])}<span><b>${NM[g]}</b><small>${['Next','Then','After that'][i]}</small></span></li>`).join('');
     segs('wbar2',[['plates','Plates only'],['total','Bar included']],W.bar||'plates',k=>{W.bar=k;keepW();workout();draw()});
     segs('wmode',[['up','Improve'],['same','Repeat last']],W.mode,k=>{W.mode=k;keepW();workout();draw()})};
-  draw();show($('dsheet'));$('dsheet').querySelector('.db').scrollTop=0;
+  draw();show($('dplan'));$('dplan').querySelector('.db').scrollTop=0;
 };
 /* plain text, to enter in another app */
 function copyPlan(C){
@@ -331,9 +368,8 @@ function openEx(x,C){
     $('cardslot').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>put(t.kg==null?(e.k==='m'?stack[0]||10:STEP[e.k]):b.dataset.s==='1'?upFrom(e,t.kg):downFrom(e,t.kg)));
     const i=Q('input');if(i)i.onchange=()=>{const v=parseFloat(i.value.replace(',','.'));v>=0&&v<=500?put(num(v)):slot()};
     if(Q('[data-own]'))Q('[data-own]').onclick=()=>{delete W.kg[k];keepW();slot()};if($('wbars'))segs('wbars',[['plates','Plates only'],['total','Bar included']],W.bar||'',v=>{W.bar=v;keepW();slot()});
-    const edit=v=>{const o=W.ed[C.id]=W.ed[C.id]||{};o[x.was||k]=v;keepW();$('dex').close()};
-    if(look)return;Q('[data-rm]').onclick=()=>edit('');Q('[data-swap]').onclick=()=>{const g=MK.map((m,i)=>[shareOf(e.log[0])[i],i]).sort((a,b)=>b[0]-a[0])[0][1],have=new Set(C.L.map(y=>y.k)),A=ORDER.filter(y=>!have.has(y)&&shareOf(EX[y].log[0])[g]>.95).sort((a,b)=>(EX[b].mu[0]===e.mu[0])-(EX[a].mu[0]===e.mu[0])||past(b).length-past(a).length).slice(0,8);
-      $('cardslot').innerHTML=`<h3 class="sh">Swap ${e.n} for</h3>${A.map(y=>`<button class="wx" data-y="${y}">${pic(y)}<span><b>${EX[y].n}</b><small>${KIND[EX[y].k]}${past(y).length?'':', new for you'}</small></span></button>`).join('')}<p class="acts"><button class="lnk" data-no>Keep ${e.n}</button></p>`;$('cardslot').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>edit(b.dataset.y));Q('[data-no]').onclick=slot;$('cardslot').scrollIntoView({block:'nearest'})}};
+    if(look)return;const L=planList(C),i0=L.findIndex(y=>y.k===k);Q('[data-rm]').onclick=()=>{L.splice(i0,1);setList(C,L);$('dex').close()};
+    Q('[data-swap]').onclick=()=>pickEx({swap:k,have:L.map(y=>y.k),done:n=>{L[i0]={...L[i0],k:n};setList(C,L);const D=current();openEx(D.L[i0],D)}})};
   slot();show($('dex'));$('dexb').scrollTop=0;openCard(k);
 }
 
