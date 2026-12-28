@@ -495,6 +495,9 @@ nav.tabs .wrap[data-pill=y]::before{top:0;bottom:auto;left:5px;right:5px;width:a
 nav.tabs .drag button[aria-selected="true"]:not([data-near]){color:#b4c6c8}nav.tabs .drag button[data-near]{color:var(--accent)}
 .drag button:active,.drag button:active svg{transform:none!important}
 @media (prefers-reduced-motion:reduce){[data-pill]::before{transition:none!important}}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--hair);padding:12px 0 0}.lrow b{font-weight:500}#lang button{min-width:76px;min-height:36px}
+/* Thai marks stand above and below the letters, so lines need more room and no tight spacing. */
+html[lang=th] :is(h1,h2,h3,.v,.nextscan b,.tgt b,#phead,#workout #wtitle){letter-spacing:0;line-height:1.35}html[lang=th] :is(p,small,li,summary,dd,dt,td,th,button:not(nav.tabs button)){line-height:1.5}html[lang=th] :is(.pill,.fig .hint){line-height:19px}
 </style>
 <footer><p>General guidance, not medical advice.</p><button class="lnk" id="fabout">About and credits</button></footer>
 <dialog class="dl auto" id="dinfo" aria-labelledby="dinfot"><div class="dh"><h2 id="dinfot"></h2><button class="xb" data-x aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="db" id="dinfob"></div></dialog>
@@ -505,7 +508,8 @@ nav.tabs .drag button[aria-selected="true"]:not([data-near]){color:#b4c6c8}nav.t
   <div class="rows"><button class="wx" id="refresh"><span><b>Refresh</b><small>Read your Google Sheet again</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
   <a class="wx" id="sheetlink" href="https://docs.google.com/spreadsheets/d//*SHEET*//edit" target="_blank" rel="noopener"><span><b>Open Google Sheet</b><small>Correct or remove a scan or workout there</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
   <button class="wx" id="mdata"><span><b>All measurements</b><small>Every number from your scans</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
-  <button class="wx" id="mabout"><span><b>About and credits</b><small>Limits, sources and licences</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></div></div></dialog>
+  <button class="wx" id="mabout"><span><b>About and credits</b><small>Limits, sources and licences</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></div>
+  <div class="lrow"><b id="lname">Language</b><div class="seg" id="lang" role="group" aria-labelledby="lname" data-en><button data-k="en" lang="en">English</button><button data-k="th" lang="th">ไทย</button></div></div></div></dialog>
 <dialog class="dl auto" id="dabout" aria-label="About and credits"><div class="dh"><h2>About and credits</h2><button class="xb" data-x aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="db dcred"><p>Evolt 360 uses bioelectrical impedance. It is not a diagnostic tool, and the suggestions here are general guidance, not medical advice. Segmental values and changes of a few hundred grams sit within normal scan-to-scan variation.</p><p>Body figure: the exercise model of <a href="https://github.com/cihataykas/talktofit-3d-exercises">TalktoFit 3D Exercises</a>, © 2026 Mustafa Cihat Aykaş, MIT; reshaped from your scan. It is an illustration, not a photo or a measurement of you. Hips count as torso. The hands in the grip pictures come from <a href="https://github.com/naver/anny">Anny</a> by NAVER LABS Europe, Apache 2.0, built on MakeHuman, CC0, posed around a 28 mm bar, and the foot comes from the same model.</p><p>Exercise movements and muscle shares: <a href="https://github.com/cihataykas/talktofit-3d-exercises">TalktoFit 3D Exercises</a>, © 2026 Mustafa Cihat Aykaş, MIT; gym machines from gym3d, © 2026 devteamdrew, MIT; both reduced and recoloured. <a href="moves/LICENSES.txt">Licences</a>. Push-up and bodyweight squat motion: <a href="https://github.com/AssiamahS/opengym3d">OpenGym3D</a>, © 2026 SylvesterAssiamahGK, MIT, from the Quaternius animation library (CC0) and the <a href="http://mocap.cs.cmu.edu">CMU Motion Capture Database</a> (created with funding from NSF EIA-0196217). The movements are a reminder of the form, not coaching.</p><p>Scans are read from the Scans tab of your Google Sheet, and training from the Workouts tab. To correct or remove one, edit the sheet, then refresh this page.</p></div></dialog>
 
 </main></div>
@@ -840,6 +844,7 @@ function wireSeg(){
   pair($('cStatus'),$('cChange'),id=>colourBy=id==='cStatus'?'status':'change');
 }
 
+/*LANG*/
 /*TRAIN*/
 /* suggestions */
 function advice(){
@@ -998,7 +1003,10 @@ function showTab(n){const data=n==='measurements';if(!['overview','body-map','wo
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);$('scroll').scrollTop=0});
 {let w0=innerWidth,tm;addEventListener('resize',()=>{if(innerWidth===w0)return;w0=innerWidth;clearTimeout(tm);tm=setTimeout(()=>{if(tab==='plan')training();if(tab==='progress')progress()},150)})}
 addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+const setLang=v=>{Lang.set(v);$('lang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===(Lang.th?'th':'en'))))};
+$('lang').querySelectorAll('button').forEach(b=>b.onclick=()=>{store.set('fitass-lang',b.dataset.k);setLang(b.dataset.k)});
 showTab(location.hash.slice(1));
+setLang(store.get('fitass-lang'));
 wireSeg();buildFigure();render();guarded(sync);
 
 </script>

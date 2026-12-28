@@ -107,6 +107,23 @@ with sync_playwright() as p:
     page.wait_for_timeout(1200)
     assert page.evaluate('dex.open')
     assert page.locator('#moveplay').is_visible()
+    page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    SAID = "()=>[...document.querySelectorAll('nav.tabs button,#wfit button,#wlist b,#wtitle,.wx b')].map(e=>e.textContent).join('|')"
+    english = page.evaluate(SAID)
+    names = page.evaluate("[...document.querySelectorAll('#wlist b,#wtitle')].map(e=>e.textContent)")
+    page.click('#menu')
+    page.click('#lang [data-k=th]')
+    page.wait_for_timeout(200)
+    assert page.evaluate("document.documentElement.lang") == 'th' and 'ที่บ้าน' in page.evaluate(SAID), 'Thai should reach the buttons'
+    assert page.evaluate("[...document.querySelectorAll('nav.tabs button')].map(e=>e.textContent.trim()).join()") == 'Overview,Body,Workout,Progress,Plan', 'the tab bar stays in English'
+    assert page.evaluate("[...document.querySelectorAll('#wlist b,#wtitle')].map(e=>e.textContent)") == names, 'names of workouts and exercises stay in English'
+    page.evaluate("document.querySelector('#wfit button').click()")
+    page.wait_for_timeout(200)
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), 'Thai should fit the screen'
+    page.click('#lang [data-k=en]')
+    page.wait_for_timeout(200)
+    assert page.evaluate(SAID) == english, 'English should come back as it was'
+    assert not page.evaluate("/[ก-๙]/.test([...document.querySelectorAll('section,nav,dialog')].map(e=>e.innerHTML).join('').replace('ไทย',''))"), 'Thai was left behind'
     print('sync line:', page.evaluate("[...document.querySelectorAll('.sync')].map(e=>e.textContent).join('|')"))
     assert not errors, errors
     browser.close()

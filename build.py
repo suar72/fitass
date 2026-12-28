@@ -18,8 +18,22 @@ if not (data / 'config.json').exists():
     sys.exit(f'{data.name}/config.json is missing. See "Your own data" in README.md.')
 
 page = read('src/template.html')
+def thai():
+    """data/th/*.txt: one sentence a line, English|Thai, with # for each number, month or day."""
+    d = {}
+    for f in sorted((ROOT / 'data/th').glob('*.txt')):
+        for line in f.read_text(encoding='utf-8').splitlines():
+            en, th = line.split('|')
+            if en.count('#') != th.count('#'):
+                sys.exit(f'{f.name}: the numbers do not match in: {line}')
+            if en != th:
+                d[en] = th
+    return json.dumps(d, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+
+
 parts = {
     '/*PARSER*/': cut('parser.js') + cut('fields.js') + cut('workouts.js'),
+    '/*LANG*/': read('src/lang.js').replace('/*TH*/{}', thai()),
     '/*TRAIN*/': read('src/train.js') + read('src/workout.js') + read('src/progress.js') + read('src/art.js') + read('src/terrain.js') + read('src/scapes.js'),
     '/*SHARES*/{}': read('data/shares.json'),
     '/*MAP*/{w:460,h:920,at:{}}': read('data/map.json'),

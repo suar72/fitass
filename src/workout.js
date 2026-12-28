@@ -314,7 +314,7 @@ function editList(C){
 }
 function choose(p){W.pick=p;W.on=Math.floor(nowNo());keepW();document.querySelectorAll('#dsheet[open],#dplan[open]').forEach(d=>d.close());workout();$('workout').scrollIntoView({block:'start'})}
 /* buttons that already show the same choices are kept, so a switch can glide instead of being rebuilt */
-const keepBtns=(el,A,attr,v)=>{const B=[...el.querySelectorAll('button')];if(B.length!==A.length||B.some((b,i)=>b.textContent!==A[i][1]||b.dataset[attr]!==A[i][0]))return false;B.forEach((b,i)=>b.setAttribute('aria-pressed',String(A[i][0]===v)));return true};
+const keepBtns=(el,A,attr,v)=>{const B=[...el.querySelectorAll('button')];if(B.length!==A.length||B.some((b,i)=>Lang.said(b)!==A[i][1]||b.dataset[attr]!==A[i][0]))return false;B.forEach((b,i)=>b.setAttribute('aria-pressed',String(A[i][0]===v)));return true};
 const segs=(id,A,v,f)=>{const el=$(id);if(!keepBtns(el,A,'k',v)){el.querySelectorAll('button').forEach(b=>b.remove());el.insertAdjacentHTML('beforeend',A.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===v}">${n}</button>`).join(''))}el.querySelectorAll('button').forEach(b=>b.onclick=()=>f(b.dataset.k))};
 /* dialogs */
 addEventListener('keydown',e=>{if(/^(Tab|Arrow)/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.key==='Tab'?'':e.target.tagName))document.documentElement.classList.add('kb')},true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);

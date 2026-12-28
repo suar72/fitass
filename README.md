@@ -51,3 +51,7 @@ The page reads and writes Google Sheets through the connector of a Claude artifa
 ## Credits
 
 See `public/moves/LICENSES.txt` and "About and credits" in the app. Keep both when you change or share this.
+
+## Thai
+
+The Thai is in `data/th/*.txt`, one `English|Thai` a line, with `#` for each number, month or day. Text with no line there stays in English. Names of workouts and exercises, the tab bar and notes on studies are English on purpose. `src/lang.js` swaps the text and keeps words the browser would break wrongly in one piece.

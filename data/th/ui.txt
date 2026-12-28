@@ -1,0 +1,437 @@
+Overview|ภาพรวม
+Body|ร่างกาย
+Progress|ผลลัพธ์
+Plan|แผน
+Your data|ข้อมูลของคุณ
+Language|ภาษา
+Add scan or workouts|เพิ่มผลสแกนหรือ workout
+An Evolt # PDF, or a workout history file.|ไฟล์ PDF จาก Evolt # หรือไฟล์ประวัติ workout
+Refresh|รีเฟรช
+Read your Google Sheet again|อ่าน Google Sheet อีกครั้ง
+Open Google Sheet|เปิด Google Sheet
+Correct or remove a scan or workout there|แก้ไขหรือลบผลสแกนและ workout ได้ที่นั่น
+All measurements|ค่าที่วัดทั้งหมด
+Every number from your scans|ตัวเลขทุกค่าจากผลสแกน
+About and credits|เกี่ยวกับแอปและเครดิต
+Limits, sources and licences|ข้อจำกัด แหล่งอ้างอิง และสิทธิ์การใช้งาน
+General guidance, not medical advice.|เป็นคำแนะนำทั่วไป ไม่ใช่คำแนะนำทางการแพทย์
+General guidance, not coaching or medical advice.|เป็นคำแนะนำทั่วไป ไม่ใช่การโค้ชหรือคำแนะนำทางการแพทย์
+Stop if something hurts, and have a trainer check your heavier barbell lifts.|หยุดทันทีหากมีอาการเจ็บ และควรให้เทรนเนอร์ช่วยดูท่า barbell ที่ใช้น้ำหนักมาก
+Google Sheets is not available in this view.|มุมมองนี้เชื่อมต่อ Google Sheets ไม่ได้
+Showing the copy up to # # #.|แสดงข้อมูลสำเนาถึง # # #
+Reading your Google Sheet…|กำลังอ่าน Google Sheet…
+Updated from your sheet at #.|อัปเดตจาก Google Sheet เมื่อ #
+No readable scans in the sheet.|ไม่พบผลสแกนที่อ่านได้ใน Google Sheet
+Showing the last copy.|แสดงข้อมูลสำเนาล่าสุด
+Example data, not a real person.|ข้อมูลตัวอย่าง ไม่ใช่บุคคลจริง
+Your training could not be read just now.|ขณะนี้อ่านข้อมูลการฝึกไม่ได้
+The Workouts tab could not be opened.|เปิดแท็บ Workouts ไม่ได้
+Showing the last copy of your training.|แสดงข้อมูลการฝึกฉบับสำเนาล่าสุด
+The PDF reader could not load.|โหลดตัวอ่าน PDF ไม่สำเร็จ
+Check your connection and try again.|ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง
+Save to Google Sheet|บันทึกลง Google Sheet
+Cancel|ยกเลิก
+Done|เสร็จสิ้น
+Close|ปิด
+Edit|แก้ไข
+Share|แชร์
+Remove|นำออก
+Swap|เปลี่ยน
+Change|เปลี่ยนไป
+Next|ถัดไป
+Then|จากนั้น
+After that|หลังจากนั้น
+All|ทั้งหมด
+Any|ไม่จำกัด
+# min|# นาที
+Week|สัปดาห์
+Month|เดือน
+Year|ปี
+Today|วันนี้
+Middle|กลาง
+What it means|แปลผล
+Next scan|สแกนครั้งถัดไป
+What changed|สิ่งที่เปลี่ยนไป
+What to do next|สิ่งที่ควรทำต่อ
+What this shows|สิ่งที่เห็นจากผลนี้
+Latest status|สถานะล่าสุด
+Trend|แนวโน้ม
+Composition|องค์ประกอบร่างกาย
+Circumference|เส้นรอบวง
+Fat above range|ไขมันเกินเกณฑ์
+Torso|ลำตัว
+Left arm|แขนซ้าย
+Right arm|แขนขวา
+Left leg|ขาซ้าย
+Right leg|ขาขวา
+Right|ขวา
+In range|อยู่ในเกณฑ์
+Above range|เกินเกณฑ์
+Below range|ต่ำกว่าเกณฑ์
+Above|เกินเกณฑ์
+Below|ต่ำกว่าเกณฑ์
+Optimal|เหมาะสม
+Balanced|สมดุล
+In range in all areas|อยู่ในเกณฑ์ทุกส่วน
+Lean mass in range everywhere|Lean mass อยู่ในเกณฑ์ทุกส่วน
+Fat down, lean mass held|ไขมันลดลง Lean mass คงเดิม
+Fat by area|Fat แยกตามส่วน
+Lean mass by area|Lean mass แยกตามส่วน
+Colour by|แสดงสีตาม
+Shape on|รูปร่างวันที่
+Range|เกณฑ์
+Drag to turn|ลากเพื่อหมุน
+About this figure|เกี่ยวกับโมเดลนี้
+Weekly sets by muscle|จำนวนเซ็ตต่อสัปดาห์
+How sets are counted|วิธีนับเซ็ต
+How the lines work|วิธีอ่านเส้นกราฟ
+How recovery is worked out|วิธีประเมินการฟื้นตัว
+How this is worked out|ที่มาของคำแนะนำ
+How to read it|วิธีอ่านภาพ
+Tap a row to see what it means.|แตะแต่ละแถวเพื่อดูความหมาย
+Change is first scan to latest.|การเปลี่ยนแปลงนับจากสแกนแรกถึงล่าสุด
+Measure|ค่าที่วัด
+# numbers from your scans|# ค่าจากผลสแกน
+More lean than first scan|Lean mass มากกว่าสแกนแรก
+Less lean|Lean mass น้อยลง
+No change|ไม่เปลี่ยนแปลง
+% of weight, range #–#|% ของน้ำหนักตัว เกณฑ์ #–#
+Suggested target|เป้าหมายที่แนะนำ
+At your current pace|หากเป็นไปตามแนวโน้มปัจจุบัน
+Your weekly goal|เป้าหมายประจำสัปดาห์
+Why this goal|ทำไมจึงเป็นเป้าหมายนี้
+Hard cardio|Hard cardio
+Next scan # #|สแกนครั้งถัดไป # #
+Targets for # #|เป้าหมายสำหรับ # #
+Your training weeks|การฝึกรายสัปดาห์
+Minutes trained each week|จำนวนนาทีที่ฝึกต่อสัปดาห์
+Work on|ควรปรับปรุง
+Keep doing|ทำต่อไป
+Measure better|วัดให้แม่นขึ้น
+Same time of day|เวลาเดิมของวัน
+Rest the day before|พักก่อนวันสแกน
+Rest the day before a scan|พักหนึ่งวันก่อนสแกน
+Log food for a week before|บันทึกอาหารล่วงหน้าหนึ่งสัปดาห์
+Measure your waist weekly|วัดรอบเอวทุกสัปดาห์
+In the morning, before food and training, so the scans compare fairly.|ช่วงเช้า ก่อนอาหารและก่อนฝึก เพื่อให้เปรียบเทียบผลได้
+Hard training holds water in the muscles and can shift the result.|การฝึกหนักทำให้กล้ามเนื้อกักน้ำและทำให้ผลคลาดเคลื่อนได้
+Protein and calories, so any change has a cause.|โปรตีนและแคลอรี เพื่อให้อธิบายสาเหตุของการเปลี่ยนแปลงได้
+Scan under the same conditions|สแกนในสภาวะเดิมทุกครั้ง
+Visceral fat is trending down|Visceral fat มีแนวโน้มลดลง
+Fat is coming off without costing lean mass|ไขมันลดลงโดยไม่เสีย Lean mass
+Upper-body lean mass has slipped slightly|Lean mass ช่วงบนลดลงเล็กน้อย
+Body fat is at the top of the #–#% range|Body fat อยู่ที่ขอบบนของเกณฑ์ #–#%
+Evolt's own targets are a muscle-gain profile|เป้าหมายของ Evolt เป็นแบบเน้นเพิ่มกล้ามเนื้อ
+Tap a muscle for exercises.|แตะกล้ามเนื้อเพื่อดูท่าฝึก
+What you did that week|สิ่งที่ทำในสัปดาห์นั้น
+What you did in # months|สิ่งที่ทำใน # เดือน
+What you did in #|สิ่งที่ทำใน#
+What you did in # #|สิ่งที่ทำใน# #
+Tap a coloured day for details.|แตะวันที่มีสีเพื่อดูรายละเอียด
+Tap a month to open it.|แตะเดือนเพื่อเปิดดู
+# workout the week before.|สัปดาห์ก่อนหน้า # workout
+# workouts the week before.|สัปดาห์ก่อนหน้า # workout
+# workouts the month before.|เดือนก่อนหน้า # workout
+# workout the month before.|เดือนก่อนหน้า # workout
+No workouts the week before.|สัปดาห์ก่อนหน้าไม่มี workout
+workout|workout
+workouts|workout
+trained|เวลาฝึก
+set|เซ็ต
+sets|เซ็ต
+Where you stand today|สถานะวันนี้
+# of # muscles ready|กล้ามเนื้อพร้อมฝึก # จาก # ส่วน
+All muscles ready|กล้ามเนื้อพร้อมฝึกทุกส่วน
+All likely ready by # evening.|น่าจะพร้อมทั้งหมดภายในเย็น#
+All likely ready by # morning.|น่าจะพร้อมทั้งหมดภายในเช้า#
+All likely ready by # afternoon.|น่าจะพร้อมทั้งหมดภายในบ่าย#
+All likely ready by # night.|น่าจะพร้อมทั้งหมดภายในคืน#
+Ready|พร้อม
+Recovering|กำลังฟื้นตัว
+Recovery|การฟื้นตัว
+Worked|เพิ่งฝึก
+Strength on each lift|ความแข็งแรงแต่ละท่า
+# of # lifts are up over six months|ดีขึ้น # จาก # ท่าในหกเดือน
+Strength|Strength
+Easy cardio, core, yoga|Easy cardio, core, yoga
+Everything else|อื่น ๆ
+Post|โพสต์
+Story|สตอรี่
+Landscape|แนวนอน
+With text|มีข้อความ
+No text|ไม่มีข้อความ
+Save picture|บันทึกภาพ
+Drawing the picture…|กำลังสร้างภาพ…
+Loading the figure|กำลังโหลดโมเดล
+Loading the movement…|กำลังโหลดท่า…
+Muscles|กล้ามเนื้อ
+A mountain per workout, taller if longer|หนึ่งภูเขาต่อหนึ่ง workout ยิ่งนานยิ่งสูง
+A mountain per month, taller if busier|หนึ่งภูเขาต่อเดือน ยิ่งฝึกมากยิ่งสูง
+A petal per set, longer for more reps|หนึ่งกลีบต่อเซ็ต ยิ่งหลายครั้งยิ่งยาว
+A petal per workout, longer for more time|หนึ่งกลีบต่อ workout ยิ่งนานยิ่งยาว
+A trail per set, longer for more reps|หนึ่งเส้นต่อเซ็ต ยิ่งหลายครั้งยิ่งยาว
+A trail per workout, longer for more time|หนึ่งเส้นต่อ workout ยิ่งนานยิ่งยาว
+A colour per activity, taller for more|หนึ่งสีต่อกิจกรรม ยิ่งฝึกมากยิ่งสูง
+A hill per workout, bigger if longer|หนึ่งเนินต่อ workout ยิ่งนานยิ่งใหญ่
+A summit per workout, taller for more sets|หนึ่งยอดต่อ workout ยิ่งหลายเซ็ตยิ่งสูง
+A summit per week, taller for more sets|หนึ่งยอดต่อสัปดาห์ ยิ่งหลายเซ็ตยิ่งสูง
+A summit per month, taller for more sets|หนึ่งยอดต่อเดือน ยิ่งหลายเซ็ตยิ่งสูง
+The brightest muscles did the most sets|กล้ามเนื้อที่สว่างที่สุดคือส่วนที่ฝึกมากที่สุด
+Each mountain is one workout.|แต่ละภูเขาคือหนึ่ง workout
+The height is the minutes, on the same scale every week, so you can compare weeks.|ความสูงคือจำนวนนาที ใช้มาตราส่วนเดียวกันทุกสัปดาห์จึงเปรียบเทียบกันได้
+Left is Monday, right is Sunday.|ซ้ายคือวันจันทร์ ขวาคือวันอาทิตย์
+The first week is at the back and the last in front.|สัปดาห์แรกอยู่ด้านหลัง สัปดาห์สุดท้ายอยู่ด้านหน้า
+Within a week, taller means longer.|ในสัปดาห์เดียวกัน ยิ่งสูงแปลว่ายิ่งนาน
+Each mountain is one month, from the first on the left to the last on the right.|แต่ละภูเขาคือหนึ่งเดือน เรียงจากซ้ายไปขวา
+The height is the hours trained.|ความสูงคือจำนวนชั่วโมงที่ฝึก
+Each ring of petals is one workout, starting in the middle.|กลีบแต่ละวงคือหนึ่ง workout เริ่มจากตรงกลาง
+Each petal is one set, and a longer petal means more reps.|แต่ละกลีบคือหนึ่งเซ็ต กลีบยิ่งยาวแปลว่ายิ่งทำหลายครั้ง
+A workout with no sets logged gets a petal for every # minutes.|workout ที่ไม่ได้บันทึกเซ็ตจะได้หนึ่งกลีบต่อทุก # นาที
+Each petal is one workout, going round like a clock from the first month at the top.|แต่ละกลีบคือหนึ่ง workout วนตามเข็มนาฬิกาจากเดือนแรกที่ด้านบน
+Longer petals are longer workouts.|กลีบยิ่งยาวคือ workout ยิ่งนาน
+Hard cardio is the warmest colour.|Hard cardio เป็นสีโทนอุ่นที่สุด
+Each star trail is one set.|เส้นดาวแต่ละเส้นคือหนึ่งเซ็ต
+Its length is your reps: a quarter turn is # reps.|ความยาวคือจำนวนครั้ง หนึ่งในสี่รอบเท่ากับ # ครั้ง
+The first workout is in the middle and the latest is at the outside, so trails that sit together are from the same day.|workout แรกอยู่ตรงกลาง ล่าสุดอยู่ด้านนอก เส้นที่อยู่ใกล้กันจึงเป็นวันเดียวกัน
+The colour is the muscle group.|สีคือกลุ่มกล้ามเนื้อ
+A workout with no sets logged leaves a short trail for every # minutes.|workout ที่ไม่ได้บันทึกเซ็ตจะเป็นเส้นสั้นหนึ่งเส้นต่อทุก # นาที
+Each star trail is one workout.|เส้นดาวแต่ละเส้นคือหนึ่ง workout
+Its length is the time you trained: a quarter turn is one hour.|ความยาวคือเวลาที่ฝึก หนึ่งในสี่รอบเท่ากับหนึ่งชั่วโมง
+The first of the year is in the middle and the latest is at the outside.|workout แรกของปีอยู่ตรงกลาง ล่าสุดอยู่ด้านนอก
+The colour is the muscle group with the most sets, or the kind of cardio.|สีคือกลุ่มกล้ามเนื้อที่ฝึกมากที่สุด หรือชนิดของ cardio
+Read it from left to right, Monday to Sunday.|อ่านจากซ้ายไปขวา วันจันทร์ถึงวันอาทิตย์
+Read it from left to right, from the #st to the end of the month.|อ่านจากซ้ายไปขวา ตั้งแต่วันที่ # ถึงสิ้นเดือน
+Read it from left to right, from the first month to the last.|อ่านจากซ้ายไปขวา ตั้งแต่เดือนแรกถึงเดือนสุดท้าย
+Each colour is something you trained.|แต่ละสีคือสิ่งที่คุณฝึก
+It lights up on that day, and the height is how much you did: # sets, or an hour of cardio, gives full height.|สีจะสว่างในวันนั้น ความสูงคือปริมาณที่ฝึก # เซ็ตหรือ cardio หนึ่งชั่วโมงจะสูงเต็มที่
+It lights up on that day, and the height is how much you did: # sets, or # hours of cardio, around the same days gives full height.|สีจะสว่างในวันนั้น ความสูงคือปริมาณที่ฝึก # เซ็ตหรือ cardio # ชั่วโมงในช่วงใกล้กันจะสูงเต็มที่
+Dark sky is rest.|ท้องฟ้ามืดคือวันพัก
+Each hill is one workout, and a longer workout makes a bigger hill.|แต่ละเนินคือหนึ่ง workout ยิ่งนานเนินยิ่งใหญ่
+So more training means more land.|ยิ่งฝึกมาก แผ่นดินยิ่งกว้าง
+Each coast is the main muscle group of its workouts, or a kind of cardio, and is always on the same side.|แต่ละฝั่งคือกลุ่มกล้ามเนื้อหลักหรือชนิดของ cardio และอยู่ด้านเดิมเสมอ
+On each side, later workouts mostly lie closer to the sea.|ในแต่ละด้าน workout ที่ใหม่กว่ามักอยู่ใกล้ทะเลกว่า
+Each summit is one workout, from left to right in time.|แต่ละยอดคือหนึ่ง workout เรียงตามเวลาจากซ้ายไปขวา
+Each summit is one week, from left to right in time.|แต่ละยอดคือหนึ่งสัปดาห์ เรียงตามเวลาจากซ้ายไปขวา
+Each summit is one month, from left to right in time.|แต่ละยอดคือหนึ่งเดือน เรียงตามเวลาจากซ้ายไปขวา
+Its height is the number of sets, always on the same scale.|ความสูงคือจำนวนเซ็ต ใช้มาตราส่วนเดียวกันเสมอ
+A week without training has no summit.|สัปดาห์ที่ไม่ได้ฝึกจะไม่มียอด
+A month without training has no summit.|เดือนที่ไม่ได้ฝึกจะไม่มียอด
+Lower ones stand in front, so that none is hidden.|ยอดที่ต่ำกว่าอยู่ด้านหน้า จึงไม่มียอดใดถูกบัง
+The bands in the rock run through every cliff, as in a real canyon.|ชั้นหินพาดผ่านทุกหน้าผาเหมือน canyon จริง
+Each is one exercise, with the first at the bottom.|แต่ละชั้นคือหนึ่งท่า เริ่มจากล่างสุด
+Each is one workout, with the first at the bottom.|แต่ละชั้นคือหนึ่ง workout เริ่มจากล่างสุด
+A thicker band means more sets, and # minutes of cardio count as one.|ชั้นยิ่งหนาคือยิ่งหลายเซ็ต โดย cardio # นาทีนับเป็นหนึ่งเซ็ต
+The colour is the main muscle group.|สีคือกลุ่มกล้ามเนื้อหลัก
+The far rim is only scenery.|ขอบผาไกลเป็นเพียงฉากหลัง
+Each spark is one set.|แต่ละประกายคือหนึ่งเซ็ต
+Kind of workout|ประเภท workout
+Choose a workout|เลือก workout
+Choose another|เลือกอันอื่น
+Start workout|เริ่ม workout
+Fit it to today|ปรับให้เหมาะกับวันนี้
+Minutes you have|เวลาที่มี
+Equipment|อุปกรณ์
+Exercises|รายการท่า
+Coming up|ลำดับถัดไป
+Weekly plan|แผนประจำสัปดาห์
+Rest times|เวลาพัก
+Copy plan|คัดลอกแผน
+Copied|คัดลอกแล้ว
+Copying is blocked here|คัดลอกจากที่นี่ไม่ได้
+Situation|สถานการณ์
+Goal|เป้าหมาย
+Body part|ส่วนที่ฝึก
+Yours|ของคุณ
+Machines|เครื่อง
+Free weights|Free weights
+Home|ที่บ้าน
+Build your own|สร้างเอง
+Nothing here yet.|ยังไม่มีรายการ
+Put your own list together and it stays here.|จัดรายการท่าของคุณเอง แล้วจะเก็บไว้ที่นี่
+Your own workout|workout ของคุณ
+No exercises yet|ยังไม่มีท่า
+Add exercise|เพิ่มท่า
+Add an exercise|เพิ่มท่า
+In your list|อยู่ในรายการแล้ว
+Undo my changes|ยกเลิกการแก้ไข
+Delete this workout|ลบ workout นี้
+Tap again to delete|แตะอีกครั้งเพื่อลบ
+Works the same muscles|ใช้กล้ามเนื้อกลุ่มเดียวกัน
+Your most recent first|เรียงจากที่ทำล่าสุด
+Name, muscle or equipment|ชื่อท่า กล้ามเนื้อ หรืออุปกรณ์
+Try a muscle, such as chest, or the equipment, such as dumbbell.|ลองค้นชื่อกล้ามเนื้อ เช่น chest หรืออุปกรณ์ เช่น dumbbell
+Pair|จับคู่
+Next exercise|ท่าถัดไป
+How to|วิธีทำ
+Mistakes|ข้อผิดพลาด
+Your log|บันทึกของคุณ
+Set up|เตรียมท่า
+Hands|มือ
+Path|แนวการเคลื่อน
+Bar path|แนวบาร์
+Movement|การเคลื่อนไหว
+Works|กล้ามเนื้อที่ใช้
+Motion|ที่มาของท่า
+Evidence|หลักฐาน
+Nutrition note|หมายเหตุด้านโภชนาการ
+Get the position right|จัดตำแหน่งให้ถูกต้อง
+Hands and grip|มือและการจับ
+Feet|เท้า
+Machine setup|การตั้งเครื่อง
+Swap exercise|เปลี่ยนท่า
+sets × reps|เซ็ต × ครั้ง
+body weight|น้ำหนักตัว
+choose a weight|เลือกน้ำหนัก
+one dumbbell|dumbbell หนึ่งอัน
+plus the bar|ไม่รวมบาร์
+Your barbell weights mean|น้ำหนัก barbell ที่บันทึกคือ
+Your logged barbell weights mean|น้ำหนัก barbell ที่บันทึกไว้คือ
+Plates only|เฉพาะแผ่นน้ำหนัก
+Bar included|รวมบาร์แล้ว
+Suggested weights|น้ำหนักที่แนะนำ
+Improve|พัฒนา
+Repeat last|เท่าครั้งก่อน
+Use suggestion|ใช้ค่าที่แนะนำ
+Your own weight.|น้ำหนักที่คุณตั้งเอง
+Upper, lower|Upper, lower
+# days|# วัน
+Each muscle is trained twice a week.|กล้ามเนื้อแต่ละส่วนได้ฝึกสองครั้งต่อสัปดาห์
+Each muscle is trained # times a week.|กล้ามเนื้อแต่ละส่วนได้ฝึก # ครั้งต่อสัปดาห์
+At # days, each muscle is trained once a week.|หากฝึก # วัน กล้ามเนื้อแต่ละส่วนจะได้ฝึกสัปดาห์ละครั้ง
+Full body suits # days better.|Full body เหมาะกับ # วันมากกว่า
+At # days, each muscle is trained about once a week.|หากฝึก # วัน กล้ามเนื้อแต่ละส่วนจะได้ฝึกราวสัปดาห์ละครั้ง
+Twice is the usual advice, so the other plans fit better.|โดยทั่วไปแนะนำสองครั้ง แผนอื่นจึงเหมาะกว่า
+At # days, most muscles are trained once or twice a week.|หากฝึก # วัน กล้ามเนื้อส่วนใหญ่จะได้ฝึกสัปดาห์ละหนึ่งถึงสองครั้ง
+Between reps|ระหว่างครั้ง
+Between sets|ระหว่างเซ็ต
+Between exercises|ระหว่างท่า
+Before the same muscles again|ก่อนฝึกกล้ามเนื้อเดิมซ้ำ
+No stop.|ไม่ต้องหยุด
+Take about # to # seconds a rep and lower under control.|ใช้เวลาครั้งละประมาณ #–# วินาที และลดน้ำหนักลงอย่างควบคุม
+Take longer if the next set would suffer.|พักนานขึ้นได้หากเซ็ตถัดไปจะทำได้ไม่ดี
+Rest only after both moves.|พักหลังทำครบทั้งสองท่า
+In a pair, rest only after both moves.|หากจับคู่ ให้พักหลังทำครบทั้งสองท่า
+About # min, while you set up the next one.|ประมาณ # นาที ระหว่างเตรียมท่าถัดไป
+About # min.|ประมาณ # นาที
+About # hours.|ประมาณ # ชั่วโมง
+# s.|# วินาที
+# min on heavy lifts.|# นาทีสำหรับท่าหนัก
+Rest # min between sets.|พัก # นาทีระหว่างเซ็ต
+Rest # s between sets.|พัก # วินาทีระหว่างเซ็ต
+Complete at about # min.|ครบถ้วนที่ประมาณ # นาที
+An easy day stays short.|วันเบา ๆ ควรใช้เวลาสั้น
+More sets of these same moves would add little.|เพิ่มเซ็ตของท่าเดิมจะได้ประโยชน์เพิ่มเพียงเล็กน้อย
+Other muscles fill the time, so none gets too many sets.|เวลาที่เหลือใช้ฝึกกล้ามเนื้อส่วนอื่น จึงไม่มีส่วนใดฝึกมากเกินไป
+If they are still sore, pick another today.|หากยังล้าอยู่ วันนี้ควรเลือกส่วนอื่น
+You trained today, so this is for next time.|วันนี้ฝึกแล้ว รายการนี้สำหรับครั้งถัดไป
+A good place to start.|เหมาะสำหรับเริ่มต้น
+Next in your plan|ลำดับถัดไปในแผน
+These three cover most of the body.|สามท่านี้ครอบคลุมเกือบทั้งร่างกาย
+No machine to wait for.|ไม่ต้องรอเครื่อง
+Finish feeling you could have done more.|จบโดยยังรู้สึกว่าทำต่อได้อีก
+Works the back of the body, from shoulders to hips.|ฝึกด้านหลังของร่างกาย ตั้งแต่ไหล่ถึงสะโพก
+Body weight only.|ใช้น้ำหนักตัวเท่านั้น
+Covers every big muscle once.|ครอบคลุมกล้ามเนื้อมัดใหญ่ทุกส่วน
+Add it after a run or another workout.|ทำต่อจากการวิ่งหรือ workout อื่นได้
+Chest, shoulders and triceps|อก ไหล่ และ triceps
+Back, rear shoulders and biceps|หลัง ไหล่ด้านหลัง และ biceps
+Thighs, glutes and calves|ต้นขา ก้น และน่อง
+Chest, back, shoulders and arms|อก หลัง ไหล่ และแขน
+Legs with some trunk work|ขา พร้อมลำตัวเล็กน้อย
+One main move for each big muscle|หนึ่งท่าหลักต่อกล้ามเนื้อมัดใหญ่แต่ละส่วน
+Abs and trunk|หน้าท้องและลำตัว
+Chest first, with some triceps|เน้นอก เสริมด้วย triceps
+Lats, upper back and rear shoulders|Lats หลังส่วนบน และไหล่ด้านหลัง
+Front, side and back of the shoulders|ไหล่ด้านหน้า ด้านข้าง และด้านหลัง
+Biceps, triceps and forearms|Biceps, triceps และแขนท่อนล่าง
+Biceps, triceps and forearms with one bar|Biceps, triceps และแขนท่อนล่างด้วยบาร์เดียว
+Back of the legs and hips|ขาด้านหลังและสะโพก
+Abs and sides, with a steady back|หน้าท้องและข้างลำตัว โดยหลังนิ่ง
+Fewer reps with more weight on the big lifts|ท่าหลัก น้ำหนักมาก จำนวนครั้งน้อย
+Every big muscle, two moves in turn with little standing about|กล้ามเนื้อมัดใหญ่ทุกส่วน สลับสองท่า พักสั้น
+Chest, shoulders and triceps, with abs in between|อก ไหล่ และ triceps สลับหน้าท้อง
+Back and biceps in turn, then rear shoulders|หลังสลับ biceps แล้วจบที่ไหล่ด้านหลัง
+One leg move, one push and one pull|ท่าขา ท่าดัน และท่าดึง อย่างละหนึ่งท่า
+Dumbbells only, all in one spot|ใช้เฉพาะ dumbbell อยู่จุดเดียว
+Whole body, two easy sets of each|ทั้งร่างกาย ท่าละสองเซ็ตเบา ๆ
+Upper back, hips and trunk|หลังส่วนบน สะโพก และลำตัว
+A hotel room or a bit of floor is enough|ใช้พื้นที่เล็กน้อยหรือห้องโรงแรมก็พอ
+Every big muscle in one longer session|กล้ามเนื้อมัดใหญ่ทุกส่วนในครั้งเดียวที่ยาวขึ้น
+Three floor moves, no equipment|สามท่าบนพื้น ไม่ใช้อุปกรณ์
+New for you.|ท่าใหม่สำหรับคุณ
+Pick a weight you could lift about # times.|เลือกน้ำหนักที่ยกได้ประมาณ # ครั้ง
+Stop while you could still do # or # more.|หยุดขณะที่ยังทำต่อได้อีก #–# ครั้ง
+Same as your best recent sets.|เท่ากับเซ็ตที่ดีที่สุดช่วงหลัง
+Same as last time.|เท่ากับครั้งก่อน
+One more rep per set than last time.|เพิ่มหนึ่งครั้งต่อเซ็ตจากครั้งก่อน
+Reach # reps before adding weight.|ทำให้ได้ # ครั้งก่อนเพิ่มน้ำหนัก
+Reach # reps each leg before adding weight.|ทำให้ได้ข้างละ # ครั้งก่อนเพิ่มน้ำหนัก
+Build to # reps first.|ทำให้ได้ # ครั้งก่อน
+Build to # reps each leg first.|ทำให้ได้ข้างละ # ครั้งก่อน
+The next weight, # kg, is #% heavier.|น้ำหนักถัดไปคือ # kg หนักขึ้น #%
+You did # reps at # kg on # #.|คุณทำได้ # ครั้งที่ # kg เมื่อ # #
+You did # reps at # kg.|คุณทำได้ # ครั้งที่ # kg
+Go up #% and expect fewer reps.|เพิ่มน้ำหนัก #% และจำนวนครั้งจะลดลง
+Last done # #, so start a little lighter than # kg.|ทำล่าสุดเมื่อ # # จึงควรเริ่มเบากว่า # kg เล็กน้อย
+# reps fewer than usual, so it stays easy.|น้อยกว่าปกติ # ครั้ง เพื่อให้เบา
+Do # or # lighter sets first.|ทำเซ็ตเบาก่อน #–# เซ็ต
+About #% of your estimated best single lift.|ประมาณ #% ของน้ำหนักสูงสุดที่ประเมินไว้
+Counted as # reps on each leg.|นับเป็นข้างละ # ครั้ง
+Working sets as reps × kg.|เซ็ตหลัก แสดงเป็น ครั้ง × kg
+Dumbbell weights are both hands together.|น้ำหนัก dumbbell คือผลรวมสองมือ
+Show on the muscle map|ดูบนแผนที่กล้ามเนื้อ
+Overhand|จับแบบ overhand
+Underhand|จับแบบ underhand
+Palms in|หันฝ่ามือเข้าหากัน
+Overhand, thumb wrapped around|Overhand, นิ้วโป้งกำรอบ
+Underhand, thumb wrapped around|Underhand, นิ้วโป้งกำรอบ
+Palms in, thumb wrapped around|หันฝ่ามือเข้าหากัน นิ้วโป้งกำรอบ
+Thumb around the bar|นิ้วโป้งกำรอบบาร์
+Thumb around the handle|นิ้วโป้งกำรอบด้ามจับ
+Avoid: thumb beside the fingers|หลีกเลี่ยง: นิ้วโป้งอยู่ข้างเดียวกับนิ้วอื่น
+Fingers go over one side and the thumb comes round the other, so it locks the bar in.|นิ้วทั้งสี่กำจากด้านหนึ่ง นิ้วโป้งอ้อมจากอีกด้าน จึงล็อกบาร์ไว้
+Fingers go over one side and the thumb comes round the other, so it locks the handle in.|นิ้วทั้งสี่กำจากด้านหนึ่ง นิ้วโป้งอ้อมจากอีกด้าน จึงล็อกด้ามจับไว้
+Nothing stops the bar rolling off the hand towards your head.|ไม่มีอะไรกันบาร์กลิ้งหลุดมือมาทางศีรษะ
+Nothing stops the bar rolling off the hand towards your face or chest.|ไม่มีอะไรกันบาร์กลิ้งหลุดมือมาทางใบหน้าหรือหน้าอก
+Nothing stops the handle rolling off the hand towards your head.|ไม่มีอะไรกันด้ามจับกลิ้งหลุดมือมาทางศีรษะ
+Nothing stops the handle rolling off the hand towards your face or chest.|ไม่มีอะไรกันด้ามจับกลิ้งหลุดมือมาทางใบหน้าหรือหน้าอก
+Start: palms face you|เริ่ม: ฝ่ามือหันเข้าหาตัว
+Finish: palms face forward|จบ: ฝ่ามือหันไปด้านหน้า
+Dumbbells in front of the shoulders.|Dumbbell อยู่หน้าไหล่
+Turn the hands as you press.|หมุนมือขณะดันขึ้น
+Dull: rough or rubber, grip here|ด้าน: ผิวหยาบหรือยาง จับตรงนี้
+Dull: rough, grip here|ด้าน: ผิวหยาบ จับตรงนี้
+Shiny: smooth, slips|เงา: ผิวเรียบ ลื่น
+Start here|เริ่มจากแบบนี้
+Usual starting point|จุดเริ่มต้นทั่วไป
+Seen in lab tests|พบในการทดลอง
+Seen in one small lab test|พบในการทดลองขนาดเล็กหนึ่งงาน
+Studies disagree|งานวิจัยยังขัดแย้งกัน
+Tested in small studies|ทดสอบในงานวิจัยขนาดเล็ก
+Popular idea, not shown|เชื่อกันแพร่หลาย แต่ยังไม่มีหลักฐาน
+Seen in a training study|พบในงานวิจัยการฝึก
+Standard coaching, not tested here|คำแนะนำมาตรฐาน ยังไม่ได้ทดสอบ
+Computer model, light weight|แบบจำลองคอมพิวเตอร์ น้ำหนักเบา
+Seen in a survey, a link and not a cause|พบในการสำรวจ เป็นความสัมพันธ์ ไม่ใช่สาเหตุ
+Narrow|แคบ
+Wide|กว้าง
+High|สูง
+Low|ต่ำ
+Flat|ราบ
+Full|เต็มช่วง
+Half|ครึ่งช่วง
+Toes out|ปลายเท้าชี้ออก
+Toes in|ปลายเท้าชี้เข้า
+Forward|ชี้ตรง
+Shoulder width|กว้างเท่าไหล่
+No clear change|ไม่เห็นความแตกต่างชัดเจน
+A middle choice|ทางเลือกกลาง ๆ
+Bench angle|มุมเบาะ
+Elbow angle|มุมข้อศอก
+Elbow direction|ทิศทางข้อศอก
+Elbow path|แนวข้อศอก
+Torso angle|มุมลำตัว
+Arm direction|ทิศทางแขน
+How high|ยกสูงเท่าใด
+Depth|ความลึก
+Step length|ระยะก้าว

@@ -1,0 +1,393 @@
+All # lifts|ทั้ง # ท่า
+# a week|# ต่อสัปดาห์
+# of #|# จาก #
+# of # this week|สัปดาห์นี้ # จาก #
+# hard cardio|Hard cardio #
+# strength|Strength #
+# strength, # hard cardio|Strength #, hard cardio #
+# sets|# เซ็ต
+# set|# เซ็ต
+# years|# ปี
+years|ปี
+min|นาที
+so far|จนถึงตอนนี้
+top|บนสุด
+bottom|ล่างสุด
+# to # #, # days|# ถึง # #, # วัน
+# cm under the # cm limit.|ต่ำกว่าเกณฑ์ # cm จาก # cm
+# more are left out because the logged weights jump too much to compare.|อีก # ท่าไม่แสดง เพราะน้ำหนักที่บันทึกแกว่งมากเกินกว่าจะเปรียบเทียบ
+# of # lifts are up over the last six months.|ดีขึ้น # จาก # ท่าในหกเดือนที่ผ่านมา
+# scans from # # # to # # #.|ผลสแกน # ครั้ง ตั้งแต่ # # # ถึง # # #
+# sessions to go this week.|สัปดาห์นี้เหลืออีก # ครั้ง
+# session to go this week.|สัปดาห์นี้เหลืออีก # ครั้ง
+# of # done this week|สัปดาห์นี้ทำแล้ว # จาก #
+# of # strength sessions done this week.|สัปดาห์นี้ฝึก strength แล้ว # จาก # ครั้ง
+# to # #: # workouts a week, # minutes of strength and # of hard cardio, fat −# kg.|# ถึง # #: # workout ต่อสัปดาห์, strength # นาที และ hard cardio # นาที, ไขมัน −# kg
+# # to # #: # workouts a week, # minutes of strength and # of hard cardio, fat −# kg.|# # ถึง # #: # workout ต่อสัปดาห์, strength # นาที และ hard cardio # นาที, ไขมัน −# kg
+# # to now: # workouts a week, # minutes of strength and # of hard cardio.|# # ถึงปัจจุบัน: # workout ต่อสัปดาห์, strength # นาที และ hard cardio # นาที
+: −# kg, on # workouts and # minutes of hard cardio a week.|: −# kg จาก # workout และ hard cardio # นาทีต่อสัปดาห์
+# min on big moves, # min on floor moves.|ท่าใหญ่ # นาที ท่าบนพื้น # นาที
+# min on big moves, # s on smaller moves, # min on floor moves.|ท่าใหญ่ # นาที ท่าเล็ก # วินาที ท่าบนพื้น # นาที
+# min on big moves, # s on smaller moves.|ท่าใหญ่ # นาที ท่าเล็ก # วินาที
+# s on smaller moves, # min on floor moves.|ท่าเล็ก # วินาที ท่าบนพื้น # นาที
+One set of each, # s to change over, then rest # min.|ท่าละหนึ่งเซ็ต เปลี่ยนท่าใน # วินาที แล้วพัก # นาที
+One set of each, # s to change over, then rest # s.|ท่าละหนึ่งเซ็ต เปลี่ยนท่าใน # วินาที แล้วพัก # วินาที
+#–# is optimal, # and above is athletic.|#–# คือเหมาะสม # ขึ้นไปคือระดับนักกีฬา
+, at # sets a week.|ที่ # เซ็ตต่อสัปดาห์
+, at # and # sets a week.|ที่ # และ # เซ็ตต่อสัปดาห์
+Every muscle group is at # sets a week or more.|กล้ามเนื้อทุกกลุ่มได้ # เซ็ตต่อสัปดาห์ขึ้นไป
+, balanced.|อยู่ในระดับสมดุล
+, optimal (range #–#).|อยู่ในระดับเหมาะสม (เกณฑ์ #–#)
+kg, range #–#|kg เกณฑ์ #–#
+cm², range #–#|cm² เกณฑ์ #–#
+kg, everything except fat|kg ทุกอย่างยกเว้นไขมัน
+# kg, was #|# kg จาก #
+# cm², was #|# cm² จาก #
+Clear|ล้าง
+Compare|เปรียบเทียบ
+Colour|สี
+Earlier|ก่อนหน้า
+Later|ถัดไป
+Day after|วันถัดไป
+Day before|วันก่อนหน้า
+Days a week|จำนวนวันต่อสัปดาห์
+Exercise|ท่า
+Figure|โมเดล
+Foot position|ตำแหน่งเท้า
+Foot position:|ตำแหน่งเท้า:
+Less weight|ลดน้ำหนัก
+More weight|เพิ่มน้ำหนัก
+Weight in kg|น้ำหนักเป็น kg
+One set less|ลดหนึ่งเซ็ต
+One set more|เพิ่มหนึ่งเซ็ต
+Pause|หยุดชั่วคราว
+Play|เล่น
+Period|ช่วงเวลา
+Picture|ภาพ
+Sections|หมวด
+Shape|รูปทรง
+Show|แสดง
+Search exercises|ค้นหาท่า
+About this exercise|เกี่ยวกับท่านี้
+Barbell weights|น้ำหนัก barbell
+How the week is split|การแบ่งวันฝึก
+Text on the picture|ข้อความบนภาพ
+Pictures made from your training|ภาพที่สร้างจากการฝึกของคุณ
+Show exercises|แสดงรายการท่า
+Show all # suggestions|แสดงคำแนะนำทั้งหมด # ข้อ
+Show all # targets|แสดงเป้าหมายทั้งหมด # ข้อ
+Open your weekly plan|เปิดแผนประจำสัปดาห์
+Last # months|# เดือนล่าสุด
+Last done # #|ทำล่าสุด # #
+Hold # kg|คงไว้ที่ # kg
+Over # kg|เกิน # kg
+Under # %|ต่ำกว่า # %
+Under # cm²|ต่ำกว่า # cm²
+Under # kg|ต่ำกว่า # kg
+Now # %|ปัจจุบัน # %
+Now # cm²|ปัจจุบัน # cm²
+Now # kg|ปัจจุบัน # kg
+Since # #.|ตั้งแต่ # #
+In # days|อีก # วัน
+In # days, # weeks after your last.|อีก # วัน ห่างจากครั้งล่าสุด # สัปดาห์
+Next scan # #, in # days.|สแกนครั้งถัดไป # # อีก # วัน
+If you miss it, any day up to # # still works.|หากพลาด ยังทำได้จนถึง # #
+Wrong|ไม่ถูกต้อง
+Closed grip|Closed grip
+Open grip, also called false or thumbless|Open grip หรือที่เรียกว่า false หรือ thumbless
+Elbow angle:|มุมข้อศอก:
+Straight out|กางตรง
+Slightly forward|ไปข้างหน้าเล็กน้อย
+#°, flared|#° กางออก
+#°, tucked|#° หุบเข้า
+about # cm|ประมาณ # cm
+hip to shoulder width|กว้างเท่าสะโพกถึงไหล่
+handles between shoulders and ears|ด้ามจับอยู่ระหว่างไหล่กับหู
+Handles between your shoulders and ears|ด้ามจับอยู่ระหว่างไหล่กับหู
+handles level with mid chest|ด้ามจับอยู่ระดับกลางอก
+Handles level with the middle of your chest|ด้ามจับอยู่ระดับกลางอก
+Elbows slightly in front of the body|ข้อศอกอยู่หน้าลำตัวเล็กน้อย
+Middle of the plate, whole foot flat.|กลางแผ่น วางเท้าเต็มฝ่าเท้า
+High for glutes, low for quads|วางสูงเน้นก้น วางต่ำเน้น quads
+No single best angle, #° is a middle choice|ไม่มีมุมที่ดีที่สุดมุมเดียว #° เป็นทางเลือกกลาง ๆ
+Quads and glutes both work hard.|Quads และก้นทำงานหนักทั้งคู่
+Lower the seat if the handles start below your shoulders.|ลดเบาะลงหากด้ามจับเริ่มต่ำกว่าไหล่
+If they sit near your ribs, lower it.|หากอยู่ใกล้ซี่โครง ให้ลดเบาะลง
+If they sit near your shoulders, raise the seat.|หากอยู่ใกล้ไหล่ ให้ยกเบาะขึ้น
+Take a note of the seat number, so you only set it once.|จดหมายเลขเบาะไว้ จะได้ตั้งเพียงครั้งเดียว
+Keep the forearms upright.|ให้แขนท่อนล่างตั้งตรง
+Keep the forearms upright and the shoulder blades pulled together.|ให้แขนท่อนล่างตั้งตรงและบีบสะบักเข้าหากัน
+Drawn for average shoulders, so shift to suit yours.|ภาพวาดตามไหล่ขนาดเฉลี่ย ปรับให้เข้ากับตัวคุณได้
+Drag, or use the left and right arrow keys, to turn it.|ลากหรือใช้ปุ่มลูกศรซ้ายขวาเพื่อหมุน
+Use the up and down arrow keys|ใช้ปุ่มลูกศรขึ้นลง
+Seen from the front, left is on the left, as in your report.|มองจากด้านหน้า ซ้ายอยู่ทางซ้าย เหมือนในรายงาน
+The same body with your measurements, with the muscles drawn as if there were less fat over them.|รูปร่างตามค่าที่วัดของคุณ โดยแสดงกล้ามเนื้อเสมือนมีไขมันปกคลุมน้อยลง
+Each arm, leg and the torso is fuller or slimmer with where your lean mass sits in its range.|แขน ขา และลำตัวจะหนาหรือบางตามตำแหน่งของ Lean mass ในเกณฑ์
+Bright is where the muscle leads, dim where it helps: a chest press also gives part of a set to shoulders and arms.|สว่างคือกล้ามเนื้อหลัก จางคือกล้ามเนื้อช่วย เช่น Chest Press นับบางส่วนของเซ็ตให้ไหล่และแขนด้วย
+The part counts are estimates.|จำนวนบางส่วนเป็นค่าประมาณ
+Working sets a week over the last # weeks.|จำนวนเซ็ตหลักต่อสัปดาห์ในช่วง # สัปดาห์ที่ผ่านมา
+About # more set a week reaches #.|เพิ่มอีกประมาณ # เซ็ตต่อสัปดาห์จะถึง #
+About # more sets a week reaches #.|เพิ่มอีกประมาณ # เซ็ตต่อสัปดาห์จะถึง #
+Dotted lines look ahead: mint is the suggested target, orange is where your current pace leads.|เส้นประคือการคาดการณ์ สีมิ้นต์คือเป้าหมายที่แนะนำ สีส้มคือผลหากเป็นไปตามแนวโน้มปัจจุบัน
+Solid lines are measured.|เส้นทึบคือค่าที่วัดจริง
+The soft haze is normal scan error around your current pace.|แถบจาง ๆ คือความคลาดเคลื่อนปกติของการสแกน
+The ring is your average over the # weeks before.|วงแหวนคือค่าเฉลี่ยของ # สัปดาห์ก่อนหน้า
+The glow follows the number of sets: the brightest muscle did the most this year, and one with half the sets glows half as much.|ความสว่างตามจำนวนเซ็ต กล้ามเนื้อที่สว่างที่สุดฝึกมากที่สุดในปีนี้ ส่วนที่ฝึกครึ่งหนึ่งจะสว่างครึ่งหนึ่ง
+The sky follows your average training time, # this year.|ท้องฟ้าเป็นไปตามเวลาฝึกเฉลี่ย ปีนี้คือ #
+The warmth of the light follows your average training time, # this year.|โทนแสงเป็นไปตามเวลาฝึกเฉลี่ย ปีนี้คือ #
+Add your workout history export to see your progress here.|เพิ่มไฟล์ประวัติ workout เพื่อดูผลลัพธ์ที่นี่
+Add your workout history export to see your training next to your scans.|เพิ่มไฟล์ประวัติ workout เพื่อดูการฝึกคู่กับผลสแกน
+A pattern, not proof: scan error is large and food is not recorded here.|เป็นรูปแบบที่สังเกตได้ ไม่ใช่ข้อพิสูจน์ เพราะการสแกนคลาดเคลื่อนสูงและไม่ได้บันทึกอาหาร
+At this pace about # cm² at the next scan, give or take #.|หากเป็นเช่นนี้ สแกนครั้งถัดไปจะได้ประมาณ # cm² บวกลบ #
+At this pace about # kg at the next scan, give or take #.|หากเป็นเช่นนี้ สแกนครั้งถัดไปจะได้ประมาณ # kg บวกลบ #
+At this pace about #% at the next scan, give or take #.|หากเป็นเช่นนี้ สแกนครั้งถัดไปจะได้ประมาณ #% บวกลบ #
+Fat came off fastest from # # to # #|ไขมันลดเร็วที่สุดช่วง # # ถึง # #
+From # # to # # it was −# kg, on # workouts and # minutes.|ช่วง # # ถึง # # คือ −# kg จาก # workout และ # นาที
+From your # # scan and the change since # #.|จากผลสแกน # # และการเปลี่ยนแปลงตั้งแต่ # #
+Getting back there adds roughly # kcal a day.|หากกลับไปทำเท่าเดิมจะใช้พลังงานเพิ่มประมาณ # kcal ต่อวัน
+HIIT, kickboxing or mixed cardio, # to # minutes.|HIIT, kickboxing หรือ mixed cardio #–# นาที
+Lately you have done less, so # strength and # cardio is a good first week.|ช่วงหลังฝึกน้อยลง สัปดาห์แรกจึงควรเริ่มที่ strength # ครั้งและ cardio # ครั้ง
+You have done less lately, so build up: aim for # strength and # hard cardio in the first week, then the full goal.|ช่วงหลังฝึกน้อยลง ควรค่อย ๆ เพิ่ม สัปดาห์แรกตั้งเป้า strength # ครั้งและ hard cardio # ครั้ง แล้วจึงทำเต็มเป้าหมาย
+Since # # you have logged # a week, so the current pace line above may be too hopeful.|ตั้งแต่ # # บันทึกไว้ # ครั้งต่อสัปดาห์ เส้นแนวโน้มด้านบนจึงอาจดีเกินจริง
+Spread over chest, back, legs, shoulders and arms.|กระจายไปที่อก หลัง ขา ไหล่ และแขน
+Target for # #: # kg less fat and # kg more lean mass.|เป้าหมายสำหรับ # #: ลดไขมัน # kg และเพิ่ม lean mass # kg
+That is roughly # kcal a day below what you burn, with regular strength training and steady protein.|คือกินน้อยกว่าที่ใช้ประมาณ # kcal ต่อวัน พร้อมฝึก strength สม่ำเสมอและได้โปรตีนคงที่
+This is what you did from # # to # #, when fat came off fastest, with the strength work of your best period.|คือสิ่งที่ทำช่วง # # ถึง # # ซึ่งไขมันลดเร็วที่สุด รวมกับการฝึก strength ในช่วงที่ดีที่สุด
+Your watch logged about # active kcal a week then and # since # #.|ช่วงนั้นนาฬิกาบันทึก active kcal ประมาณ # ต่อสัปดาห์ และ # ตั้งแต่ # #
+The upright line marks #, a level linked with more muscle growth (Schoenfeld et al., #).|เส้นตั้งคือ # เซ็ต ระดับที่สัมพันธ์กับการเพิ่มกล้ามเนื้อมากขึ้น (Schoenfeld et al., #)
+Down # % since the first scan, in the healthier direction.|ลดลง # % จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Down # cm since the first scan, in the healthier direction.|ลดลง # cm จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Down # cm² since the first scan, in the healthier direction.|ลดลง # cm² จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Down # kg since the first scan, in the healthier direction.|ลดลง # kg จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Down # since the first scan, in the healthier direction.|ลดลง # จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Down # kcal since the first scan.|ลดลง # kcal จากสแกนแรก
+Down # kg since the first scan.|ลดลง # kg จากสแกนแรก
+Up # kcal since the first scan, in the healthier direction.|เพิ่มขึ้น # kcal จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Up # kg since the first scan, in the healthier direction.|เพิ่มขึ้น # kg จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Up # % since the first scan, in the healthier direction.|เพิ่มขึ้น # % จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Up # since the first scan, in the healthier direction.|เพิ่มขึ้น # จากสแกนแรก เป็นทิศทางที่ดีขึ้น
+Up # % since the first scan.|เพิ่มขึ้น # % จากสแกนแรก
+Up # kg since the first scan.|เพิ่มขึ้น # kg จากสแกนแรก
+Up # cm since the first scan.|เพิ่มขึ้น # cm จากสแกนแรก
+Up # cm² since the first scan.|เพิ่มขึ้น # cm² จากสแกนแรก
+Up # since the first scan.|เพิ่มขึ้น # จากสแกนแรก
+Unchanged since the first scan.|ไม่เปลี่ยนแปลงจากสแกนแรก
+A #–# score for visceral fat: #–# optimal, #–# balanced, # or more over range.|คะแนน visceral fat #–#: #–# เหมาะสม #–# สมดุล ตั้งแต่ # ขึ้นไปเกินเกณฑ์
+A change under # kg is hard to see; one of a few kilograms shows.|การเปลี่ยนแปลงต่ำกว่า # kg มองเห็นยาก แต่หลายกิโลกรัมจะเห็นได้
+A higher share of lean mass supports metabolism and long-term health.|สัดส่วน lean mass ที่สูงขึ้นช่วยเรื่องการเผาผลาญและสุขภาพระยะยาว
+A move of a few kcal is noise; it rises slowly with muscle gain.|เปลี่ยนไม่กี่ kcal ถือว่าไม่มีนัย ค่านี้จะเพิ่มช้า ๆ ตามกล้ามเนื้อ
+A rise can reflect fluid shifts rather than tissue change.|ค่าที่เพิ่มอาจมาจากน้ำในร่างกายมากกว่าเนื้อเยื่อ
+Abdominal circumference|รอบเอว
+Abdominal circumference # cm, waist to hip ratio #.|รอบเอว # cm อัตราส่วนเอวต่อสะโพก #
+Waist to hip ratio|อัตราส่วนเอวต่อสะโพก
+Girth|เส้นรอบวง
+An age estimated from muscle and fat.|อายุที่ประเมินจากกล้ามเนื้อและไขมัน
+An estimate of bone mineral.|ค่าประมาณแร่ธาตุในกระดูก
+It is not a bone density scan; only DEXA measures that.|ไม่ใช่การวัดความหนาแน่นกระดูก ซึ่งต้องใช้ DEXA เท่านั้น
+At the navel.|วัดที่ระดับสะดือ
+Balanced, but lower is better.|อยู่ในระดับสมดุล แต่ยิ่งต่ำยิ่งดี
+Below your real age means you are on track.|ต่ำกว่าอายุจริงแปลว่ามาถูกทาง
+Bio-Wellness Index out of #, comparing lean mass with fat mass for your age and sex.|Bio-Wellness Index เต็ม # เปรียบเทียบ lean mass กับ fat mass ตามอายุและเพศ
+Body fat is #%, optimal against #–#%.|Body fat #% อยู่ในเกณฑ์เหมาะสม #–#%
+Body protein, estimated from nitrogen content.|โปรตีนในร่างกาย ประเมินจากปริมาณไนโตรเจน
+Circumference around the navel.|เส้นรอบวงที่ระดับสะดือ
+Cross-sectional area of visceral fat.|พื้นที่หน้าตัดของ visceral fat
+Differences of a few hundred grams are within the normal error of an impedance scan, so judge direction across several scans rather than any single pair.|ความต่างไม่กี่ร้อยกรัมอยู่ในความคลาดเคลื่อนปกติของการสแกน จึงควรดูทิศทางจากหลายครั้งมากกว่าเทียบเพียงคู่เดียว
+Energy used for normal daily function, not counting deliberate exercise.|พลังงานที่ใช้ในชีวิตประจำวัน ไม่รวมการออกกำลังกาย
+Energy your body burns at complete rest.|พลังงานที่ร่างกายใช้ขณะพักเต็มที่
+Equal to your actual age; more muscle and less fat would lower it.|เท่ากับอายุจริง หากมีกล้ามเนื้อมากขึ้นและไขมันน้อยลงค่านี้จะลดลง
+Everything that is not fat: muscle, protein, mineral and water.|ทุกอย่างที่ไม่ใช่ไขมัน ได้แก่ กล้ามเนื้อ โปรตีน แร่ธาตุ และน้ำ
+Fat as a share of body weight.|ไขมันเป็นสัดส่วนของน้ำหนักตัว
+Fat fell while lean mass held, so the scale understates the progress.|ไขมันลดลงโดยที่ lean mass คงเดิม ตัวเลขน้ำหนักจึงแสดงผลน้อยกว่าความคืบหน้าจริง
+Fat mass is −# kg since # #.|Fat mass −# kg ตั้งแต่ # #
+Fat packed inside the abdomen around the organs.|ไขมันในช่องท้องรอบอวัยวะ
+Fat sits mostly in the torso (# kg).|ไขมันส่วนใหญ่อยู่ที่ลำตัว (# kg)
+Fat stored under the skin, your main energy reserve.|ไขมันใต้ผิวหนัง แหล่งพลังงานสำรองหลัก
+Healthy adults are roughly #–#% of body weight.|ผู้ใหญ่สุขภาพดีอยู่ที่ประมาณ #–#% ของน้ำหนักตัว
+Healthy distribution.|การกระจายไขมันอยู่ในเกณฑ์ดี
+High levels are linked with insulin resistance and type # diabetes.|ค่าสูงสัมพันธ์กับภาวะดื้ออินซูลินและเบาหวานชนิดที่ #
+Inside the usual #–#%.|อยู่ในช่วงปกติ #–#%
+It is the fat you can see and pinch.|เป็นไขมันที่มองเห็นและจับได้
+It is what repairs tissue and builds muscle.|ช่วยซ่อมแซมเนื้อเยื่อและสร้างกล้ามเนื้อ
+It rises mainly with more muscle and protein mass.|เพิ่มขึ้นตามมวลกล้ามเนื้อและโปรตีนเป็นหลัก
+It was # cm at your last scan.|ผลสแกนล่าสุดคือ # cm
+Lean mass is # kg and skeletal muscle # kg, rated optimal and optimal.|Lean mass # kg และ skeletal muscle # kg อยู่ในเกณฑ์เหมาะสมทั้งคู่
+Left and right lean mass differ by # kg in the arms and # kg in the legs, so there is no meaningful imbalance.|Lean mass ซ้ายและขวาต่างกัน # kg ที่แขนและ # kg ที่ขา ถือว่าสมดุล
+Left and right lean mass differ by # kg in the arms and # kg in the legs, which is worth watching on the next scan.|Lean mass ซ้ายและขวาต่างกัน # kg ที่แขนและ # kg ที่ขา ควรติดตามในสแกนครั้งถัดไป
+No segment is above range.|ไม่มีส่วนใดเกินเกณฑ์
+Left to right lean difference: arms # kg, legs # kg.|ความต่าง lean mass ซ้ายขวา: แขน # kg, ขา # kg
+Less upward push than #°, and less total force on the shoulder joint than #°.|แรงดันขึ้นน้อยกว่า #° และแรงรวมต่อข้อไหล่น้อยกว่า #°
+Level # and # cm² (range #–#).|ระดับ # และ # cm² (เกณฑ์ #–#)
+Metabolism|การเผาผลาญ
+Metabolism and scores|การเผาผลาญและคะแนน
+Symmetry|ความสมดุลซ้ายขวา
+Water|น้ำในร่างกาย
+More of it raises resting energy use.|ยิ่งมากยิ่งใช้พลังงานขณะพักมากขึ้น
+Muscle +# kg: effectively steady, which is the goal while losing fat.|กล้ามเนื้อ +# kg ถือว่าคงที่ ซึ่งเป็นเป้าหมายขณะลดไขมัน
+On its own it says little; read it together with fat and lean mass.|ค่านี้เพียงลำพังบอกได้น้อย ควรดูร่วมกับไขมันและ lean mass
+Optimal rating.|อยู่ในเกณฑ์เหมาะสม
+Resting energy use is # kcal and daily use about # kcal.|พลังงานขณะพัก # kcal และใช้ต่อวันประมาณ # kcal
+Single-arm readings are noisy; look for it staying high across two scans before acting on it.|ค่าของแขนข้างเดียวคลาดเคลื่อนง่าย ควรดูว่าสูงต่อเนื่องสองครั้งก่อนปรับแผน
+Stable, which is expected over months.|คงที่ ซึ่งเป็นปกติในช่วงหลายเดือน
+Stable.|คงที่
+That is #% of body weight, inside the usual #–#%.|คิดเป็น #% ของน้ำหนักตัว อยู่ในช่วงปกติ #–#%
+That is the pattern of fat loss without muscle loss.|เป็นรูปแบบการลดไขมันโดยไม่เสียกล้ามเนื้อ
+The Evolt range here is #–#%; the WHO/NIH table for men aged #–# calls #–#% normal.|เกณฑ์ของ Evolt คือ #–#% ส่วนตาราง WHO/NIH สำหรับชายอายุ #–# ปีถือว่า #–#% ปกติ
+The muscle attached to your bones, the muscle you train.|กล้ามเนื้อที่ยึดกับกระดูก คือกล้ามเนื้อที่ฝึก
+The optimal range for men is #–# cm², and small drops are meaningful.|เกณฑ์เหมาะสมสำหรับผู้ชายคือ #–# cm² การลดลงเล็กน้อยก็มีความหมาย
+The reference range is #–#.|เกณฑ์อ้างอิงคือ #–#
+The report treats under # cm as the safe limit for men.|รายงานถือว่าต่ำกว่า # cm ปลอดภัยสำหรับผู้ชาย
+The share of body water outside the cells, normally #–#%.|สัดส่วนน้ำนอกเซลล์ ปกติ #–#%
+The torso holds most of your remaining fat, so it will drive the body fat percentage from here.|ไขมันที่เหลือส่วนใหญ่อยู่ที่ลำตัว จึงเป็นตัวกำหนด body fat ต่อจากนี้
+This is small and within scan error, but if it repeats, add weekly hard sets for chest, back and arms and keep protein steady.|ต่างเพียงเล็กน้อยและอยู่ในความคลาดเคลื่อน แต่หากพบซ้ำ ควรเพิ่มเซ็ตหนักของอก หลัง และแขน พร้อมรักษาปริมาณโปรตีน
+This is the fat that matters most for metabolic health, and yours is inside the healthy band.|เป็นไขมันที่สำคัญที่สุดต่อสุขภาพเมตาบอลิก และของคุณอยู่ในเกณฑ์ดี
+Total body weight.|น้ำหนักตัวรวม
+Total fat in kilograms, made up of fat under the skin and visceral fat around the organs.|ไขมันทั้งหมดเป็นกิโลกรัม รวมไขมันใต้ผิวหนังและ visceral fat รอบอวัยวะ
+Use this as a rough maintenance estimate, not an exact target.|ใช้เป็นค่าประมาณสำหรับรักษาน้ำหนัก ไม่ใช่เป้าหมายที่แม่นยำ
+Waist circumference is the easy weekly check.|รอบเอวเป็นค่าที่ติดตามรายสัปดาห์ได้ง่าย
+Waist divided by hip girth, showing where fat is distributed.|รอบเอวหารด้วยรอบสะโพก แสดงการกระจายของไขมัน
+Water inside and outside cells.|น้ำภายในและภายนอกเซลล์
+Weight|น้ำหนัก
+Weight is −# kg, and the fat mass fell by # kg while lean mass held at +# kg.|น้ำหนัก −# kg โดย fat mass ลดลง # kg และ lean mass คงที่ +# kg
+You are at the top of the range, so the next gains come from trimming fat while keeping lean mass.|อยู่ที่ขอบบนของเกณฑ์แล้ว ขั้นต่อไปคือลดไขมันโดยรักษา lean mass
+You are close to the upper edge, so a few more weeks of the same approach matter.|ใกล้ขอบบนของเกณฑ์ การทำแบบเดิมต่ออีกไม่กี่สัปดาห์จึงมีผล
+Your bio age is #, equal to your #, and the BWI score is #/# (optimal).|Bio age คือ # เท่ากับอายุจริง # และคะแนน BWI คือ #/# (เหมาะสม)
+# kg against an upper limit of # kg (# kg over, +# kg since the first scan).|# kg จากเกณฑ์บน # kg (เกิน # kg, +# kg จากสแกนแรก)
+# kg against an upper limit of # kg (# kg over, −# kg since the first scan).|# kg จากเกณฑ์บน # kg (เกิน # kg, −# kg จากสแกนแรก)
+Arms −# and −# kg, torso −# kg. while legs gained.|แขน −# และ −# kg ลำตัว −# kg ขณะที่ขาเพิ่มขึ้น
+Other strength|Strength อื่น ๆ
+Yoga and other|Yoga และอื่น ๆ
+Easy cardio|Easy cardio
+# # to # #, # days|# # ถึง # #, # วัน
+# kg, +# since # #|# kg, +# ตั้งแต่ # #
+# kg, −# since # #|# kg, −# ตั้งแต่ # #
+# × # kg on # #|# × # kg เมื่อ # #
+# #: # workout|# #: # workout
+# #: # workouts|# #: # workout
+Minutes trained each week since # # #.|จำนวนนาทีที่ฝึกต่อสัปดาห์ตั้งแต่ # # #
+#D figure coloured by segment.|โมเดล #D แสดงสีตามส่วน
+Body fat # per cent|Body fat # เปอร์เซ็นต์
+Body fat: #%, #%, #%.|Body fat: #%, #%, #%
+Body fat mass: # kg, # kg, # kg.|Body fat mass: # kg, # kg, # kg
+Lean body mass: # kg, # kg, # kg.|Lean body mass: # kg, # kg, # kg
+Visceral fat area: # cm², # cm², # cm².|Visceral fat area: # cm², # cm², # cm²
+Body shape on|รูปร่างวันที่
+Figure and measure|โมเดลและค่าที่วัด
+Fat −# kg, lean mass +# kg|ไขมัน −# kg, lean mass +# kg
+−# kg fat|ไขมัน −# kg
++# kg fat|ไขมัน +# kg
+Bench angle:|มุมเบาะ:
+Depth:|ความลึก:
+Elbow path:|แนวข้อศอก:
+How high:|ยกสูงเท่าใด:
+Step length:|ระยะก้าว:
+Torso angle:|มุมลำตัว:
+hip width|กว้างเท่าสะโพก
+about # × shoulder width|ประมาณ # เท่าของไหล่
+above shoulder height|สูงกว่าไหล่
+knee height|ระดับเข่า
+toes #° out|ปลายเท้าชี้ออก #°
+toes # to #° out|ปลายเท้าชี้ออก #–#°
+toes straight|ปลายเท้าชี้ตรง
+Inner calf grew more|น่องด้านในโตมากกว่า
+Outer calf grew more|น่องด้านนอกโตมากกว่า
+Quads grew just as well|Quads โตได้เท่ากัน
+No sets with reps in your log yet.|ยังไม่มีเซ็ตที่บันทึกจำนวนครั้ง
+Weight is left out, because your log mixes body weight and assistance.|ไม่แสดงน้ำหนัก เพราะบันทึกรวมทั้งแบบน้ำหนักตัวและแบบมีแรงช่วย
+Dumbbell and machine sets share a name in your log, so they are told apart by their weights.|เซ็ต dumbbell และเครื่องใช้ชื่อเดียวกันในบันทึก จึงแยกจากกันด้วยน้ำหนัก
+On some bars the rings are # cm apart, so measure once.|บาร์บางรุ่นวงแหวนห่างกัน # cm ควรวัดก่อนหนึ่งครั้ง
+Drawn for shoulders # cm wide, bone to bone: # times that is # cm.|ภาพวาดสำหรับไหล่กว้าง # cm วัดจากกระดูกถึงกระดูก: # เท่าคือ # cm
+The ring marks where the machine turns and the dot marks your elbow.|วงแหวนคือจุดหมุนของเครื่อง จุดคือข้อศอกของคุณ
+The ring marks where the machine turns and the dot marks your knee.|วงแหวนคือจุดหมุนของเครื่อง จุดคือเข่าของคุณ
+Change the seat height until they line up.|ปรับความสูงเบาะจนตรงกัน
+Slide the back pad until they line up.|เลื่อนพนักพิงจนตรงกัน
+Raise the seat if you have to reach up.|ยกเบาะขึ้นหากต้องเอื้อม
+Raise the seat if your hands sit above your shoulders.|ยกเบาะขึ้นหากมืออยู่สูงกว่าไหล่
+Keep your chest on the pad.|ให้อกแนบเบาะ
+Keep your shoulder blades on the pad.|ให้สะบักแนบเบาะ
+If they sit near your neck, raise the seat.|หากอยู่ใกล้คอ ให้ยกเบาะขึ้น
+If they sit at mid chest or lower, lower it.|หากอยู่ระดับกลางอกหรือต่ำกว่า ให้ลดเบาะลง
+A common middle ground that most people can hold with a flat back.|จุดกลางที่คนส่วนใหญ่คงหลังตรงไว้ได้
+A computer model gave higher quad forces at hip width in # lifters.|แบบจำลองคอมพิวเตอร์พบว่าแรง quads สูงกว่าเมื่อเท้ากว้างเท่าสะโพก ในผู้ฝึก # คน
+Two muscle-activity studies found the quads the same at every width.|งานวิจัย muscle activity สองงานพบว่า quads เท่ากันทุกความกว้าง
+A good target if your heels stay down and your back stays steady.|เป็นเป้าหมายที่ดีหากส้นเท้าติดพื้นและหลังนิ่ง
+Arms about #° in front of the body follow the angle of your shoulder blades.|แขนอยู่หน้าลำตัวประมาณ #° ตามแนวของสะบัก
+Elbows about #° in front of the body follow the angle of your shoulder blades.|ข้อศอกอยู่หน้าลำตัวประมาณ #° ตามแนวของสะบัก
+At the bottom, part of the rotator cuff worked less, but the upper arm was pushed upwards more than at #°.|ในช่วงล่างสุด rotator cuff บางส่วนทำงานน้อยลง แต่ต้นแขนถูกดันขึ้นมากกว่าที่ #°
+If the top of your shoulder hurts, the authors suggest avoiding #° with a narrow grip.|หากเจ็บด้านบนของไหล่ ผู้วิจัยแนะนำให้เลี่ยง #° ร่วมกับการจับแคบ
+Both were most active on a flat bench.|ทั้งสองส่วนทำงานมากที่สุดบนเบาะราบ
+Drawn as a split squat.|ภาพวาดเป็นท่า split squat
+A lunge study also found more quad, hamstring and glute work with a long step.|งานวิจัย lunge ก็พบว่าก้าวยาวใช้ quads, hamstrings และก้นมากกว่า
+Feet about hip width, hands outside the legs.|เท้ากว้างประมาณสะโพก มืออยู่ด้านนอกขา
+The inner calf was more active than in sumo.|น่องด้านในทำงานมากกว่า sumo
+Feet wide, toes turned out, hands inside the legs.|เท้ากว้าง ปลายเท้าชี้ออก มืออยู่ด้านในขา
+The quads and shin muscle were more active than in the conventional lift.|Quads และกล้ามเนื้อหน้าแข้งทำงานมากกว่าแบบ conventional
+Force on the main shoulder joint rose, while force on the collarbone joint fell.|แรงที่ข้อไหล่หลักเพิ่มขึ้น ส่วนแรงที่ข้อไหปลาร้าลดลง
+This does not prove that it causes injury.|ไม่ได้พิสูจน์ว่าทำให้บาดเจ็บ
+From here up, the front of the shoulder was more active than the chest.|ตั้งแต่มุมนี้ขึ้นไป ไหล่ด้านหน้าทำงานมากกว่าอก
+Front shoulder activity was at its highest.|ไหล่ด้านหน้าทำงานสูงสุด
+Glutes and hamstrings worked about the same in both.|ก้นและ hamstrings ทำงานใกล้เคียงกันทั้งสองแบบ
+Glutes and hamstrings worked least at half a leg length.|ก้นและ hamstrings ทำงานน้อยที่สุดที่ครึ่งช่วงขา
+Glutes grew #%, against #% with half squats.|ก้นโตขึ้น #% เทียบกับ #% เมื่อ squat ครึ่งช่วง
+Inner thighs grew #%, against #%.|ต้นขาด้านในโตขึ้น #% เทียบกับ #%
+Glutes were more active with a wide stance in two studies, and the inner thigh in one.|งานวิจัยสองงานพบว่ายืนกว้างใช้ก้นมากกว่า และหนึ่งงานพบว่าใช้ต้นขาด้านในมากกว่า
+The quads stayed the same.|Quads ไม่ต่างกัน
+Growth was in between for both the inner and outer calf.|น่องด้านในและด้านนอกโตอยู่ในระดับกลาง
+Lats and upper back share the work.|Lats และหลังส่วนบนทำงานร่วมกัน
+The study tested #° and #°, not this exact angle.|งานวิจัยทดสอบที่ #° และ #° ไม่ใช่มุมนี้โดยตรง
+Lifters who raised above shoulder height had these signs more often.|ผู้ที่ยกสูงกว่าไหล่พบอาการเหล่านี้บ่อยกว่า
+No study checked here compared these angles, so this is coaching advice.|ไม่มีงานวิจัยที่ตรวจสอบเปรียบเทียบมุมเหล่านี้ จึงเป็นคำแนะนำจากการโค้ช
+None of the studies checked here compares the two.|ไม่มีงานวิจัยที่ตรวจสอบเปรียบเทียบทั้งสองแบบ
+Quads grew #%, against #% with full squats.|Quads โตขึ้น #% เทียบกับ #% เมื่อ squat เต็มช่วง
+Glutes and inner thighs grew less.|ก้นและต้นขาด้านในโตน้อยกว่า
+#% thicker with toes in, against #% with toes out.|หนาขึ้น #% เมื่อปลายเท้าชี้เข้า เทียบกับ #% เมื่อชี้ออก
+#% thicker with toes out, against #% with toes in.|หนาขึ้น #% เมื่อปลายเท้าชี้ออก เทียบกับ #% เมื่อชี้เข้า
+Stop when your arms are level with your shoulders.|หยุดเมื่อแขนอยู่ระดับไหล่
+Tested on a seated cable row, drawn here on a barbell row.|ทดสอบกับ seated cable row แต่ภาพนี้วาดเป็น barbell row
+Tested on this exercise, drawn here on a barbell row so the back is visible.|ทดสอบกับท่านี้ แต่วาดเป็น barbell row เพื่อให้เห็นหลัง
+Tested one leg at a time with a straight knee on a leg press.|ทดสอบทีละขาโดยเข่าตรงบน leg press
+The study summary does not give the angle, so the drawing is a guide.|บทคัดย่อไม่ได้ระบุมุม ภาพจึงเป็นเพียงแนวทาง
+Tested with a barbell and a normal stance, which is also how it is drawn.|ทดสอบกับ barbell และการยืนปกติ ซึ่งเป็นแบบเดียวกับในภาพ
+Tested with a barbell.|ทดสอบกับ barbell
+The arms are drawn without the dumbbell.|ภาพวาดแขนโดยไม่มี dumbbell
+Tested with a straight knee.|ทดสอบขณะเข่าตรง
+A bent knee slackens this muscle, so expect less from toe angle on a seated machine.|เมื่องอเข่ากล้ามเนื้อนี้จะหย่อน มุมปลายเท้าบนเครื่องแบบนั่งจึงน่าจะมีผลน้อยกว่า
+Tested with heavy barbell squats, so expect less growth from body weight alone.|ทดสอบกับ barbell squat น้ำหนักมาก การใช้น้ำหนักตัวอย่างเดียวจึงน่าจะได้ผลน้อยกว่า
+The authors suggest a step as long as your leg, measured from hip to ankle.|ผู้วิจัยแนะนำให้ก้าวยาวเท่าขา วัดจากสะโพกถึงข้อเท้า
+The hip did more and the knee did less.|สะโพกทำงานมากขึ้นและเข่าทำงานน้อยลง
+Past about # leg lengths, balance gets harder and the front foot can slip.|หากก้าวเกินประมาณ # เท่าของความยาวขา จะทรงตัวยากขึ้นและเท้าหน้าอาจลื่น
+The lats were more active, and people pulled hardest, with the elbows close to the body.|Lats ทำงานมากกว่าและดึงได้แรงที่สุดเมื่อข้อศอกชิดลำตัว
+The study used a # kg bar on a flat barbell bench, not a machine, and recommends no single angle.|งานวิจัยใช้บาร์ # kg บนเบาะราบ ไม่ใช่เครื่อง และไม่ได้แนะนำมุมใดเป็นพิเศษ
+The study used a # kg bar on a flat bench and recommends no single angle.|งานวิจัยใช้บาร์ # kg บนเบาะราบ และไม่ได้แนะนำมุมใดเป็นพิเศษ
+The study used a # kg bar on a flat bench, not an incline, and recommends no single angle.|งานวิจัยใช้บาร์ # kg บนเบาะราบ ไม่ใช่เบาะเอียง และไม่ได้แนะนำมุมใดเป็นพิเศษ
+The traps and rear shoulders were most active near #°, with less from the lats and less total force.|Traps และไหล่ด้านหลังทำงานมากที่สุดใกล้ #° ส่วน lats และแรงรวมน้อยลง
+The triceps worked about the same at every angle.|Triceps ทำงานใกล้เคียงกันทุกมุม
+The weight hangs further from your hips, so your lower back has to hold more.|น้ำหนักห่างจากสะโพกมากขึ้น หลังส่วนล่างจึงรับภาระมากขึ้น
+Use less weight, or support your chest.|ใช้น้ำหนักน้อยลง หรือหาที่พยุงอก
+These studies used a barbell squat, so the effect here is likely but not tested.|งานวิจัยเหล่านี้ใช้ barbell squat ผลกับท่านี้จึงน่าจะคล้ายกันแต่ยังไม่ได้ทดสอบ
+These studies used a barbell squat.|งานวิจัยเหล่านี้ใช้ barbell squat
+With body weight alone, expect smaller differences.|หากใช้เพียงน้ำหนักตัว ความต่างน่าจะน้อยกว่า
+This exercise is the wide stance.|ท่านี้คือการยืนกว้าง
+The studies used a barbell squat.|งานวิจัยใช้ barbell squat
+This needs more shoulder rotation.|ต้องหมุนหัวไหล่มากขึ้น
+None of the studies checked here shows a benefit.|ไม่มีงานวิจัยที่ตรวจสอบพบประโยชน์
+Toes slightly out.|ปลายเท้าชี้ออกเล็กน้อย
+Quads, glutes and inner thighs share the work.|Quads ก้น และต้นขาด้านในทำงานร่วมกัน
+Upper chest activity peaked here.|อกบนทำงานสูงสุดที่มุมนี้
+Your lower back works less, but the pull gets shorter and closer to a shrug.|หลังส่วนล่างทำงานน้อยลง แต่ช่วงดึงสั้นลงและคล้ายท่า shrug
+At a heavy load, the glutes were more active with the feet high than low.|เมื่อใช้น้ำหนักมาก ก้นทำงานมากกว่าเมื่อวางเท้าสูง
+At a heavy load, the quads were more active than with the feet high.|เมื่อใช้น้ำหนักมาก quads ทำงานมากกว่าการวางเท้าสูง
+A second, smaller study saw no difference.|งานวิจัยอีกงานที่เล็กกว่าไม่พบความแตกต่าง
+If your heels lift, move your feet up.|หากส้นเท้าลอย ให้เลื่อนเท้าขึ้น
+Going higher is not proven harmful here.|ยังไม่มีหลักฐานว่าการยกสูงกว่านี้เป็นอันตรายในท่านี้
+The study on lateral raises did not test front raises.|งานวิจัย lateral raise ไม่ได้ทดสอบ front raise
+Quads and side glutes worked the same as at hip width.|Quads และก้นด้านข้างทำงานเท่ากับเมื่อเท้ากว้างเท่าสะโพก
+One study of # men saw more hamstring work when the feet were wide and high together.|งานวิจัยหนึ่งในผู้ชาย # คนพบว่า hamstrings ทำงานมากขึ้นเมื่อวางเท้ากว้างและสูงพร้อมกัน
+The outer quad worked the same at hip width and # times hip width.|Quads ด้านนอกทำงานเท่ากันเมื่อเท้ากว้างเท่าสะโพกและ # เท่าของสะโพก
+Feet closer than hip width were not part of that test.|งานนั้นไม่ได้ทดสอบเท้าที่แคบกว่าสะโพก
+Turning the toes out #° did not change muscle activity in # men.|หันปลายเท้าออก #° ไม่ทำให้ muscle activity เปลี่ยนไปในผู้ชาย # คน
+Use the angle that lets your knees follow your toes.|ใช้มุมที่เข่าไปตามแนวปลายเท้า
+Turning the toes out #° or #° did not change which muscles worked.|หันปลายเท้าออก #° หรือ #° ไม่เปลี่ยนกล้ามเนื้อที่ทำงาน
+Pick what suits your knees and hips.|เลือกแบบที่เหมาะกับเข่าและสะโพกของคุณ
+Height changes the work more than width does.|ความสูงมีผลมากกว่าความกว้าง
+Grip width and shoulder blades matter more than elbow angle.|ความกว้างของการจับและสะบักสำคัญกว่ามุมข้อศอก
