@@ -435,3 +435,20 @@ Arm direction|ทิศทางแขน
 How high|ยกสูงเท่าใด
 Depth|ความลึก
 Step length|ระยะก้าว
+Pick one, or combine a body part, a situation and a goal.|เลือกอย่างเดียว หรือผสมส่วนที่ฝึก สถานการณ์ และเป้าหมาย
+Use this|ใช้อันนี้
+One area|เน้นเฉพาะส่วน
+Three sets of each, the usual choice|ท่าละสามเซ็ต แบบที่ใช้กันทั่วไป
+Has its own muscles, so it stands alone|กำหนดกล้ามเนื้อไว้แล้ว จึงต้องใช้เดี่ยว ๆ
+Needs the EZ bar, so it stands alone|ต้องใช้ EZ bar จึงต้องใช้เดี่ยว ๆ
+An easy day has no goal but moving|วันเบา ๆ มีเป้าหมายแค่ให้ได้ขยับ
+Heavy sets need a bar or machines|เซ็ตหนักต้องใช้บาร์หรือเครื่อง
+Needs weights to do this standing|ส่วนนี้ต้องใช้น้ำหนักหากฝึกแบบยืน
+No standing move for this|ไม่มีท่ายืนสำหรับส่วนนี้
+Too few moves for this|มีท่าน้อยเกินไปสำหรับแบบนี้
+Too few heavy moves for this|มีท่าหนักน้อยเกินไปสำหรับแบบนี้
+Standing core work is mostly for the sides of the waist and for holding still.|การฝึก core แบบยืนเน้นข้างเอวและการทรงลำตัวให้นิ่งเป็นหลัก
+No chest move is done standing, so the shoulders do more.|ไม่มีท่าอกแบบยืน ไหล่จึงทำงานมากขึ้น
+Only the three main moves|เฉพาะสามท่าหลัก
+Two easy sets of each|ท่าละสองเซ็ตเบา ๆ
+Two moves in turn with little rest|สลับสองท่า พักสั้น

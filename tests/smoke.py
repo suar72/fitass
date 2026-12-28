@@ -76,6 +76,12 @@ with sync_playwright() as p:
     assert not bench, f'home workouts should need no bench, bar or machine: {bench}'
     lying = page.evaluate("""()=>{const o=new Set(),t0=W.t,m0=W.min;for(const t of ['machine','free','home'])for(const m of [0,15,30,45,60])for(const id of ['stand','standbw']){W.t=t;W.min=m;build({k:'o',id}).L.forEach(x=>STAND.has(x.k)&&(id==='stand'||EX[x.k].k==='w')||o.add(id+' '+x.k))}W.t=t0;W.min=m0;return [...o]}""")
     assert not lying, f'standing workouts should stay on the feet: {lying}'
+    odd = page.evaluate("""()=>{const o=[],t0=W.t,m0=W.min;for(const t of ['machine','free','home'])for(const p of ['',...Object.keys(SLOTS),'o:ez'])for(const s of ['',...LIB.obj.filter(x=>isSit(x[0])).map(x=>x[0])])for(const g of ['','strong','lean']){W.t=t;if([p,s,g].filter(Boolean).length<2||mixUp(p,s,g).no)continue;for(const m of [0,15,30,45,60]){W.min=m;const c=build({k:'x',p,s,g});if(c.id[0]!=='x'||m&&c.min>m||c.L.length<2&&m!==15||new Set(c.L.map(x=>x.k)).size!==c.L.length||p&&c.L.some(x=>!allow(x.k,s))||/:core$/.test(p)&&!m&&groupOf(c.L[0].k)!=='core')o.push([t,p,s,g,m].join(' '))}}W.t=t0;W.min=m0;return o}""")
+    assert not odd, f'combined workouts that break their own choices: {odd}'
+    back2 = page.evaluate("tab"); page.evaluate("showTab('workout')")
+    page.click('#wchange'); page.click("[data-v='g:core']"); page.click('#wshelf [data-k=sit]'); page.click('[data-v=stand]'); page.click('#wuse')
+    assert page.evaluate("current().title+'|'+current().sub+'|'+current().L.every(x=>STAND.has(x.k)&&groupOf(x.k)==='core')") == 'Core|All standing|true', 'body part and situation should go together'
+    page.evaluate("choose(null)"); page.evaluate("t=>showTab(t)", back2); page.wait_for_timeout(500)
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
     assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)

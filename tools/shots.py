@@ -12,7 +12,7 @@ TH = "document.querySelector('#lang [data-k=th]').click();"
 # name, what to do, how long to wait for it
 PHONE = [
     ('overview', "showTab('overview')", 2500), ('body', "showTab('body-map')", 2500), ('workout', "showTab('workout')", 2000), ('progress', "showTab('progress')", 9000),
-    ('choose', "showTab('workout');$('wchange').click();$('wshelf').querySelector('[data-k=sit]').click()", 1200),
+    ('choose', "showTab('workout');$('wchange').click();$('wshelf').querySelector('[data-k=sit]').click();$('wrows').querySelector('[data-v=stand]').click();$('wshelf').querySelector('[data-k=part]').click();$('wrows').querySelector('[data-v=\"g:core\"]').click();$('wshelf').querySelector('[data-k=sit]').click()", 1200),
     ('exercise', "openEx({k:'goblet'},null)", 2500),
     ('position', "setTimeout(()=>{const r=[...document.querySelectorAll('#dexb .prow')].find(x=>/Depth/.test(x.textContent));r.open=true;$('dexb').scrollTop+=r.getBoundingClientRect().top-158},400);openEx({k:'goblet'},null)", 2500),
     ('thai', TH + "showTab('workout')", 2000)]
