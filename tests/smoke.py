@@ -74,6 +74,8 @@ with sync_playwright() as p:
     assert not same, f'more time should give a different session, without piling sets on one muscle: {same}'
     bench = page.evaluate("""()=>{const o=new Set(),t0=W.t,m0=W.min;W.t='home';for(const m of [0,15,30,45,60])for(const p of [...goals().map(g=>({k:'o',id:g.id})),...GR.map(g=>({k:'g',id:g[0]}))]){W.min=m;build(p).L.forEach(x=>atHome(x.k)||o.add(p.id+' '+x.k))}W.t=t0;W.min=m0;return [...o]}""")
     assert not bench, f'home workouts should need no bench, bar or machine: {bench}'
+    lying = page.evaluate("""()=>{const o=new Set(),t0=W.t,m0=W.min;for(const t of ['machine','free','home'])for(const m of [0,15,30,45,60])for(const id of ['stand','standbw']){W.t=t;W.min=m;build({k:'o',id}).L.forEach(x=>STAND.has(x.k)&&(id==='stand'||EX[x.k].k==='w')||o.add(id+' '+x.k))}W.t=t0;W.min=m0;return [...o]}""")
+    assert not lying, f'standing workouts should stay on the feet: {lying}'
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
     assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)

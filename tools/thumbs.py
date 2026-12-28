@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EX = json.loads((ROOT / 'data/guide.json').read_text())['ex']
 COLS, SIDE = 8, 176
-AT = {'ezskull': .5, 'ezcurl': .27, 'ezrev': .3}   # how far into the clip, 0 to 1. The others are taken near the top of the lift
-TURN = {}               # radians, when the working muscle faces away
+AT = {'revlunge': .25, 'cossack': .2, 'ezskull': .5, 'ezcurl': .27, 'ezrev': .3}   # how far into the clip, 0 to 1. The others are taken near the top of the lift
+TURN = {'cossack': -.5}               # radians, when the working muscle faces away
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

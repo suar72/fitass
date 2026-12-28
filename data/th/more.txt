@@ -26,10 +26,10 @@ bottom|ล่างสุด
 # # to # #: # workouts a week, # minutes of strength and # of hard cardio, fat −# kg.|# # ถึง # #: # workout ต่อสัปดาห์, strength # นาที และ hard cardio # นาที, ไขมัน −# kg
 # # to now: # workouts a week, # minutes of strength and # of hard cardio.|# # ถึงปัจจุบัน: # workout ต่อสัปดาห์, strength # นาที และ hard cardio # นาที
 : −# kg, on # workouts and # minutes of hard cardio a week.|: −# kg จาก # workout และ hard cardio # นาทีต่อสัปดาห์
-# min on big moves, # min on floor moves.|ท่าใหญ่ # นาที ท่าบนพื้น # นาที
-# min on big moves, # s on smaller moves, # min on floor moves.|ท่าใหญ่ # นาที ท่าเล็ก # วินาที ท่าบนพื้น # นาที
+# min on big moves, # min on body weight moves.|ท่าใหญ่ # นาที ท่าน้ำหนักตัว # นาที
+# min on big moves, # s on smaller moves, # min on body weight moves.|ท่าใหญ่ # นาที ท่าเล็ก # วินาที ท่าน้ำหนักตัว # นาที
 # min on big moves, # s on smaller moves.|ท่าใหญ่ # นาที ท่าเล็ก # วินาที
-# s on smaller moves, # min on floor moves.|ท่าเล็ก # วินาที ท่าบนพื้น # นาที
+# s on smaller moves, # min on body weight moves.|ท่าเล็ก # วินาที ท่าน้ำหนักตัว # นาที
 One set of each, # s to change over, then rest # min.|ท่าละหนึ่งเซ็ต เปลี่ยนท่าใน # วินาที แล้วพัก # นาที
 One set of each, # s to change over, then rest # s.|ท่าละหนึ่งเซ็ต เปลี่ยนท่าใน # วินาที แล้วพัก # วินาที
 #–# is optimal, # and above is athletic.|#–# คือเหมาะสม # ขึ้นไปคือระดับนักกีฬา
