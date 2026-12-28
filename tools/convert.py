@@ -54,6 +54,29 @@ def clip(src, name, app, prop, share):
     return [e['n'] for e in eq]
 
 
+def standing(src, name, legs, app, share):
+    """A seated clip made standing: trunk, head, arms and weight keep their motion, moved as one onto the trunk of a standing clip, whose pelvis and legs they get."""
+    clip(src, name, app, '', share)
+    f = OUT / f'{app}.js'; text = f.read_text(); m = json.loads(text[text.index(']=') + 2:].rstrip().rstrip(';'))
+    back = lambda q: np.frombuffer(base64.b64decode(q[1]), '<i2') / 32767 * q[0]
+    raw = (src / f'data/clips/{legs}-male.bin').read_bytes(); start = struct.unpack('<I', raw[4:8])[0]; h, _ = json.JSONDecoder().raw_decode(raw[8:start].decode('latin1'))
+    at, size = h['layout'][h['paths']['good']]; L = np.frombuffer(raw, '<f4', size // 4, start + at).reshape(-1, 19, 3, 4)[0].astype(float)
+    whole = lambda a: np.vstack([a, [0, 0, 0, 1]]); LOW = [0, 3, 4, 5, 11, 12, 13]  # pelvis, thighs, shins, feet
+    M = {k: np.concatenate([back(v[0]).reshape(-1, 3, 3), back(v[1]).reshape(-1, 3, 1)], 2).reshape(-1, 19, 3, 4) for k, v in m['m'].items()}
+    X = whole(L[1]) @ np.linalg.inv(whole(M[m['paths']['good']][0, 1]))
+    for k, a in M.items():
+        a = np.einsum('ij,kljm->klim', X[:3, :3], a); a[:, :, :, 3] += X[:3, 3]; a[:, LOW] = L[LOW]
+        m['m'][k] = [q16(a[..., :3]), q16(a[..., 3]), len(a) * 19]
+    for k in list(m['q']):
+        if k.endswith('Bar'): m['q'][k] = q16(back(m['q'][k]).reshape(-1, 3) @ X[:3, :3].T + X[:3, 3])
+    move = lambda c: [round(float(v), 3) for v in X[:3, :3] @ np.array(c) + X[:3, 3]]
+    m['eq'] = [e for e in m['eq'] if e['k'] != 'still']
+    m['camera'] = {**h['camera'], 'from': m['camera']['from']}
+    for g in m['guides'].values(): g['center'] = move(g['center'])
+    f.write_text(HEAD + f'(window.MOVES=window.MOVES||{{}})["{app}"]=' + json.dumps(m, separators=(',', ':')) + ';\n')
+    return [e['n'] for e in m['eq']]
+
+
 def gear(src, name):
     f = OUT / f'eq-{name}.js'
     if f.exists(): return
@@ -70,6 +93,9 @@ def gear(src, name):
 
 if __name__ == '__main__':
     src = pathlib.Path(sys.argv[1])
+    if sys.argv[2] == '--standing':
+        # --standing clip standing-clip name shares
+        standing(src, *sys.argv[3:6], [float(x) for x in sys.argv[6].split(',')]); sys.exit()
     for a in sys.argv[2:]:
         # clip=name:prop@shares
         a, share = a.split('@')

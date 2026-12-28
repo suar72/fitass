@@ -72,6 +72,8 @@ with sync_playwright() as p:
     assert said == ['1 set at 14 kg, reps not logged', '2 sets, body weight, time not logged', '10, 12 reps, body weight', '8 × 20 kg, and 1 more set at 20 kg, reps not logged'], said
     same = page.evaluate("""()=>{const o=[],t0=W.t,m0=W.min,CAPS={chest:16,back:20,shoulders:16,arms:16,legs:24,core:16};for(const t of ['machine','free','home'])for(const p of [...goals().map(g=>({k:'o',id:g.id})),...GR.map(g=>({k:'g',id:g[0]}))]){let was='';for(const m of [15,30,45,60]){W.t=t;W.min=m;const c=build(p),now=c.B.flat().map(x=>x.k+x.s).join(' '),n={};if(now===was&&!c.short&&!/^Complete/.test(c.why))o.push([t,p.id,m,'same as the shorter one'].join(' '));was=now;c.L.forEach(x=>{const g=groupOf(x.k);n[g]=(n[g]||0)+x.s});for(const g in n)if(m>=45&&n[g]>CAPS[g])o.push([t,p.id,m,g,n[g]].join(' '))}}W.t=t0;W.min=m0;return o}""")
     assert not same, f'more time should give a different session, without piling sets on one muscle: {same}'
+    bench = page.evaluate("""()=>{const o=new Set(),t0=W.t,m0=W.min;W.t='home';for(const m of [0,15,30,45,60])for(const p of [...goals().map(g=>({k:'o',id:g.id})),...GR.map(g=>({k:'g',id:g[0]}))]){W.min=m;build(p).L.forEach(x=>atHome(x.k)||o.add(p.id+' '+x.k))}W.t=t0;W.min=m0;return [...o]}""")
+    assert not bench, f'home workouts should need no bench, bar or machine: {bench}'
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
     assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)
