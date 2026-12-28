@@ -359,7 +359,7 @@ function drawFind(){
 $('wfind').onclick=()=>{picking=null;$('fq').value='';fGroup='';drawFind();show($('dfind'));$('ffb').scrollTop=0;$('fq').focus()};
 $('fq').oninput=()=>{drawFind();$('ffb').scrollTop=0};$('fq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('fq').blur()}};$('fclear').onclick=()=>{$('fq').value='';drawFind();$('fq').focus()};
 /* choose another workout for today */
-let shelf='sit';const SHELF=[['sit','Situation'],['goal','Goal'],['part','Body part'],['own','Yours']];
+let shelf='part';const SHELF=[['part','Body part'],['sit','Situation'],['goal','Goal'],['own','Yours']];
 $('wchange').onclick=()=>{
   const draw=()=>{segs('wshelf',SHELF,shelf,k=>{shelf=k;draw();$('dsheet').querySelector('.db').scrollTop=0});const on=W.pick,q=queue(),G=goals();
     const row=(p,im,n,sub)=>{const now=on?on.k===p.k&&on.id===p.id:p.k==='g'&&p.id===q.up[0],m=build(p).min;return `<button class="wx" data-k="${p.k}" data-id="${esc(p.id)}"${now?' aria-current="true"':''}>${pic(im)}<span><b>${esc(n)}</b><small>${sub}${m?`. About ${m} min`:''}.</small></span>${now?'<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.5 12.5 5"/></svg>':''}</button>`};
