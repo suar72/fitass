@@ -173,7 +173,7 @@ function openMuscle(k){
 }
 
 /* ---- Workout tab: today's program and templates by goal. It plans only: training is logged in his own app ---- */
-let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',kg:{},ed:{}},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed'])if(!W[k]||typeof W[k]!=='object')W[k]={};
+let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{}},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed'])if(!W[k]||typeof W[k]!=='object')W[k]={};
 const keepW=()=>store.set('evolt-plan-v1',W),GR=[['push','Push'],['pull','Pull'],['legs','Legs'],['upper','Upper body'],['lower','Lower body'],['full','Full body'],['core','Core']],TP=[['machine','Machines'],['free','Free weights'],['home','Home']],NM=Object.fromEntries(GR);
 const GT={push:'Chest, shoulders and triceps',pull:'Back, rear shoulders and biceps',legs:'Thighs, glutes and calves',upper:'Chest, back, shoulders and arms',lower:'Legs with some trunk work',full:'One main move for each big muscle',core:'Abs and lower back'};
 const PL=[['ul','Upper and lower'],['ppl','Push, pull, legs'],['full','Full body']],ORDER=Object.keys(EX),KIND={m:'Machine',p:'Machine',b:'Barbell',e:'EZ bar',d1:'Dumbbell',d2:'Dumbbells',w:'Body weight'};
@@ -181,46 +181,63 @@ const pic=(k,c='')=>{const i=ORDER.indexOf(k);return `<span class="pic ${c}" ari
 /* a session's kind, from where its sets went */
 function kindName(w){const s=split(w),v=MK.map((k,i)=>s.main[i]+s.help[i]*.5),[c,b,sh,a,l,o]=v,t=c+b+sh+a+l+o||1;if(l/t>.6)return 'legs';if(o/t>.6)return 'core';if(l/t>.2&&(c+b+sh)/t>.3)return 'full';const L=lines(w).map(x=>x.n),pl=L.filter(n=>/row|pull|rear delt|reverse fly|curl/i.test(n)&&!/leg curl/i.test(n)).length,ps=L.filter(n=>/press|fly$|dip|tricep|raise/i.test(n)&&!/leg (press|raise)|rear|reverse/i.test(n)).length;return ps>=3*Math.max(1,pl)?'push':pl>=3*Math.max(1,ps)?'pull':'upper'}
 const keyOf=n=>{const f=flat(n);return Object.keys(EX).filter(k=>EX[k].log.map(flat).includes(f))};
-function bestKey(n,w){let K=keyOf(n);const own=K.filter(k=>EX[k].log[0]===n);if(own.length)K=own;if(K.length<2)return K[0];const pl=w.plan||'',hint=/home|dumb|\bdb\b|blast/i.test(pl)?'free':/gym|jetts/i.test(pl)?'stack':'';if(hint)return K.find(k=>EX[k].f===hint)||K[0];const x=lines(w).find(l=>l.n===n),kg=x?parseFloat((x.sets[0]||'').split('×')[1])||0:0;return K.find(k=>EX[k].f===(stacky(kg)?'stack':'free'))||K[0]}
-/* programs already done: named plans, then the latest sessions without a name */
-function doneBefore(){
-  const by={},out=[],strong=wo.filter(w=>(isStr(w)||w.kind==='Core')&&lines(w).length>=2);
-  for(const w of strong)if(w.plan&&!/^(new workout|strength training)$/i.test(w.plan)){const n=w.plan.replace(/\s*\(time\)$/i,'');(by[n]=by[n]||[]).push(w)}
-  for(const n in by){const S=by[n],c={};S.forEach(w=>lines(w).forEach(x=>c[x.n]=(c[x.n]||0)+1));const last=S[S.length-1],L=Object.keys(c).filter(x=>c[x]>=Math.max(1,S.length*.34)).sort((a,b)=>c[b]-c[a]);out.push({id:'p:'+n,n,sub:`${S.length===1?'Once':(S.length===2?'Twice':S.length+' times')}, last ${shortDate(last.date)}`,at:wId(last),L:L.map(x=>[x,last]),count:S.length})}
-  out.sort((a,b)=>b.count-a.count||(a.at<b.at?1:-1));
-  const rec=strong.filter(w=>!w.plan&&lines(w).filter(x=>x.sets.length).length>=4&&nowNo()-dayNo(w.date)<75).slice(-6).reverse().map(w=>({id:'s:'+wId(w),n:NM[kindName(w)],sub:`${fmtDate(w.date)}, ${lines(w).filter(x=>x.sets.length).length} exercises`,L:lines(w).filter(x=>x.sets.length&&muscleOf(x.n)).map(x=>[x.n,w])}));
-  return {named:out.slice(0,8),rec};
-}
 const days=()=>W.days||Math.max(2,Math.min(4,wo.length?weekGoal().strength:3));
 const seqOf=()=>W.plan==='ppl'?['push','pull','legs']:W.plan==='full'?['full']:days()===3?['upper','lower','full']:['upper','lower'];
 const lastStrong=()=>{for(let i=wo.length-1;i>=0;i--)if(isStr(wo[i])&&lines(wo[i]).length)return wo[i];return null};
 /* the plan is a queue, so a missed day never breaks it */
 function queue(){const q=seqOf(),l=lastStrong(),k=l?kindName(l):'',as=W.plan==='ppl'?{lower:'legs',upper:'pull',full:'legs'}:{legs:'lower',push:'upper',pull:'upper'},at=q.indexOf(as[k]||k),n=at<0?0:(at+1)%q.length;return {last:l,k,up:[0,1,2].map(i=>q[(n+i)%q.length])}}
-/* templates by goal, ranked from his own sets */
-function goals(){
-  const now=nowNo(),fresh={};for(const m of MK)fresh[m]=99;for(const w of wo.slice(-12)){const s=split(w);MK.forEach((m,i)=>{if(s.main[i]>=3)fresh[m]=Math.min(fresh[m],now-stamp(w.date,w.time))})}
-  const recent=wo.filter(w=>isStr(w)&&now-dayNo(w.date)<=42).flatMap(w=>lines(w)).flatMap(x=>x.sets).map(t=>parseInt(t)).filter(r=>r>0),hi=recent.length?recent.filter(r=>r>=10).length/recent.length:0,L=scans[scans.length-1],bf=L&&L.bf,fat=bf&&bf.hi>bf.lo&&bf.v>bf.lo+.7*(bf.hi-bf.lo);
-  return LIB.obj.filter(o=>o[6][W.t]).map(([id,n,tag,sub,m,scheme,by])=>{let s=0,why=sub+'.';
-    if(m){const v=musV[m]||0;s=m==='core'?(v<3?6:0):(10-v)*2;if(fresh[m]<1.5)s-=8;why=v<.05?`No ${m} sets logged in the last 4 weeks.`:v<10?`${m.charAt(0).toUpperCase()+m.slice(1)} ${/s$/.test(m)?'are':'is'} at ${n1(v)} sets a week, below 10.`:`Already at ${n1(v)} sets a week.`;if(fresh[m]<1.5)why+=' Trained in the last day or so, so let it rest.'}
-    else if(id==='strong'){s=hi>.7?3:1;if(hi>.7)why=`${Math.round(hi*100)}% of your recent sets are 10 reps or more. Heavier sets build strength faster.`}
-    else if(id==='lean'){s=fat?4:2;why=fat?`Body fat is ${bf.v}%, ${bf.v>bf.hi?'above':'near the top of'} your ${bf.lo} to ${bf.hi}% range. Lifting helps keep muscle while you lose fat.`:'Lifting helps keep muscle while you lose fat.'}
-    else if(id==='quick'){s=.5;why='Three moves for legs, chest and back.'}
-    return {id,n,tag,sub,scheme,L:by[W.t],s,why}}).sort((a,b)=>b.s-a.s);
+/* templates by situation and by goal: written ahead, never copied or ranked from the log */
+const goals=()=>LIB.obj.filter(o=>o[6][W.t]||o[6].any).map(([id,n,tag,sub,m,scheme,by,tip,more])=>({id,n,tag,sub,m,scheme,tip:tip||'',more,any:!by[W.t],L:by[W.t]||by.any,sit:tag==='Situation'})).sort((a,b)=>b.sit-a.sit);
+/* rest in seconds. Heavy: over 2 minutes for trained lifters (Grgic 2018). Big moves 2 minutes (Iversen 2021), small ones 90 seconds (Singer 2024). Floor moves use little weight, so 60 is a coaching choice */
+const BIG=new Set('chestpress mincline mpress mdip pulldown row apull legpress bench incline dbpress standpress arnold military cdip kbrow bbrow tbar dbrow pullup squat deadlift sumodl rdl dbrdl split lunge sumosq goblet'.split(' ')),MAT=new Set('bwsquat bridge plank russian bicycle legraise deadbug situp crunch revcrunch'.split(' '));
+const restOf=(k,scheme)=>MAT.has(k)?60:scheme==='heavy'?180:BIG.has(k)?120:90,mins=s=>s<120&&s!==60?`${s} s`:`${num(s/60)} min`,SETT=40,SWAP=20;
+/* two moves share a pair only if neither leans on the other's main muscle */
+const clash=(a,b)=>{const A=EX[a].mu,B=EX[b].mu;return A.includes(B[0])||B.includes(A[0])||EX[a].k==='b'&&EX[b].k==='b'};
+function blocksOf(L,sets,scheme,pair){
+  const left=L.map(x=>({...x,s:sets,rest:x.k?restOf(x.k,scheme):90})),B=[];
+  while(left.length){const a=left.shift(),i=pair&&a.k?left.findIndex(b=>b.k&&!clash(a.k,b.k)):-1;B.push(i<0?[a]:[a,left.splice(i,1)[0]])}
+  return B;
 }
-function current(){
-  const q=queue(),p=W.pick;let c=null;
-  if(p&&p.k==='d'){const D=doneBefore(),x=[...D.named,...D.rec].find(x=>x.id===p.id);if(x){const seen=new Set();c={id:p.id,title:x.n,sub:x.sub,why:'From your log.',L:x.L.map(([n,w])=>{const k=bestKey(n,w);return k?{k}:{n}}).filter(x=>{const i=x.k||x.n;return seen.has(i)?false:seen.add(i)}),log:true}}}
-  if(p&&p.k==='o'){const o=goals().find(o=>o.id===p.id);if(o)c={id:'o:'+o.id+W.t,title:o.n,sub:o.sub,why:o.why,L:o.L.map(k=>({k})),scheme:o.scheme}}
-  if(!c){const own=p&&p.k==='g'&&NM[p.id],g=own?p.id:q.up[0],on=q.last&&nowNo()-dayNo(q.last.date)<1;c={id:'g:'+g+W.t,g,title:NM[g],sub:GT[g],why:own?'Your choice.':q.last?(on?'You trained today, so this is for next time.':`Next in your plan, after ${q.k==='full'?'full body':q.k==='core'?'core':q.k} on ${shortDate(q.last.date)}.`):'A good place to start.',L:LIB.prog[W.t][g].map(k=>({k}))}}
-  const e=W.ed[c.id];if(e){c.edited=true;c.L=c.L.map(x=>x.k&&e[x.k]!==undefined?(e[x.k]?{k:e[x.k],was:x.k}:null):x).filter(Boolean)}
-  c.hero=c.g||(p&&p.k==='o'?{chest:'push',back:'pull',shoulders:'upper',arms:'upper',ez:'upper',legs:'lower',core:'core',strong:'legs',lean:'full',quick:'full'}[p.id]:'')||(/leg|lower/i.test(c.title)?'legs':/pull|back/i.test(c.title)?'pull':/push|chest/i.test(c.title)?'push':/abs|core/i.test(c.title)?'core':'upper');
-  c.min=Math.max(10,Math.round((c.L.length*3*(c.scheme==='heavy'?3.2:2.3)+c.L.length)/5)*5);return c;
+const between=(a,b)=>a.concat(b).every(x=>MAT.has(x.k))?60:120;
+/* seconds for a session: a warm-up, every set, every rest and the walk to the next place */
+function secs(B){let t=B.flat().some(x=>x.k&&EX[x.k].k!=='w')?180:0;B.forEach((b,i)=>{const n=Math.max(...b.map(x=>x.s));t+=(b.length>1?n*(2*SETT+SWAP):n*SETT)+(n-1)*Math.max(...b.map(x=>x.rest));if(i)t+=between(B[i-1],b)});return t}
+/* fit a list to the minutes there are: the most sets that fit, first moves first. Pairs only at 30 minutes or less, when they fit more in, and never for heavy sets */
+function fit(L,min,scheme){
+  const base=scheme==='easy'?2:3;if(!min)return blocksOf(L,base,scheme,false);
+  const T=min*60+60;let best=null,top=0;
+  for(const pair of min<=30&&scheme!=='heavy'?[false,true]:[false])for(let n=L.length;n>0;n--)for(const st of base===2?[2]:min<=30?[3,2]:[3]){const B=blocksOf(L.slice(0,n),st,scheme,pair);if(n*st>top&&secs(B)<=T){top=n*st;best=B}}
+  if(!best)best=blocksOf(L.slice(0,1),2,scheme,false);
+  if(min>=45&&base===3)for(const b of best){b[0].s++;if(secs(best)>T){b[0].s--;break}}
+  return best;
 }
+const REL={chest:'push',shoulders:'push',arms:'upper',back:'pull',legs:'legs',core:'core'},HERO={chest:'push',pushcore:'push',back:'pull',pullarms:'pull',sit:'pull',shoulders:'upper',arms:'upper',ez:'upper',busy:'upper',legs:'lower',core:'core',abs:'core',travel:'core',strong:'legs',easy:'legs'};
+/* how long since a muscle was the main one in 3 or more sets, in days */
+const sinceM=m=>{const i=MK.indexOf(m);for(let j=wo.length-1;j>=0;j--)if(split(wo[j]).main[i]>=3)return nowNo()-stamp(wo[j].date,wo[j].time);return 99};
+function build(p){
+  const q=queue();let c=null,more=null;
+  if(p&&p.k==='o'){const o=goals().find(o=>o.id===p.id);if(o){c={id:'o:'+o.id+W.t,title:o.n,sub:o.sub,why:o.m&&sinceM(o.m)<1.5?`You trained ${o.m} in the last day or so. If they are still sore, pick another today.`:o.tip,L:o.L.map(k=>({k})),scheme:o.scheme,hero:HERO[o.id]||'full',kit:{ez:'EZ bar',busy:'dumbbells',travel:'no equipment',abs:'no equipment'}[o.id]};more=o.more||{arms:['ohext','curl','ezskull','ezcurl','ezrev'],ez:['ezrevp','ezup','ohext'],shoulders:['ezup','arnold','front']}[o.id]||LIB.prog[W.t][REL[o.m]||{pushcore:'push',pullarms:'pull'}[o.id]||'full']}}
+  if(!c){const own=p&&p.k==='g'&&NM[p.id],g=own?p.id:q.up[0],on=q.last&&nowNo()-dayNo(q.last.date)<1;c={id:'g:'+g+W.t,g,hero:g,title:NM[g],sub:GT[g],why:own?'':q.last?(on?'You trained today, so this is for next time.':`Next in your plan, after ${q.k==='full'?'full body':q.k==='core'?'core':q.k} on ${shortDate(q.last.date)}.`):'A good place to start.',L:LIB.prog[W.t][g].map(k=>({k}))};more={push:['ohext','front'],pull:['hammer','curl'],legs:['bridge','mcalf'],upper:['lateral','hammer'],lower:['bridge','plank'],full:['curl','ohext'],core:['bicycle','deadbug']}[g]}
+  const e=W.ed[c.id],seen=new Set();if(e)c.edited=true;
+  if(W.min>=45)c.L=c.L.concat((more||[]).filter(k=>!c.L.some(x=>x.k===k)).map(k=>({k})));
+  if(e)c.L=c.L.map(x=>e[x.k]!==undefined?(e[x.k]?{k:e[x.k],was:x.k}:null):x).filter(Boolean);
+  c.L=c.L.filter(x=>!seen.has(x.k)&&seen.add(x.k));
+  c.B=fit(c.L,W.min||0,c.scheme);c.L=c.B.flat();c.min=Math.max(5,Math.round(secs(c.B)/300)*5);return c;
+}
+const current=()=>build(W.pick);
 const each=(e,kg)=>e.k==='d2'?`${num(kg/2)} kg each hand`:e.k==='d1'?'one dumbbell':/[be]/.test(e.k)&&W.bar!=='total'?'plus the bar':'';
 /* heavy sets: near 80% of the best single estimated from past sets */
-function heavy(k,t){const e=EX[k];if(e.k==='w'||!t.best||!t.best.kg||t.old)return t;const bar=e.k==='b'&&W.bar!=='total'?20:0,one=(t.best.kg+bar)*(1+Math.min(t.best.r,15)/30),aim=one*.8-bar;let kg=t.best.kg;while(upFrom(e,kg)<=aim+(e.k==='m'?one*.05:.5)&&kg<400)kg=upFrom(e,kg);const r=Math.max(4,Math.min(8,Math.floor(30*(one/(kg+bar)-1))-1));return {...t,kg,r,why:`About ${Math.round((kg+bar)/one*100)}% of your estimated best single lift. Do 1 or 2 lighter sets first, and rest 2 to 3 minutes.`}}
-function shownW(k,scheme){let t=target(k,W.mode);if(scheme==='heavy')t=heavy(k,t);const o=W.kg[k],use=o&&o.at===(t.last?t.last.date:'')?o.kg:null;return {...t,kg:use==null?t.kg:use,own:use!=null}}
-const goalText=(k,t)=>k==='plank'?'3 × 30 s':`3 × ${t.r}${t.kg!=null&&EX[k].k!=='w'?`, ${num(t.kg)} kg`:''}`;
+function heavy(k,t){const e=EX[k];if(e.k==='w'||!t.best||!t.best.kg||t.old)return t;const bar=e.k==='b'&&W.bar!=='total'?20:0,one=(t.best.kg+bar)*(1+Math.min(t.best.r,15)/30),aim=one*.8-bar;let kg=t.best.kg;while(upFrom(e,kg)<=aim+(e.k==='m'?one*.05:.5)&&kg<400)kg=upFrom(e,kg);const r=Math.max(4,Math.min(8,Math.floor(30*(one/(kg+bar)-1))-1));return {...t,kg,r,why:`About ${Math.round((kg+bar)/one*100)}% of your estimated best single lift. Do 1 or 2 lighter sets first.`}}
+function shownW(k,scheme){let t=target(k,W.mode);if(scheme==='heavy')t=heavy(k,t);if(scheme==='easy'&&!t.none)t={...t,r:Math.max(6,t.r-3),why:'3 reps fewer than usual, so it stays easy.'};const o=W.kg[k],use=o&&o.at===(t.last?t.last.date:'')?o.kg:null;return {...t,kg:use==null?t.kg:use,own:use!=null}}
+const goalText=(k,t,n=3)=>k==='plank'?`${n} × 30 s`:`${n} × ${t.r}${t.kg!=null&&EX[k].k!=='w'?`, ${num(t.kg)} kg`:''}`;
+const MIN=[['0','Any'],['15','15'],['30','30'],['45','45'],['60','60 min']],setMin=k=>{W.min=+k;keepW();workout()};
+const pairText=b=>`One set of each, ${SWAP} s to change over, then rest ${mins(Math.max(...b.map(x=>x.rest)))}.`;
+function restRows(C){
+  const S=C.B.filter(b=>b.length===1).flat(),two=C.B.some(b=>b.length>1),R=[...new Set(S.map(x=>x.rest))].sort((a,b)=>b-a),mat=C.L.every(x=>MAT.has(x.k)),word={180:'on heavy lifts',120:'on big moves',90:'on smaller moves',60:'on floor moves'};
+  return [['Between reps','No stop. Take about 2 to 4 seconds a rep and lower under control.'],
+    ['Between sets',(R.length?(R.length===1?`${mins(R[0])}.`:R.map(r=>`${mins(r)} ${word[r]}`).join(', ')+'.'):'')+(two?`${R.length?' In a pair, ':''}${R.length?'rest':'Rest'} only after both moves.`:'')+(C.scheme==='heavy'?'':' Take longer if the next set would suffer.')],
+    ['Between exercises',mat?'About 1 min.':'About 2 min, while you set up the next one.'],
+    ['Before the same muscles again','About 48 hours.']];
+}
 function workout(){
   stackSteps();const C=current(),q=queue();
   // this week
@@ -228,17 +245,20 @@ function workout(){
   $('wweekrow').innerHTML=`<div class="days">${done.map((d,i)=>`<span class="${d.length?'on':''}${mon+i===today?' now':''}"><i>${d.length?'<svg viewBox="0 0 12 12"><path d="M2.8 6.4 5 8.6l4.2-5"/></svg>':''}</i>${'MTWTFSS'[i]}</span>`).join('')}</div><p>${n} of ${D} this week</p>`;$('wweekrow').setAttribute('aria-label',`${n} of ${D} strength sessions done this week`);
   // today's workout
   const hi=['push','pull','legs','upper','lower','full','core'].indexOf(C.hero);$('wpic').style.backgroundPosition=`50% ${hi/6*100}%`;
-  $('wtitle').textContent=C.title;$('wmeta').textContent=`${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min${C.log?'':', '+(/^o:ez/.test(C.id)?'EZ bar':TP.find(t=>t[0]===W.t)[1].toLowerCase())}`;$('wsub').textContent=C.log?C.sub.replace(/, \d+ exercises$/,''):C.sub+'.';$('wwhy').textContent=C.why;
-  $('wrest').textContent=C.scheme==='heavy'?'Rest 2 to 3 minutes between sets.':'Rest about 90 seconds between sets.';const first=C.L.find(x=>x.k);$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);
-  $('wlist').innerHTML=C.L.map((x,i)=>{if(!x.k)return `<li><div class="wx">${pic('')}<span><b>${esc(x.n)}</b><small>No animation yet</small></span></div></li>`;const t=shownW(x.k,C.scheme);return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t)}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`}).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes to this list</button></li>':'');
+  $('wtitle').textContent=C.title;$('wmeta').textContent=`${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min, ${C.kit||TP.find(t=>t[0]===W.t)[1].toLowerCase()}`;$('wsub').textContent=C.sub+'.';$('wwhy').textContent=C.why;
+  segs('wmin',MIN,String(W.min||0),setMin);
+  const first=C.L.find(x=>x.k);$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);
+  let at=0;const line=(x,two)=>{const t=shownW(x.k,C.scheme),i=at++;return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t,x.s)}${two?'':`, rest ${mins(x.rest)}`}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`};
+  $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Pair</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes to this list</button></li>':'');
+  $('wrest').innerHTML=restRows(C).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('wlist').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openEx(C.L[+b.dataset.i],C));if(C.edited)$('wreset').onclick=()=>{delete W.ed[C.id];keepW();workout()};
   const on=$('onow');on.hidden=!first;on.innerHTML=first?`${pic(first.k)}<span><b>Next workout: ${low1(C.title)}</b><small>${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`:'';on.onclick=()=>{showTab('workout');$('scroll').scrollTop=0};
   // goals
-  const G=goals().filter(g=>!(W.pick&&W.pick.k==='o'&&W.pick.id===g.id));$('wgoals').innerHTML=G.slice(0,4).map(goalCard).join('');bindGoals($('wgoals'));
+  $('wgoals').innerHTML=goals().filter(g=>g.sit&&!(W.pick&&W.pick.k==='o'&&W.pick.id===g.id)).map(goalCard).join('');bindGoals($('wgoals'));
   const up=q.up.slice(W.pick?0:1,W.pick?1:3).filter((g,i,a)=>a.indexOf(g)===i&&(W.pick||g!==q.up[0]));$('wnext').hidden=!up.length;$('wnexth').textContent=W.pick?'Back to your plan':'Coming up';$('wup').innerHTML=up.map(g=>`<button class="wx" data-g="${g}">${pic(LIB.prog[W.t][g][0])}<span><b>${NM[g]}</b><small>${GT[g]}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>`).join('');
   $('wup').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.g===q.up[0]?null:{k:'g',id:b.dataset.g}));
 }
-const goalCard=g=>`<button class="gc" data-o="${g.id}"><span class="gp">${g.L.slice(0,3).map(k=>pic(k)).join('')}</span><b>${g.n}</b><small>${g.why}</small></button>`;
+const goalCard=g=>`<button class="gc" data-o="${g.id}"><span class="gp">${g.L.slice(0,3).map(k=>pic(k)).join('')}</span><b>${g.n}</b><small>${g.sub}. About ${build({k:'o',id:g.id}).min} min.</small></button>`;
 const bindGoals=el=>el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>choose({k:'o',id:b.dataset.o}));
 function choose(p){W.pick=p;keepW();if($('dsheet').open)$('dsheet').close();workout();$('workout').scrollIntoView({block:'start'})}
 /* buttons that already show the same choices are kept, so a switch can glide instead of being rebuilt */
@@ -287,8 +307,8 @@ $('wchange').onclick=()=>{
   const draw=()=>{const q=queue(),C=current();
     segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout();draw()});
     segs('wgroup',GR,C.g||'',k=>choose(k===q.up[0]?null:{k:'g',id:k}));
-    $('wobj').innerHTML=goals().map(g=>`<button class="wx" data-o="${g.id}">${pic(g.L[{strong:1,lean:2,quick:2}[g.id]||0])}<span><b>${g.n}</b><small>${g.sub}</small></span></button>`).join('');bindGoals($('wobj'));
-    const D=doneBefore();$('wdone').innerHTML=[...D.rec.slice(0,4),...D.named].map(x=>`<button class="wx" data-d="${esc(x.id)}">${pic((x.L.map(([n,w])=>bestKey(n,w)).find(Boolean))||'')}<span><b>${esc(x.n)}</b><small>${x.sub}</small></span></button>`).join('')||'<p class="mut">Nothing in your log yet.</p>';$('wdone').querySelectorAll('button').forEach(b=>b.onclick=()=>choose({k:'d',id:b.dataset.d}));
+    segs('wmin2',MIN,String(W.min||0),k=>{setMin(k);draw()});
+    for(const [id,sit] of [['wsit',true],['wobj',false]]){$(id).innerHTML=goals().filter(g=>g.sit===sit).map(g=>`<button class="wx" data-o="${g.id}">${pic(g.L[{strong:1,lean:2,quick:1,busy:1,easy:0,once:2,pullarms:2}[g.id]||0])}<span><b>${g.n}</b><small>${g.sub}. About ${build({k:'o',id:g.id}).min} min.</small></span></button>`).join('');bindGoals($(id))}
     segs('wplan',PL,W.plan,k=>{W.plan=k;W.pick=null;keepW();workout();draw()});segs('wdays',[['2','2 days'],['3','3 days'],['4','4 days']],String(days()),k=>{W.days=+k;W.pick=null;keepW();workout();draw()});
     const d=days();$('wplannote').textContent=W.plan==='ppl'?(d<4?`At ${d} days, each muscle is trained about once a week. Twice is the usual advice, so the other plans fit better.`:'At 4 days, most muscles are trained once or twice a week.'):W.plan==='full'?`Each muscle is trained ${d===2?'twice':d+' times'} a week.`:d===2?'At 2 days, each muscle is trained once a week. Full body suits 2 days better.':'Each muscle is trained twice a week.';
     segs('wbar2',[['plates','Plates only'],['total','Bar included']],W.bar||'plates',k=>{W.bar=k;keepW();workout();draw()});
@@ -297,15 +317,16 @@ $('wchange').onclick=()=>{
 };
 /* plain text, to enter in another app */
 function copyPlan(C){
-  const txt=`${C.title}\n`+C.L.map((x,i)=>{const t=x.k&&shownW(x.k,C.scheme);return `${i+1}. ${x.k?EX[x.k].n+': '+goalText(x.k,t)+(t.kg!=null&&each(EX[x.k],t.kg)?` (${each(EX[x.k],t.kg)})`:''):x.n}`}).join('\n'),ok=()=>{$('wcopy').textContent='Copied'},old=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();d?ok():$('wcopy').textContent='Copying is blocked here'};
+  let n=0;const one=x=>{const t=shownW(x.k,C.scheme);return `${++n}. ${EX[x.k].n}: ${goalText(x.k,t,x.s)}${t.kg!=null&&each(EX[x.k],t.kg)?` (${each(EX[x.k],t.kg)})`:''}`},txt=`${C.title}, about ${C.min} min\n`+C.B.map(b=>b.length>1?b.map(one).join('\n')+`\n   Pair: ${pairText(b)}`:`${one(b[0])}, rest ${mins(b[0].rest)}`).join('\n')+'\n\n'+restRows(C).map(r=>r.join(': ')).join('\n'),ok=()=>{$('wcopy').textContent='Copied'},old=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();d?ok():$('wcopy').textContent='Copying is blocked here'};
   try{navigator.clipboard.writeText(txt).then(ok,old)}catch(e){old()}
 }
 /* one exercise, with steps through the whole program */
 function cardIn(host){inDlg=true;openM='';$('moveseg').hidden=true;$('moveneed').hidden=true;$(host).appendChild($('movebox'));$('movebox').hidden=false}
 function openEx(x,C){
-  const k=x.k,e=EX[k];$('dext').textContent=e.n;cardIn('dexb');const look=!C;C=C||{L:[{k}],id:'look'};$('dex').querySelector('.dfoot').hidden=look;const G=C.L.filter(y=>y.k),at=G.findIndex(y=>y.k===k),N=G.length;$('dexc').textContent=look?'':`${at+1} of ${N}`;$('dexprev').disabled=!at;$('dexprev').onclick=()=>openEx(G[at-1],C);$('dexnext').textContent=at===N-1?'Done':'Next exercise';$('dexnext').onclick=()=>at===N-1?$('dex').close():openEx(G[at+1],C);
+  const k=x.k,e=EX[k];$('dext').textContent=e.n;cardIn('dexb');const look=!C;C=C||{L:[{k}],B:[],id:'look'};$('dex').querySelector('.dfoot').hidden=look;const G=C.L.filter(y=>y.k),at=G.findIndex(y=>y.k===k),N=G.length;$('dexc').textContent=look?'':`${at+1} of ${N}`;$('dexprev').disabled=!at;$('dexprev').onclick=()=>openEx(G[at-1],C);$('dexnext').textContent=at===N-1?'Done':'Next exercise';$('dexnext').onclick=()=>at===N-1?$('dex').close():openEx(G[at+1],C);
+  const pr=C.B.find(b=>b.length>1&&b.some(y=>y.k===k)),ns=x.s||3,restLine=pr?`Pair with ${EX[pr.find(y=>y.k!==k).k].n}. ${pairText(pr)}`:`Rest ${mins(x.rest||restOf(k))} between sets.`;
   const slot=()=>{const t=shownW(k,C.scheme),bw=e.k==='w';
-    $('cardslot').innerHTML=`<div class="tgt"><div><b>${k==='plank'?'3 × 30 s':'3 × '+t.r}</b><small>${bw?'body weight':t.kg==null?'choose a weight':each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step"><button data-s="-1" aria-label="Less weight">−</button><label><input inputmode="decimal" aria-label="Weight in kg" value="${t.kg==null?'':num(t.kg)}" placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?'Your own weight. <button class="lnk" data-own>Use suggestion</button>':t.why}</p>${/[be]/.test(e.k)&&!W.bar?'<div class="barq"><span>Your barbell weights mean</span><div class="seg" id="wbars" role="group" aria-label="Barbell weights"></div></div>':''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
+    $('cardslot').innerHTML=`<div class="tgt"><div><b>${k==='plank'?ns+' × 30 s':ns+' × '+t.r}</b><small>${bw?'body weight':t.kg==null?'choose a weight':each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step"><button data-s="-1" aria-label="Less weight">−</button><label><input inputmode="decimal" aria-label="Weight in kg" value="${t.kg==null?'':num(t.kg)}" placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?'Your own weight. <button class="lnk" data-own>Use suggestion</button>':t.why}</p><p class="why">${restLine}</p>${/[be]/.test(e.k)&&!W.bar?'<div class="barq"><span>Your barbell weights mean</span><div class="seg" id="wbars" role="group" aria-label="Barbell weights"></div></div>':''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
     const put=v=>{W.kg[k]={kg:v,at:t.last?t.last.date:''};keepW();slot()},Q=s=>$('cardslot').querySelector(s);
     $('cardslot').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>put(t.kg==null?(e.k==='m'?stack[0]||10:STEP[e.k]):b.dataset.s==='1'?upFrom(e,t.kg):downFrom(e,t.kg)));
     const i=Q('input');if(i)i.onchange=()=>{const v=parseFloat(i.value.replace(',','.'));v>=0&&v<=500?put(num(v)):slot()};

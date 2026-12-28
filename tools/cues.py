@@ -133,7 +133,16 @@ OBJ=[
 ['core','Core strength','Build muscle','Abs and sides, with a steady back','core','',{'machine':['mcrunch','legraise','russian','plank'],'free':['deadbug','bicycle','legraise','plank'],'home':['deadbug','bicycle','legraise','plank']}],
 ['strong','Get stronger','Strength','Fewer reps with more weight on the big lifts','','heavy',{'machine':['legpress','chestpress','row','mpress'],'free':['squat','bench','bbrow','military']}],
 ['lean','Lose fat, keep muscle','Fat loss','Every big muscle in one session','','',{'machine':['legpress','chestpress','pulldown','legcurl','mpress'],'free':['squat','bench','bbrow','rdl','dbpress'],'home':['goblet','pushup','dbrow','dbrdl','standpress']}],
-['quick','Short on time','25 minutes','Three moves that cover most of the body','','',{'machine':['legpress','chestpress','row'],'free':['goblet','bench','dbrow'],'home':['goblet','pushup','dbrow']}]]
+['pushcore','Push and core','Build muscle','Chest, shoulders and triceps, then abs','','',{'machine':['chestpress','mpress','pecdeck','mdip','mcrunch'],'free':['bench','dbpress','incline','cdip','legraise'],'home':['pushup','standpress','lateral','ohext','bicycle']}],
+ ['pullarms','Pull and arms','Build muscle','Back and rear shoulders, then biceps','','',{'machine':['pulldown','row','mrear','preacher','hammer'],'free':['pullup','bbrow','rear','curl','hammer'],'home':['dbrow','rear','curl','hammer']}],
+ # for the day you are having. After the lists: a tip, then what to add when there is more time
+ ['quick','Short on time','Situation','One leg move, one push and one pull','','',{'machine':['legpress','chestpress','row'],'free':['goblet','bench','dbrow'],'home':['goblet','pushup','dbrow']},'These three cover most of the body.'],
+ ['busy','Busy gym','Situation','Dumbbells only, all in one spot','','',{'any':['goblet','dbpress','dbrow','dbrdl','lateral']},'No machine to wait for.',['curl','ohext','rear','lunge']],
+ ['easy','Tired, or back after a break','Situation','Whole body, two easy sets of each','','easy',{'machine':['legpress','chestpress','row','legcurl'],'free':['goblet','dbpress','dbrow','dbrdl'],'home':['goblet','pushup','dbrow','bridge']},'Finish feeling you could have done more.'],
+ ['sit','After a day of sitting','Situation','Upper back, hips and trunk','','',{'machine':['row','backext','mrear','outer','deadbug'],'free':['dbrow','rdl','rear','deadbug'],'home':['dbrow','bridge','rear','deadbug']},'Works the back of the body, from shoulders to hips.',['legcurl','plank']],
+ ['travel','No equipment','Situation','A hotel room or a bit of floor is enough','','',{'any':['bwsquat','pushup','bridge','plank','revcrunch']},'Body weight only.',['bicycle','deadbug','legraise']],
+ ['once','Only one gym day this week','Situation','Every big muscle in one longer session','','',{'machine':['legpress','chestpress','pulldown','legcurl','mpress','row','mcrunch'],'free':['squat','bench','bbrow','rdl','dbpress','pullup','plank'],'home':['goblet','pushup','dbrow','dbrdl','standpress','curl','plank']},'Covers every big muscle once.'],
+ ['abs','Quick abs','Situation','Three floor moves, no equipment','core','',{'any':['plank','bicycle','legraise']},'Add it after a run or another workout.',['revcrunch','russian','deadbug']]]
 M={'chest':['chestpress','pecdeck','bench'],'back':['pulldown','apull','dbrow'],'shoulders':['mpress','lateral','mrear'],'arms':['curl','mdip','ohext'],'legs':['legpress','squat','deadlift'],'core':['mcrunch','bicycle','russian']}
 for a in P.values():
     for b in a.values():

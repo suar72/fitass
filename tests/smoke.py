@@ -52,6 +52,8 @@ with sync_playwright() as p:
     need = page.evaluate("Object.values(EX).flatMap(e=>[e.id,...e.eq.map(n=>'eq-'+n)])")
     gone = sorted({n for n in need if not (ROOT / 'public/moves' / f'{n}.js').exists()})
     assert not gone, f'exercises without their files: {gone}'
+    bad = page.evaluate("""()=>{const o=[],t0=W.t,m0=W.min;for(const t of ['machine','free','home'])for(const m of [0,15,30,45,60]){W.t=t;W.min=m;for(const p of [...goals().map(g=>({k:'o',id:g.id})),...GR.map(g=>({k:'g',id:g[0]}))]){const c=build(p);if(!c.L.length||m&&c.min>m||c.L.some(x=>!x.rest||!x.s)||new Set(c.L.map(x=>x.k)).size!==c.L.length)o.push([t,m,p.id].join(' '))}}W.t=t0;W.min=m0;return o}""")
+    assert not bad, f'workouts that miss their time, rest or list: {bad}'
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
     assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)
