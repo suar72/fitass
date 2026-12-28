@@ -60,6 +60,9 @@ with sync_playwright() as p:
     assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)
     assert page.evaluate("[...document.querySelectorAll('#gal .gcard')].every(c=>{const b=c.querySelector('button').getBoundingClientRect(),n=c.querySelector('b').getBoundingClientRect();return Math.abs(b.height/b.width-1.25)<.02&&n.top>=b.bottom})"), 'pictures should be whole with their name below'
+    assert page.evaluate("(()=>{const c=$('gal').querySelector('.cur').getBoundingClientRect();return Math.abs(c.left+c.right-innerWidth)})()") < 2, 'the picture in view should be centred'
+    row = page.evaluate("(()=>{const a=$('pshare').getBoundingClientRect(),b=$('pread').getBoundingClientRect();return [a.left,innerWidth-b.right]})()")
+    assert row == [20, 20], f'the Share row should keep the page margins, {row}'
     first = page.evaluate("$('gal').querySelector('canvas').toDataURL()")
     page.click('#gprev')
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===$('gal').children.length&&!document.querySelector('#gal canvas.old')",timeout=40000)
