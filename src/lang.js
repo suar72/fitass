@@ -44,6 +44,7 @@ const Lang=(()=>{
     [/^(?:Working muscles|Muscles worked): (.+)$/,(m,a)=>`กล้ามเนื้อที่ใช้: ${a}`],
     [/^You trained (.+) in the last day or so\.$/,(m,a)=>`เพิ่งฝึก ${a} ในช่วงหนึ่งวันที่ผ่านมา`],
     [/^Next in your plan, after (.+) on (.+?)\.$/,(m,a,b)=>`ลำดับถัดไปในแผน ต่อจาก ${cap(a)} เมื่อ ${local(b)}`],
+    [/^Superset with ([^.]+)\.$/,(m,a)=>`Superset กับ ${a}`],
     [/^How to read (.+)$/,(m,a)=>`วิธีอ่าน ${a}`],[/^Save or share (.+)$/,(m,a)=>`บันทึกหรือแชร์ ${a}`],
     [/^(.+), ([\d.]+) sets a week\.$/,(m,a,b)=>`${a} ${b} เซ็ตต่อสัปดาห์`],
     [/^(.+) ha(?:s|ve) the most room$/,(m,a)=>`${a.replace(' and ',' และ ')} ยังเพิ่มได้มากที่สุด`],

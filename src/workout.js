@@ -305,7 +305,7 @@ const pairText=b=>`One set of each, ${SWAP} s to change over, then rest ${mins(M
 function restRows(C){
   const S=C.B.filter(b=>b.length===1).flat(),two=C.B.some(b=>b.length>1),R=[...new Set(S.map(x=>x.rest))].sort((a,b)=>b-a),mat=C.L.every(x=>MAT.has(x.k)),word={180:'on heavy lifts',120:'on big moves',90:'on smaller moves',60:'on body weight moves'};
   return [['Between reps','No stop. Take about 2 to 4 seconds a rep and lower under control.'],
-    ['Between sets',(R.length?(R.length===1?`${mins(R[0])}.`:R.map(r=>`${mins(r)} ${word[r]}`).join(', ')+'.'):'')+(two?`${R.length?' In a pair, ':''}${R.length?'rest':'Rest'} only after both moves.`:'')+(C.scheme==='heavy'?'':' Take longer if the next set would suffer.')],
+    ['Between sets',(R.length?(R.length===1?`${mins(R[0])}.`:R.map(r=>`${mins(r)} ${word[r]}`).join(', ')+'.'):'')+(two?`${R.length?' In a superset, ':''}${R.length?'rest':'Rest'} only after both moves.`:'')+(C.scheme==='heavy'?'':' Take longer if the next set would suffer.')],
     ['Between exercises',mat?'About 1 min.':'About 2 min, while you set up the next one.'],
     ['Before the same muscles again','About 48 hours.']];
 }
@@ -334,7 +334,7 @@ function workout(){
   const first=C.L[0],E=editing===C.key;if(!E)editing='';$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').hidden=!first||E;$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);$('wrestd').hidden=!first||E;
   $('wedit').textContent=E?'Done':'Edit';$('wedit').setAttribute('aria-pressed',String(E));$('wedit').onclick=()=>{editing=E?'':C.key;workout()};
   let at=0;const line=(x,two)=>{const t=shownW(x.k,C.scheme),i=at++;return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t,x.s)}${two?'':`, rest ${mins(x.rest)}`}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`};
-  $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Pair</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes</button></li>':'');
+  $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Superset</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes</button></li>':'');
   $('wrest').innerHTML=restRows(C).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('wlist').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openEx(C.L[+b.dataset.i],C));if(E)editList(C);if($('wreset'))$('wreset').onclick=()=>{delete W.ed[C.id];delete W.cu[C.key];keepW();workout()};
   const on=$('onow');on.hidden=!first;on.innerHTML=first?`${pic(first.k)}<span><b>Next workout: ${low1(C.title)}</b><small>${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`:'';on.onclick=()=>{showTab('workout');$('scroll').scrollTop=0};
@@ -440,14 +440,14 @@ $('wweekrow').onclick=$('wplanb').onclick=()=>{
 };
 /* plain text, to enter in another app */
 function copyPlan(C){
-  let n=0;const one=x=>{const t=shownW(x.k,C.scheme);return `${++n}. ${EX[x.k].n}: ${goalText(x.k,t,x.s)}${t.kg!=null&&each(EX[x.k],t.kg)?` (${each(EX[x.k],t.kg)})`:''}`},txt=`${C.title}, about ${C.min} min\n`+C.B.map(b=>b.length>1?b.map(one).join('\n')+`\n   Pair: ${pairText(b)}`:`${one(b[0])}, rest ${mins(b[0].rest)}`).join('\n')+'\n\n'+restRows(C).map(r=>r.join(': ')).join('\n'),ok=()=>{$('wcopy').textContent='Copied'},old=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();d?ok():$('wcopy').textContent='Copying is blocked here'};
+  let n=0;const one=x=>{const t=shownW(x.k,C.scheme);return `${++n}. ${EX[x.k].n}: ${goalText(x.k,t,x.s)}${t.kg!=null&&each(EX[x.k],t.kg)?` (${each(EX[x.k],t.kg)})`:''}`},txt=`${C.title}, about ${C.min} min\n`+C.B.map(b=>b.length>1?b.map(one).join('\n')+`\n   Superset: ${pairText(b)}`:`${one(b[0])}, rest ${mins(b[0].rest)}`).join('\n')+'\n\n'+restRows(C).map(r=>r.join(': ')).join('\n'),ok=()=>{$('wcopy').textContent='Copied'},old=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();d?ok():$('wcopy').textContent='Copying is blocked here'};
   try{navigator.clipboard.writeText(txt).then(ok,old)}catch(e){old()}
 }
 /* one exercise, with steps through the whole program */
 function cardIn(host){inDlg=true;openM='';$('moveseg').hidden=true;$('moveneed').hidden=true;$(host).appendChild($('movebox'));$('movebox').hidden=false}
 function openEx(x,C){
   const k=x.k,e=EX[k];$('dext').textContent=e.n;cardIn('dexb');const look=!C;C=C||{L:[{k}],B:[],id:'look'};$('dex').querySelector('.dfoot').hidden=look;const G=C.L.filter(y=>y.k),at=G.findIndex(y=>y.k===k),N=G.length;$('dexc').textContent=look?'':`${at+1} of ${N}`;$('dexprev').disabled=!at;$('dexprev').onclick=()=>openEx(G[at-1],C);$('dexnext').textContent=at===N-1?'Done':'Next exercise';$('dexnext').onclick=()=>at===N-1?$('dex').close():openEx(G[at+1],C);
-  const pr=C.B.find(b=>b.length>1&&b.some(y=>y.k===k)),ns=x.s||3,restLine=pr?`Pair with ${EX[pr.find(y=>y.k!==k).k].n}. ${pairText(pr)}`:`Rest ${mins(x.rest||restOf(k))} between sets.`;
+  const pr=C.B.find(b=>b.length>1&&b.some(y=>y.k===k)),ns=x.s||3,restLine=pr?`Superset with ${EX[pr.find(y=>y.k!==k).k].n}. ${pairText(pr)}`:`Rest ${mins(x.rest||restOf(k))} between sets.`;
   const slot=()=>{const t=shownW(k,C.scheme),bw=e.k==='w';
     $('cardslot').innerHTML=`<div class="tgt"><div><b>${HOLD_S.has(k)?ns+' × 30 s':ns+' × '+t.r}</b><small>${bw?'body weight':t.kg==null?'choose a weight':each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step"><button data-s="-1" aria-label="Less weight">−</button><label><input inputmode="decimal" aria-label="Weight in kg" value="${t.kg==null?'':num(t.kg)}" placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?'Your own weight. <button class="lnk" data-own>Use suggestion</button>':t.why}</p><p class="why">${restLine}</p>${/[be]/.test(e.k)&&!W.bar?'<div class="barq"><span>Your barbell weights mean</span><div class="seg" id="wbars" role="group" aria-label="Barbell weights"></div></div>':''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
     const put=v=>{W.kg[k]={kg:v,at:t.last?t.last.date:''};keepW();slot()},Q=s=>$('cardslot').querySelector(s);

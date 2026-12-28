@@ -260,7 +260,7 @@ Works the same muscles|ใช้กล้ามเนื้อกลุ่มเ
 Your most recent first|เรียงจากที่ทำล่าสุด
 Name, muscle or equipment|ชื่อท่า กล้ามเนื้อ หรืออุปกรณ์
 Try a muscle, such as chest, or the equipment, such as dumbbell.|ลองค้นชื่อกล้ามเนื้อ เช่น chest หรืออุปกรณ์ เช่น dumbbell
-Pair|จับคู่
+Superset|Superset
 Next exercise|ท่าถัดไป
 How to|วิธีทำ
 Mistakes|ข้อผิดพลาด
@@ -310,7 +310,7 @@ No stop.|ไม่ต้องหยุด
 Take about # to # seconds a rep and lower under control.|ใช้เวลาครั้งละประมาณ #–# วินาที และลดน้ำหนักลงอย่างควบคุม
 Take longer if the next set would suffer.|พักนานขึ้นได้หากเซ็ตถัดไปจะทำได้ไม่ดี
 Rest only after both moves.|พักหลังทำครบทั้งสองท่า
-In a pair, rest only after both moves.|หากจับคู่ ให้พักหลังทำครบทั้งสองท่า
+In a superset, rest only after both moves.|หากเป็น superset ให้พักหลังทำครบทั้งสองท่า
 About # min, while you set up the next one.|ประมาณ # นาที ระหว่างเตรียมท่าถัดไป
 About # min.|ประมาณ # นาที
 About # hours.|ประมาณ # ชั่วโมง
@@ -452,3 +452,4 @@ No chest move is done standing, so the shoulders do more.|ไม่มีท่�
 Only the three main moves|เฉพาะสามท่าหลัก
 Two easy sets of each|ท่าละสองเซ็ตเบา ๆ
 Two moves in turn with little rest|สลับสองท่า พักสั้น
+Previous|ก่อนหน้า
