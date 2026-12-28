@@ -2,6 +2,14 @@
 
 A body composition dashboard and workout planner. It reads Evolt 360 scans and a workout log, shows what changed on a 3D figure, and builds a workout programme with animated exercises.
 
+![Overview, Body, Workout and Progress on a phone](docs/phones.webp)
+
+![Choosing a workout, an exercise, its position guide, and the app in Thai](docs/details.webp)
+
+![Overview on a computer](docs/desktop.webp)
+
+The pictures show the made-up example person. `tools/shots.py` makes them again.
+
 This repository holds **no personal data**. It builds with made-up figures out of the box.
 
 ```sh
@@ -18,6 +26,7 @@ python3 -m http.server -d dist   # open http://localhost:8000
 | `data/` | Exercise guide and muscle shares |
 | `example/` | A made-up person: scans, workouts, empty sheet ID |
 | `private/` | Your own data. Ignored by git, only on your computer |
+| `docs/` | Pictures for this page |
 | `tools/` | Privacy check, guide generator, source of the animation player |
 | `tests/` | Smoke test |
 
