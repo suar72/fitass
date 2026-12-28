@@ -42,7 +42,7 @@ git config core.hooksPath .githooks
 
 Every commit is then checked, and stopped if it holds anything from `private/`, a PDF, a spreadsheet, a sheet link, an e-mail address or a key. To check everything already in the repository: `python3 tools/check_private.py --all`.
 
-The 3D body in `public/bodyfit.js` starts from the example person. It takes the shape of a real scan only in the browser.
+The 3D body in `public/bodyfit.js` is the exercise model, brought to the figures of the example person by `python3 tools/body/make.py` (needs numpy and scipy). It takes the shape of a real scan only in the browser.
 
 ## Reading the sheet
 

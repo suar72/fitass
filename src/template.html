@@ -501,7 +501,7 @@ nav.tabs .drag button[aria-selected="true"]:not([data-near]){color:#b4c6c8}nav.t
   <a class="wx" id="sheetlink" href="https://docs.google.com/spreadsheets/d//*SHEET*//edit" target="_blank" rel="noopener"><span><b>Open Google Sheet</b><small>Correct or remove a scan or workout there</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
   <button class="wx" id="mdata"><span><b>All measurements</b><small>Every number from your scans</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
   <button class="wx" id="mabout"><span><b>About and credits</b><small>Limits, sources and licences</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></div></div></dialog>
-<dialog class="dl auto" id="dabout" aria-label="About and credits"><div class="dh"><h2>About and credits</h2><button class="xb" data-x aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="db dcred"><p>Evolt 360 uses bioelectrical impedance. It is not a diagnostic tool, and the suggestions here are general guidance, not medical advice. Segmental values and changes of a few hundred grams sit within normal scan-to-scan variation.</p><p>Body figure: <a href="https://github.com/naver/anny">Anny</a> by NAVER LABS Europe, Apache 2.0, built on MakeHuman, CC0; shaped from your scan. It is an illustration, not a photo or a measurement of you. The hands are the same MakeHuman hand, posed around a 28 mm bar, and the foot comes from the same model. Muscle figure: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, CC BY 4.0; selected and simplified. Hips count as torso.</p><p>Exercise movements and muscle shares: <a href="https://github.com/cihataykas/talktofit-3d-exercises">TalktoFit 3D Exercises</a>, © 2026 Mustafa Cihat Aykaş, MIT; gym machines from gym3d, © 2026 devteamdrew, MIT; both reduced and recoloured. <a href="moves/LICENSES.txt">Licences</a>. Push-up and bodyweight squat motion: <a href="https://github.com/AssiamahS/opengym3d">OpenGym3D</a>, © 2026 SylvesterAssiamahGK, MIT, from the Quaternius animation library (CC0) and the <a href="http://mocap.cs.cmu.edu">CMU Motion Capture Database</a> (created with funding from NSF EIA-0196217). The movements are a reminder of the form, not coaching.</p><p>Scans are read from the Scans tab of your Google Sheet, and training from the Workouts tab. To correct or remove one, edit the sheet, then refresh this page.</p></div></dialog>
+<dialog class="dl auto" id="dabout" aria-label="About and credits"><div class="dh"><h2>About and credits</h2><button class="xb" data-x aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="db dcred"><p>Evolt 360 uses bioelectrical impedance. It is not a diagnostic tool, and the suggestions here are general guidance, not medical advice. Segmental values and changes of a few hundred grams sit within normal scan-to-scan variation.</p><p>Body figure: the exercise model of <a href="https://github.com/cihataykas/talktofit-3d-exercises">TalktoFit 3D Exercises</a>, © 2026 Mustafa Cihat Aykaş, MIT; reshaped from your scan. It is an illustration, not a photo or a measurement of you. Hips count as torso. The hands in the grip pictures come from <a href="https://github.com/naver/anny">Anny</a> by NAVER LABS Europe, Apache 2.0, built on MakeHuman, CC0, posed around a 28 mm bar, and the foot comes from the same model.</p><p>Exercise movements and muscle shares: <a href="https://github.com/cihataykas/talktofit-3d-exercises">TalktoFit 3D Exercises</a>, © 2026 Mustafa Cihat Aykaş, MIT; gym machines from gym3d, © 2026 devteamdrew, MIT; both reduced and recoloured. <a href="moves/LICENSES.txt">Licences</a>. Push-up and bodyweight squat motion: <a href="https://github.com/AssiamahS/opengym3d">OpenGym3D</a>, © 2026 SylvesterAssiamahGK, MIT, from the Quaternius animation library (CC0) and the <a href="http://mocap.cs.cmu.edu">CMU Motion Capture Database</a> (created with funding from NSF EIA-0196217). The movements are a reminder of the form, not coaching.</p><p>Scans are read from the Scans tab of your Google Sheet, and training from the Workouts tab. To correct or remove one, edit the sheet, then refresh this page.</p></div></dialog>
 
 </main></div>
 <div class="topfade" aria-hidden="true"></div>
@@ -509,7 +509,6 @@ nav.tabs .drag button[aria-selected="true"]:not([data-near]){color:#b4c6c8}nav.t
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="bodyfit.js"></script>
-<script src="bodymuscle.js"></script>
 <script src="scan3d.js"></script>
 <script>
 /*PARSER*/
@@ -790,7 +789,7 @@ function segTable(){
     ?`<span><i style="background:var(--good)"></i>In range</span><span><i style="background:var(--warn)"></i>Above</span><span><i style="background:var(--low)"></i>Below</span>`
     :`<span><i style="background:var(--good)"></i>${fat?'Less fat':'More lean'} than first scan</span><span><i style="background:var(--bad)"></i>${fat?'More fat':'Less lean'}</span><span><i style="background:#6f868d"></i>No change</span>`;
   const leg=Math.abs(L.seg.ll.lean.v-L.seg.rl.lean.v),arm=Math.abs(L.seg.la.lean.v-L.seg.ra.lean.v);
-  figHtml=`<p>${fat?'A model shaped by your waist, hip, limb and total figures. A change under 1 kg is hard to see; one of a few kilograms shows.':'A reference anatomy, not your own shape. Only its colours follow your scans.'} Seen from the front, left is on the left, as in your report.</p><p>Left to right lean difference: arms ${arm.toFixed(2)} kg, legs ${leg.toFixed(2)} kg. Abdominal circumference ${L.abd} cm, waist to hip ratio ${L.whr.v}.</p>`;
+  figHtml=`<p>${fat?'The body from the exercises, reshaped to your height, waist, hips, arms, legs and total weight. Muscles show more or less clearly with your body fat.':'The same body with your measurements, with the muscles drawn as if there were less fat over them. Each arm, leg and the torso is fuller or slimmer with where your lean mass sits in its range.'} A change under 1 kg is hard to see; one of a few kilograms shows. Seen from the front, left is on the left, as in your report.</p><p>Left to right lean difference: arms ${arm.toFixed(2)} kg, legs ${leg.toFixed(2)} kg. Abdominal circumference ${L.abd} cm, waist to hip ratio ${L.whr.v}.</p>`;
 }
 const LIGHT={good:'#4fd1ba',high:'#ff9a60',low:'#6fa8ea',bad:'#ff7d78',same:'#6f868d'};
 const shown=()=>tab==='body-map'&&shapeOf==='first'?scans[0]:scans[scans.length-1];
@@ -802,23 +801,23 @@ function segColour(k){
   return (m==='fat'?d<0:d>0)?LIGHT.good:LIGHT.bad;
 }
 /* Scan figures -> the 13 controls of the body. Litres = lean / 1.1 + fat / 0.9. Muscle controls follow where lean mass sits in its range; the rest are solved so that total volume, waist, hip and each arm and leg change as measured. */
-function bodyShape(s){
+function bodyShape(s,lean){
   const B=window.BODYC,lit=x=>x.lean.v/1.1+x.fat.v/.9,cl=(v,a)=>Math.max(-a,Math.min(a,v)),K=['la','ra','ll','rl'];
-  const want=[s.lbm.v/1.1+s.bfm.v/.9,s.abd,s.abd/s.whr.v,...K.map(k=>lit(s.seg[k]))].map((v,i)=>v-B.refTargets[i]);
-  const ex=[...K,'tr'].map(k=>{const r=s.seg[k].lean;return cl(.6*(r.v-(r.lo+r.hi)/2)/((r.hi-r.lo)/2),1)});ex.push(cl((20-s.bf.v)/8,1));
+  const q=B.height/(s.height||B.height),want=[s.lbm.v/1.1+s.bfm.v/.9,s.abd,s.abd/s.whr.v,...K.map(k=>lit(s.seg[k]))].map((v,i)=>v*(i===1||i===2?q:q**3)-B.refTargets[i]); // the model has one height, so the figures are brought to it
+  const ex=[...K,'tr'].map(k=>{const r=s.seg[k].lean;return cl(.6*(r.v-(r.lo+r.hi)/2)/((r.hi-r.lo)/2),1)});ex.push(cl((20-s.bf.v)/8,1)+(lean?1:0));
   const e=ex.map((v,i)=>v-B.refExplicit[i]),left=want.map((v,i)=>v-B.JE[i].reduce((a,x,j)=>a+x*e[j],0));
-  return [...B.M.map(r=>cl(r.reduce((a,x,j)=>a+x*left[j],0),1.4)),...e];
+  return [...B.M.map(r=>cl(r.reduce((a,x,j)=>a+x*left[j],0),2.2)),...e];
 }
 let three=null,tab='overview',shapeKey='';
 function figure(){
   document.querySelectorAll('#vw button,#vb button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='muscle')===(measure==='lean'))));
   const F=scans[0],L=scans[scans.length-1];
-  $('when').hidden=measure==='lean'||scans.length<2;
+  $('when').hidden=scans.length<2;
   {const D=[['first',shortDate(F.date)],['last',shortDate(L.date)]],el=$('sh');if(!keepBtns(el,D,'s',shapeOf)){el.querySelectorAll('button').forEach(b=>b.remove());el.insertAdjacentHTML('beforeend',D.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${shapeOf===k}">${n}</button>`).join(''))}}
   above();
   if(!three)return;
-  three.f.show(measure==='lean'?'muscle':'body');
-  const s=shown(),key=s.date+s.time+s.weight;if(key!==shapeKey){shapeKey=key;three.f.shape(bodyShape(s))}
+  const lean=measure==='lean',s=shown(),key=s.date+s.time+s.weight+lean;three.f.show(lean);
+  if(key!==shapeKey){shapeKey=key;three.f.shape(bodyShape(s,lean))}
   three.recolour();
 }
 function buildFigure(){

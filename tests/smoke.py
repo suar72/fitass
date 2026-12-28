@@ -63,6 +63,8 @@ with sync_playwright() as p:
     assert page.evaluate("(()=>{const c=$('gal').querySelector('.cur').getBoundingClientRect();return Math.abs(c.left+c.right-innerWidth)})()") < 2, 'the picture in view should be centred'
     row = page.evaluate("(()=>{const a=$('pshare').getBoundingClientRect(),b=$('pread').getBoundingClientRect();return [a.left,innerWidth-b.right]})()")
     assert row == [20, 20], f'the Share row should keep the page margins, {row}'
+    far = page.evaluate("(()=>{const a=bodyShape(scans[0]),b=bodyShape(scans[scans.length-1],true);return [a.length,Math.max(...[...a,...b].map(Math.abs)),b.every(Number.isFinite)]})()")
+    assert far[0] == 13 and far[1] < 2.2 and far[2], f'the body should reach the scan without hitting its limits, {far}'
     first = page.evaluate("$('gal').querySelector('canvas').toDataURL()")
     page.click('#gprev')
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===$('gal').children.length&&!document.querySelector('#gal canvas.old')",timeout=40000)
