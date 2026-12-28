@@ -1,5 +1,5 @@
 """Opens the example build and uses it. Needs: pip install playwright && playwright install chromium"""
-import functools, http.server, pathlib, subprocess, sys, threading
+import functools, http.server, pathlib, re, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -10,6 +10,13 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT / 'dist')))
 threading.Thread(target=server.serve_forever, daemon=True).start()
+
+# every class the scripts write must still have a style (a clean-up once removed two that were in use)
+css = ''.join(re.findall(r'<style>(.*?)</style>', (ROOT / 'src/template.html').read_text(), re.S))
+styled = set(re.findall(r'\.([a-zA-Z][\w-]*)', css))
+for js in (ROOT / 'src').glob('*.js'):
+    used = {c for m in re.findall(r'class="([^"]*)', js.read_text()) for c in re.findall(r'(?<![\w$.{-])[a-z][\w-]*', re.sub(r'\$\{[^}]*\}', ' ', m))}
+    assert used <= styled, f'{js.name}: classes without a style, {sorted(used - styled)}'
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])

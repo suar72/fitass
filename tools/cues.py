@@ -112,11 +112,11 @@ GP={
 'bbrow':(['pron','Palms face your legs, '+UP+'.'],'n',''),'squat':(['pron','Palms face forward. The picture shows the view from behind you.'],'n',''),
 'deadlift':(['pron','Palms face your legs, '+UP+'.'],'d',''),'sumodl':(['pron','Palms face your legs, '+UP+'.'],'d',''),'rdl':(['pron','Palms face your legs, '+UP+'.'],'r',''),
 'dbrdl':(['pron','Palms face your thighs, '+UP+'.'],'s',''),'front':(['pron','Palms face the floor at the top, '+UP+'.'],'s',''),
-'curl':(['sup','Palms face up, '+SEE+' at the top.'],'a','barbell curl'),'preacher':(['sup','Palms face up, '+SEE+' at the top.'],'a','barbell curl'),
+'curl':(['sup','Palms face up. At the top of the curl, you see your palms and fingers.'],'a','barbell curl'),'preacher':(['sup','Palms face up. At the top of the curl, you see your palms and fingers.'],'a','barbell curl'),
 'hammer':(['neu','Palms face each other all the way, thumbs on top.'],'n',''),'row':(['neu','Palms face each other.'],'w',''),
 }
 for k,t in {'dbrow':'Palms face your body.','kbrow':'Palms face your body.','tbar':'Palms face each other.','cdip':'Palms face your body.','mdip':'Palms face your body.','lateral':'Palms face your thighs at the bottom and the floor at the top.','rear':'Palms face each other at the bottom.','mrear':'Palms face each other. Palms down also works on most machines.','kick':'Palms face your body.','pecdeck':'Palms face each other as the handles meet.','lunge':'Palms face your thighs.'}.items():GP[k]=(['neu',t],'s','')
-for k,v in {'ezcurl':('sup','Palms face up, '+SEE+' at the top.'),'ezprea':('sup','Palms face up, '+SEE+' at the top.'),'ezrev':('pron','Palms face down, '+UP+' at the top.'),'ezrevp':('pron','Palms face down, '+UP+' at the top.'),'ezskull':('pron','Palms face your feet, '+UP+'.'),'ezup':('pron','Palms face your legs, '+UP+'.')}.items():GP[k]=([*v],'s','')
+for k,v in {'ezcurl':('sup','Palms face up. At the top of the curl, you see your palms and fingers.'),'ezprea':('sup','Palms face up. At the top of the curl, you see your palms and fingers.'),'ezrev':('pron','Palms face down, '+UP+' at the top.'),'ezrevp':('pron','Palms face down, '+UP+' at the top.'),'ezskull':('pron','Palms face your feet, '+UP+'.'),'ezup':('pron','Palms face your legs, '+UP+'.')}.items():GP[k]=([*v],'s','')
 GP['arnold']=(['turn',''],'s','')
 for k,v in GP.items():EX[k]['h']=[v[0][0],v[0][1],v[1],v[2],int(k in('ezskull','bench','incline','military','dbpress','standpress','arnold','chestpress','mincline','mpress'))]
 assert set(C)==set(EX)
