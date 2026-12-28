@@ -175,7 +175,7 @@ function openMuscle(k){
 /* ---- Workout tab: today's program and templates by goal. It plans only: training is logged in his own app ---- */
 let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{},cu:{},own:[]},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed','cu'])if(!W[k]||typeof W[k]!=='object')W[k]={};if(!Array.isArray(W.own))W.own=[];
 const keepW=()=>store.set('evolt-plan-v1',W),GR=[['push','Push'],['pull','Pull'],['legs','Legs'],['upper','Upper body'],['lower','Lower body'],['full','Full body'],['core','Core']],TP=[['machine','Machines'],['free','Free weights'],['home','Home']],NM=Object.fromEntries(GR);
-const GT={push:'Chest, shoulders and triceps',pull:'Back, rear shoulders and biceps',legs:'Thighs, glutes and calves',upper:'Chest, back, shoulders and arms',lower:'Legs with some trunk work',full:'One main move for each big muscle',core:'Abs and lower back'};
+const GT={push:'Chest, shoulders and triceps',pull:'Back, rear shoulders and biceps',legs:'Thighs, glutes and calves',upper:'Chest, back, shoulders and arms',lower:'Legs with some trunk work',full:'One main move for each big muscle',core:'Abs and trunk'};
 const PL=[['ul','Upper, lower'],['ppl','Push, pull, legs'],['full','Full body']],ORDER=Object.keys(EX),KIND={m:'Machine',p:'Machine',b:'Barbell',e:'EZ bar',d1:'Dumbbell',d2:'Dumbbells',w:'Body weight'};
 const pic=(k,c='')=>{const i=ORDER.indexOf(k);return `<span class="pic ${c}" aria-hidden="true"${i<0?'':` style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/8*100}%"`}></span>`};
 /* a session's kind, from where its sets went */
