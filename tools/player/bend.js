@@ -53,6 +53,12 @@ window.BEND = (() => {
       wrist(s) { const R = rot('grip' + s), b = unit(sub(B.W(s), B.E(s))), c = k => dot(b, [R[k], R[3 + k], R[6 + k]]); return [Math.asin(c(0)), Math.atan2(c(2), c(1))].map(v => Math.round(v * 180 / Math.PI)) },
       /** how far the forearm is twisted between elbow and wrist, in degrees. The clips stay between about -10 and 140 */
       twist(s) { const A = rot('fore0' + s), M = mm(tr(A), rot('fore2' + s)), g = s === 'L' ? -1 : 1, ax = unit([g * .091, -.221, .051]), w = Math.sqrt(Math.max(1e-9, 1 + M[0] + M[4] + M[8])) / 2, v = [M[7] - M[5], M[2] - M[6], M[3] - M[1]].map(x => x / (4 * w)), a = 2 * Math.atan2(dot(v, ax), w) * 180 / Math.PI; return Math.round(g * (a > 180 ? a - 360 : a < -180 ? a + 360 : a)) },
+      /** the elbow placed where the forearm twists as little as in the clip (`want`) and the wrist is at ease */
+      settle(s, want = B.first[s]) { const keep = now.slice(); let m = 1e9, k = 0; for (let a = -110; a <= 110; a += 5) { B.swivel(s, a); const v = B.strain(s) ** 2 * 2 + Math.max(0, Math.abs(B.twist(s) - want) - 8) ** 2 + .02 * a * a; if (v < m) { m = v; k = a } now.set(keep) } if (k) B.swivel(s, k) },
+      /** a flat hand turned on the floor until the forearm twists no more than this */
+      turnHand(s, most) { for (let i = 0; i < 4; i++) { const t = B.twist(s), u = unit(sub(B.W(s), B.E(s))), v = ((t % 360) + 360) % 360; if (v <= most) return; const W = B.W(s), E = B.E(s), T = spin(u, (s === 'L' ? -1 : 1) * (v - most) * -1); B.arm(s, E, W, T) } },
+      /** a free hand turned until the forearm has this twist */
+      untwist(s, to) { for (let i = 0; i < 4; i++) { const E = B.E(s), W = B.W(s), d = ((to - B.twist(s) + 540) % 360) - 180; if (Math.abs(d) < 2) return; B.arm(s, E, W, spin(sub(W, E), (s === 'L' ? -1 : 1) * d)) } },
       /** the elbow turned by `deg` about the line from shoulder to wrist; the hand stays where it is */
       swivel(s, a) { const S = B.S(s), W = B.W(s); B.arm(s, add(S, app(spin(sub(W, S), a), sub(B.E(s), S))), W) },
       /** the hand turned to the side about the middle of its grip, with the arm following */
@@ -73,7 +79,7 @@ window.BEND = (() => {
       straight(s) { const R = rot('grip' + s), y = [-R[1], -R[4], -R[7]], b = unit(sub(B.W(s), B.E(s))), v = dot(y, b) > 0 ? y : mul(y, -1), ax = cross(v, b), W = B.W(s); if (len(ax) > 1e-4) go(['grip' + s], spin(ax, Math.atan2(len(ax), dot(v, b)) * 180 / Math.PI), W) },
       bar(v) { skin.bar.set(...v) }, barAt: () => [skin.bar.x, skin.bar.y, skin.bar.z],
     };
-    return B
+    B.first = { L: B.twist('L'), R: B.twist('R') }; return B
   }
   return { make }
 })();

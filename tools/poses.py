@@ -75,7 +75,9 @@ with sync_playwright() as p:
         for n in names:
             o = g.evaluate('([r,n])=>{const P=POSES[r],A=Object.values(P.S).map(run=>({f:P.f,run})),q=PL.shot({...P,run:P.S[n],S:0},A);window.EDIT=null;return q}', [row, n]); g.wait_for_timeout(150)
             Image.open(io.BytesIO(g.screenshot(omit_background=True))).save(ROOT / f'public/moves/pos-{row}_{n}.webp', quality=80, method=6)
-            print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m", 'wrists', o['wrist'], 'twist', o['twist']); marks[f'{row}_{n}'] = overlay(o['marks'])
+            print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m", 'wrists', o['wrist'], 'twist', o['twist'])
+            assert all(-15 <= t <= 160 for t in o['twist']) and all(abs(w[0]) <= 32 for w in o['wrist']), f'{row}_{n}: the forearm or wrist is bent further than a real one goes'
+            marks[f'{row}_{n}'] = overlay(o['marks'])
     b.close()
 marks = {k: v for k, v in marks.items() if (ROOT / f'public/moves/pos-{k}.webp').exists()}
 file.write_text(json.dumps(marks, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')

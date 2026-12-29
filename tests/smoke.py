@@ -210,7 +210,7 @@ with sync_playwright() as p:
     # every position has a picture and sources, and the ones drawn for an exercise carry its name
     rows = page.evaluate("Object.entries(POS).flatMap(([k,L])=>L.flatMap(t=>[t.S.some(x=>x[0]===t.at)||!t.at,...t.S.map(x=>[k,x[0],!!KINDS[x[4]]&&t.src.every(s=>!!SRC[s])&&!!t.sum])]))")
     pics = [r for r in rows if r is not True]
-    assert all(pics) and all(r[2] and (_p.Path(__file__).resolve().parent.parent / f'public/moves/pos-{r[1]}.webp').exists() for r in pics), 'a position is not complete'
+    assert all(pics) and all(r[2] and (_p.Path(__file__).resolve().parent.parent / f'public/moves/pos-{r[1]}.webp').stat().st_size > 2000 for r in pics), 'a position is not complete'
     drawn = {r[1] for r in pics}
     poses = json.loads((_p.Path(__file__).resolve().parent.parent / 'data/poses.json').read_text())
     assert set(poses) <= drawn and len(poses) > 60, f'drawn but not shown: {set(poses) - drawn}'
