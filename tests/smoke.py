@@ -182,6 +182,20 @@ with sync_playwright() as p:
     assert page.evaluate("[anSel,AN.at(%f,%f)]" % (box[0] + box[2] * .45, box[1] + box[3] * .26))[1] != chest, 'the deep view should take the chest off'
     page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
 
+    # stretches: every one has a pose, muscles that light up and a part of the list, and switching fast does not break the figure
+    page.evaluate("showTab('workout');openStretches()"); page.wait_for_timeout(400)
+    assert page.evaluate("document.querySelectorAll('#strl .wx').length") == page.evaluate("STR.length"), 'each stretch should be listed once'
+    page.evaluate("openStr('side')"); page.wait_for_function("SF&&!$('strwait').textContent", timeout=20000)
+    for k in page.evaluate("STR.map(s=>s.k)"):
+        page.evaluate("k=>openStr(k)", k); page.wait_for_timeout(60)
+        assert page.evaluate("k=>{const s=STR.find(x=>x.k===k);return !!STRETCHRIG.poses[s.f]&&(!s.set||!!STRETCHRIG.props[s.set])&&s.p.every(x=>PARTS.some(p=>p[0]===x))&&SF.names.some(n=>n[3]==='m'&&s.on.test(n[0]))}", k), f'{k} is not complete'
+    page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    assert not errors, errors
+    # strength next to people who compete
+    got = page.evaluate("(()=>{const M=marksOf('M','b',72.5),a=RANKS.M.b[70],b=RANKS.M.b[75];return [Math.abs(M[6]-(a[6]+b[6])/2)<1e-6,pctOf(M,1),pctOf(M,M[6]),pctOf(M,999),M.every((v,i)=>!i||v>=M[i-1])]})()")
+    assert got == [True, 0, 50, 99, True], f'the marks are wrong: {got}'
+    assert page.evaluate("[!!stepsOf('Band Pull Apart'),!!stepsOf('Skull Crusher'),stepsOf('Bench Press'),stepsOf('zzz')]") == [True, True, None, None], 'written steps'
+
     # two devices of one person share a store
     shelf = {}
     MOCK = """window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{doc:p=>({set:async d=>dbSave(p,JSON.stringify(d)),onSnapshot:f=>{window.PULL=async()=>{const j=await dbLoad(p);f({exists:!!j,data:()=>JSON.parse(j),metadata:{fromCache:false}})};PULL()}})}:null}"""

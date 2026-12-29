@@ -99,3 +99,123 @@ out = {'n': len(V), 'scale': round(scale, 6), 'names': names, 'v': b64(np.round(
 assert len(V) < 32768 and len(names) < 256
 (ROOT / 'public/anatomy.js').write_text(f'/* {meta["attribution"]} Changed for this page: right side only, fewer triangles, shading added. */\nwindow.ANATOMY=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 print('file', (ROOT / 'public/anatomy.js').stat().st_size, 'light', A.mean(), B.mean())
+
+# ---- what bends the figure for the stretches: public/stretches.js. The poses and clips are those of the same project, sampled
+import zlib
+from scipy.spatial import cKDTree
+repo = pathlib.Path(sys.argv[2])          # a copy of the repository, for motion/
+J = meta['joints']; jid = {j['name']: i for i, j in enumerate(J)}
+order = [jid[gltf['nodes'][k]['name']] for k in gltf['skins'][0]['joints']]
+W = np.zeros((len(V), 4)); K = np.zeros((len(V), 4), int)
+src_of = {}
+for pr in gltf['meshes'][0]['primitives']:
+    a = pr['attributes']; P, UV, jj, ww, I = acc(a['POSITION']), acc(a['TEXCOORD_0']), acc(a['JOINTS_0']), acc(a['WEIGHTS_0']), acc(pr['indices']).reshape(-1, 3)
+    c = np.floor(UV[:, 0] * meta['palette']['cells']).astype(int)
+    for k in np.unique(c):
+        if int(k) in cell: q = np.flatnonzero(c == k); src_of.setdefault(cell[int(k)], []).append((P[q], jj[q], ww[q]))
+byname = {(S[s]['base'], S[s]['side']): L for s, L in src_of.items()}
+for i, x in enumerate(names):
+    L = byname[(x[0], 'right' if x[5] else 'midline')]; P, jj, ww = (np.concatenate(z) for z in zip(*L)); q = np.flatnonzero(ID == i)
+    d, near = cKDTree(P).query(V[q]); K[q] = np.array(order)[jj[near]]; W[q] = ww[near]
+W = np.round(W / W.sum(1, keepdims=True) * 255); W[:, 0] += 255 - W.sum(1)
+assert W.min() >= 0 and len(J) < 256
+def clip(name):
+    r = (repo / f'motion/stretches/{name}.json.deflate').read_bytes()
+    for w in (15, -15):
+        try: return json.loads(zlib.decompress(r, w))
+        except zlib.error: pass
+r3 = lambda a, n=4: [round(float(x), n) for x in a]
+Q = {}
+def frame(rot, root): return {'r': {str(jid[k]): r3(q) for k, q in rot.items() if abs(q[3]) < .99999}, 't': r3(root)}
+def pose(n): p = meta['poses'][n]; return frame(p['rotations'], p['rootTranslation'])
+def taken(name, times, f):
+    c = clip(name); out = []
+    for t in times:
+        i = min(c['frames'] - 1, round(t * c['fps'])); out.append(frame({k: (v[i] if isinstance(v[0], list) else v) for k, v in c['rotations'].items()}, c['rootTranslation'][i]))
+    return {'f': out, 's': f, 'loop': bool(c['loop'])}
+step = lambda a, b, n: [a + (b - a) * i / n for i in range(n + 1)]
+stand = pose('stand')
+for k in 'pike pancake side_split deep_lunge doorway_stretch half_kneeling_stretch overhead_triceps_stretch front_split'.split(): Q[k] = {'f': [pose(k)], 's': 1, 'loop': False}
+# two poses of our own, put together from the parts of theirs: a forward fold (the pike with the legs upright and the feet flat) and a calf stretch at a wall
+from scipy.spatial.transform import Rotation as Rot
+def world(rot, root):
+    R, O = {}, {}
+    def go(j):
+        n = J[j]['name']; q = Rot.from_quat(rot.get(n, [0, 0, 0, 1])); p = J[j]['parent']; r = np.array(J[j]['position'])
+        if not p: R[j], O[j] = q, r + root; return
+        p = jid[p]
+        if p not in R: go(p)
+        O[j] = O[p] + R[p].apply(r - np.array(J[p]['position'])); R[j] = R[p] * q
+    for j in range(len(J)):
+        if j not in R: go(j)
+    return R, O
+VV = np.concatenate([V, V[right == 1] * flip]); mirror = np.array([jid[j['mirror']] for j in J]); KK = np.concatenate([K, mirror[K[right == 1]]]); WW = np.concatenate([W, W[right == 1]]) / 255
+def skin(rot, root):
+    R, O = world(rot, root); M = np.stack([R[j].as_matrix() for j in range(len(J))]); T = np.stack([O[j] for j in range(len(J))]); at = np.array([j['position'] for j in J])
+    return sum(WW[:, [c]] * (np.einsum('nij,nj->ni', M[KK[:, c]], VV - at[KK[:, c]]) + T[KK[:, c]]) for c in range(4))
+def turn(n, **deg):
+    q = Rot.identity()
+    for k, a in deg.items(): q = Rot.from_rotvec(np.radians(a) * np.array(J[jid[n]]['dof'][k])) * q
+    return q
+def settle(rot):
+    root = np.zeros(3); P = skin(rot, root); root[1] = -P[:, 1].min(); return frame(rot, root)
+rot_of = lambda n: {k: list(v) for k, v in meta['poses'][n]['rotations'].items()}
+a = rot_of('pike'); st = rot_of('stand')
+for k in list(a):
+    if k.startswith(('foot', 'toes', 'hand', 'index', 'middle', 'ring', 'little', 'thumb')): a.pop(k)
+a.update({k: v for k, v in st.items() if k.startswith(('hand', 'index', 'middle', 'ring', 'little', 'thumb'))})
+R, O = world(a, np.zeros(3)); leg = O[jid['foot_r']] - O[jid['thigh_r']]; leg[0] = 0
+back = Rot.align_vectors([[0, -1, 0]], [leg / np.linalg.norm(leg)])[0]; a['root'] = (back * Rot.from_quat(a['root'])).as_quat()
+R, O = world(a, np.zeros(3)); keep = {s: R[jid['thigh_' + s]] for s in 'rl'}
+a['root'] = (Rot.from_rotvec([np.radians(1), 0, 0]) * Rot.from_quat(a['root'])).as_quat()          # a little deeper at the hips
+R, O = world(a, np.zeros(3))
+for s in 'rl': a['thigh_' + s] = (R[jid[J[jid['thigh_' + s]]['parent']]].inv() * keep[s]).as_quat()
+R, O = world(a, np.zeros(3))
+for s in 'rl':       # soles flat
+    a['foot_' + s] = (R[jid[J[jid['foot_' + s]]['parent']]].inv() * Rot.from_rotvec([0, 0, 0])).as_quat()
+Q['fold'] = {'f': [settle(a)], 's': 1, 'loop': False}
+c = {k: v for k, v in rot_of('stand').items() if not k.startswith(('girdle', 'shoulder', 'acromion', 'clavicle', 'scapula', 'upper_arm', 'forearm', 'radius', 'hand', 'thigh', 'shin', 'foot', 'index', 'middle', 'ring', 'little', 'thumb'))}
+c.update({k: v for k, v in rot_of('plank').items() if k.startswith(('girdle', 'shoulder', 'acromion', 'clavicle', 'scapula', 'upper_arm', 'forearm', 'radius', 'hand', 'index', 'middle', 'ring', 'little', 'thumb'))})
+c['root'] = turn('root', flexion=14).as_quat()
+c['thigh_r'] = turn('thigh_r', flexion=-14).as_quat()                               # back leg, 28 degrees from upright, knee straight
+c['thigh_l'] = turn('thigh_l', flexion=42).as_quat(); c['shin_l'] = turn('shin_l', flexion=42).as_quat()
+R, O = world(c, np.zeros(3))
+for s in 'rl': c['foot_' + s] = (R[jid[J[jid['foot_' + s]]['parent']]].inv() * Rot.from_rotvec([0, 0, 0])).as_quat()
+# the front foot stands on the floor as well: straighten or bend its knee until both soles are level
+for _ in range(40):
+    R, O = world(c, np.zeros(3)); gap = O[jid['foot_l']][1] - O[jid['foot_r']][1]
+    if abs(gap) < .001: break
+    b = Rot.from_quat(c['shin_l']).magnitude() - gap * 1.2; th = np.degrees(b)
+    c['shin_l'] = turn('shin_l', flexion=th).as_quat(); c['thigh_l'] = turn('thigh_l', flexion=th * .5 + 21).as_quat(); R, O = world(c, np.zeros(3)); c['foot_l'] = R[jid[J[jid['foot_l']]['parent']]].inv().as_quat()
+fc = settle(c); P = skin(c, np.array(fc['t'])); hand = P[P[:, 1] > P[:, 1].max() - .7][:, 2].max()
+Q['calf'] = {'f': [fc], 's': 1, 'loop': False}
+print('calf gap', gap, 'hands at', hand)
+Q['stand'] = {'f': [stand], 's': 1, 'loop': False}
+Q['couch_stretch'] = taken('couch_stretch', step(0, 3.4, 12), 3.4)
+Q['figure_four_stretch'] = taken('figure_four_stretch', step(0, 5, 16), 5)
+Q['standing_side_reach'] = taken('standing_side_reach', step(0, 5, 14), 5)
+Q['cat_cow'] = taken('cat_cow', step(0, 6, 18), 6)
+Q['foam_roller_extension'] = taken('foam_roller_extension', step(0, 10, 12), 10)
+mot = json.loads((repo / 'motion/stretches.json').read_text())['setups']
+props = {k: [{x: p[x] for x in ('kind', 'at', 'size', 'axis', 'radius', 'length') if x in p} for p in (meta['setups'].get(k) or mot[k])['props']] for k in ('wall', 'doorway', 'foam_roller')}
+props['front'] = [{'kind': 'box', 'at': [0, 1.0, round(float(hand) + .03, 4)], 'size': [.7, 2.0, .06]}]
+mir = [jid[j['mirror']] for j in J]
+rig = {'parent': [jid[j['parent']] if j['parent'] else -1 for j in J], 'pos': [r3(np.array(j['position'])) for j in J], 'mirror': mir, 'mid': round(mid, 5), 'k': b64(K.astype('u1')), 'w': b64(W.astype('u1')), 'props': props, 'poses': Q}
+(ROOT / 'public/stretches.js').write_text(f'/* {meta["attribution"]} Changed for this page: poses and clips sampled, weights moved onto the lighter figure. */\nwindow.STRETCHRIG=' + json.dumps(rig, separators=(',', ':')) + ';\n', encoding='utf-8')
+print('stretches', (ROOT / 'public/stretches.js').stat().st_size, 'nearest', d.max())
+
+# which muscles each stretch lengthens, from their attachments (straight lines, so a rough check): over 1.045 times the length when standing
+def lengths(f):
+    R, O = world({J[int(k)]['name']: v for k, v in f['r'].items()}, np.array(f['t'])); out = {}
+    for x in meta['structures']:
+        A = x.get('attachments')
+        if x['layer'] == 'muscles' and A and len(A) > 1:
+            P = [O[jid[a['joint']]] + R[jid[a['joint']]].apply(np.array(a['offset'])) for a in A]; out[x['id']] = sum(np.linalg.norm(P[i + 1] - P[i]) for i in range(len(P) - 1))
+    return out
+L0 = lengths(stand)
+for k, v in Q.items():
+    if k == 'stand': continue
+    best = {}
+    for f in v['f']:
+        for m, l in lengths(f).items(): best[m[:-2]] = max(best.get(m[:-2], 0), l / L0[m])
+    print(k, ' '.join(f'{m} {r:.2f}' for m, r in sorted(best.items(), key=lambda z: -z[1]) if r > 1.045 and S.get(m + '_r', {}).get('group') not in ('hand_muscles', 'foot_muscles', 'forearm_flexors', 'forearm_extensors', 'neck'))[:520])

@@ -34,8 +34,10 @@ def thai():
 parts = {
     '/*PARSER*/': cut('parser.js') + cut('fields.js') + cut('workouts.js'),
     '/*LANG*/': read('src/lang.js').replace('/*TH*/{}', thai()),
-    '/*TRAIN*/': read('src/train.js') + read('src/workout.js') + read('src/progress.js') + read('src/art.js') + read('src/terrain.js') + read('src/scapes.js') + read('src/sync.js'),
+    '/*TRAIN*/': read('src/train.js') + read('src/workout.js') + read('src/progress.js') + read('src/art.js') + read('src/terrain.js') + read('src/scapes.js') + read('src/stretch.js') + read('src/sync.js'),
     '/*SHARES*/{}': read('data/shares.json'),
+    '/*RANKS*/{}': read('data/ranks.json').strip(),
+    '/*STEPS*/{}': json.dumps({l.split('|')[0]: l.split('|')[1:] for l in read('data/steps.txt').splitlines()}, separators=(',', ':'), ensure_ascii=False),
     '/*NAMES*/{}': read('data/names.json'),
     '/*MAP*/{w:460,h:920,at:{}}': read('data/map.json'),
     "/*LIB*/{ex:{},prog:{},mus:{},gen:''}": read('data/guide.json'),

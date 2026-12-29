@@ -106,3 +106,7 @@ human-muscle-rig (every muscle in 3D: anatomy.js)
 human-muscle-rig (c) 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Adapted from BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/).
 Changed for this page: right side only (the page mirrors it), fewer triangles, face left out, shading added.
+The stretches (stretches.js) use its poses and clips, sampled, with the weights moved onto the lighter figure. The forward fold and the calf stretch are put together from parts of its poses.
+
+OpenPowerlifting (strength next to people who compete): this page uses data from the OpenPowerlifting project, https://www.openpowerlifting.org. Public domain.
+free-exercise-db (steps of stretches and exercises, in our own words): https://github.com/yuhonas/free-exercise-db. Public domain (Unlicense).
