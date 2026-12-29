@@ -49,6 +49,26 @@ window.BEND = (() => {
         const n1 = len(n) > .01 ? mul(n, Math.sign(dot(n, cross(a1, cross(app(spin([0, 1, 0], 0), n0), a1))) || 1)) : n0;
         go(['thigh' + s], mm(basis(a1, n1), tr(basis(a0, n0))), P); go(['shin' + s], mm(basis(b1, n1), tr(basis(b0, n0))), K0, K1); go(['foot' + s], H, A0, E)
       },
+      /** how the wrist is bent, in degrees: to the side, and forwards or back. 0 is in line with the forearm */
+      wrist(s) { const R = rot('grip' + s), b = unit(sub(B.W(s), B.E(s))), c = k => dot(b, [R[k], R[3 + k], R[6 + k]]); return [Math.asin(c(0)), Math.atan2(c(2), c(1))].map(v => Math.round(v * 180 / Math.PI)) },
+      /** the elbow turned by `deg` about the line from shoulder to wrist; the hand stays where it is */
+      swivel(s, a) { const S = B.S(s), W = B.W(s); B.arm(s, add(S, app(spin(sub(W, S), a), sub(B.E(s), S))), W) },
+      /** the hand turned to the side about the middle of its grip, with the arm following */
+      tilt(s, a) { const k = at('grip' + s), R = rot('grip' + s), n = [R[2], R[5], R[8]], g = [now[k + 3], now[k + 7], now[k + 11]], T = spin(n, a), S = B.S(s), E = B.E(s), W = add(app(T, sub(B.W(s), g)), g); const pole = sub(E, S); B.reach(s, W, pole, T) },
+      /** how far a wrist is past what is comfortable: 27 degrees to the little finger, 17 to the thumb, 35 back, 25 forwards */
+      strain(s) { const R = rot('grip' + s), b = unit(sub(B.W(s), B.E(s))), c = k => dot(b, [R[k], R[3 + k], R[6 + k]]); return B.over(c(0), c(1), c(2), s) },
+      over(x, y, z, s) { const d = Math.asin(Math.max(-1, Math.min(1, x))) * 180 / Math.PI * (s === 'L' ? -1 : 1), f = Math.atan2(z, y) * 180 / Math.PI, o = (v, lo, hi) => Math.max(0, lo - v, v - hi); return Math.hypot(o(d, -27, 17), o(f, -35, 25)) },
+      side(s) { const R = rot('grip' + s), b = unit(sub(B.W(s), B.E(s))); return Math.asin(Math.max(-1, Math.min(1, dot(b, [R[0], R[3], R[6]])))) * 180 / Math.PI * (s === 'L' ? -1 : 1) },
+      /** strain if the elbow were turned by a */
+      try(s, a) { const S = B.S(s), W = B.W(s), E = add(S, app(spin(sub(W, S), a), sub(B.E(s), S))), R = rot('grip' + s), b = unit(sub(W, E)), c = k => dot(b, [R[k], R[3 + k], R[6 + k]]); return [B.over(c(0), c(1), c(2), s), E] },
+      /** the middle of the grip, and the direction of the handle */
+      grip: s => { const k = at('grip' + s); return [now[k + 3], now[k + 7], now[k + 11]] }, handle: s => { const R = rot('grip' + s); return [R[0], R[3], R[6]] },
+      /** elbow, then hand, turned until the wrist is comfortable */
+      ease(s, most = 14) { let m = 1e9, k = 0; for (let a = -60; a <= 60; a += 2) { const v = B.try(s, a)[0] ** 2 + .2 * a * a; if (v < m) { m = v; k = a } } if (k) B.swivel(s, k); const d = B.side(s), t = Math.max(-most, Math.min(most, d < -24 ? d + 24 : d > 14 ? d - 14 : 0)); if (t) B.tilt(s, t * (s === 'L' ? 1 : -1)) },
+      /** the hand rolled around the handle until the wrist bends back no more than this */
+      roll(s, most = 15) { for (let i = 0; i < 6; i++) { const f = B.wrist(s)[1]; if (Math.abs(f) <= most) return; const h = B.handle(s), g = B.grip(s), pole = sub(B.E(s), B.S(s)), a = (Math.abs(f) - most) * Math.sign(f) * .8, T = spin(h, a), W = add(app(T, sub(B.W(s), g)), g); B.reach(s, W, pole, T); if (Math.abs(B.wrist(s)[1]) > Math.abs(f)) { const U = spin(h, -2 * a), V = add(app(U, sub(B.W(s), g)), g); B.reach(s, V, pole, U) } } },
+      /** the hand in line with the forearm */
+      straight(s) { const R = rot('grip' + s), y = [-R[1], -R[4], -R[7]], b = unit(sub(B.W(s), B.E(s))), v = dot(y, b) > 0 ? y : mul(y, -1), ax = cross(v, b), W = B.W(s); if (len(ax) > 1e-4) go(['grip' + s], spin(ax, Math.atan2(len(ax), dot(v, b)) * 180 / Math.PI), W) },
       bar(v) { skin.bar.set(...v) }, barAt: () => [skin.bar.x, skin.bar.y, skin.bar.z],
     };
     return B

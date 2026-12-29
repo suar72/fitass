@@ -216,6 +216,10 @@ with sync_playwright() as p:
     assert set(poses) <= drawn and len(poses) > 60, f'drawn but not shown: {set(poses) - drawn}'
     assert page.evaluate("POS.pushup.map(t=>t.t)") == ['Head and eyes', 'Easier or harder', 'Hand width', 'Elbow angle'], 'push-up positions'
 
+    # no animation bends a wrist further than a real one goes
+    bad = subprocess.run(['node', 'tools/wrists.js', '--check'], capture_output=True, text=True, cwd=_p.Path(__file__).resolve().parent.parent)
+    assert not bad.returncode and not bad.stdout.strip(), f'wrists: {bad.stdout}{bad.stderr[-300:]}'
+
     # two devices of one person share a store
     shelf = {}
     MOCK = """window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{doc:p=>({set:async d=>dbSave(p,JSON.stringify(d)),onSnapshot:f=>{window.PULL=async()=>{const j=await dbLoad(p);f({exists:!!j,data:()=>JSON.parse(j),metadata:{fromCache:false}})};PULL()}})}:null}"""

@@ -51,7 +51,7 @@ def main(keys):
             g.evaluate('([id,at,turn])=>{window.P=MovePlayer(h);P.load(id);P.turn(turn)}', [e['id'], 0, TURN.get(k, 0)])
             g.wait_for_timeout(600)
             text = (ROOT / f"public/moves/{e['id']}.js").read_text()
-            frames = len(base64.b64decode(json.loads(text[text.index(']=') + 2:].rstrip().rstrip(';'))['q']['depth'][1])) // 2
+            frames = len(base64.b64decode(json.JSONDecoder().raw_decode(text[text.index(']=') + 2:])[0]['q']['depth'][1])) // 2
             g.evaluate('f=>P.still(f,1.06)', round(frames * AT.get(k, .45)))
             u = g.evaluate("h.querySelector('canvas').toDataURL()")
             im = Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')

@@ -19,7 +19,7 @@ player = player.replace("from './skin'", "from './_skin'").replace('    settle()
       const f = pose(o), tall = Math.max(d - c, (b - a) * .75) * (o.pad || 1.1), C = r.clone().multiplyScalar((a + b) / 2).addScaledVector(t, (c + d) / 2)
       const M = cur.M, parts = M.parts; if (o.bare) cur.eq0 = cur.eq, cur.eq = cur.eq.filter((e: any) => e.k === 'prop'), M.parts = []
       M.parts = [...(M.parts || []), ...W.PROPS]; sweep = 9; shown = -1; yaw = 0; cam = { c: [C.x, C.y, C.z], f: [F.x, F.y, F.z], h: tall, w: tall * 4 / 3 }; draw(); M.parts = parts; if (o.bare) cur.eq = cur.eq0
-      return { f, tall, marks: W.MARKS.map((m: any) => ({ ...m, p: m.p.map((p: number[]) => { const q = new Vector3(...(p as [number, number, number])).sub(C); return [220 + q.dot(r) / tall * 330, 165 - q.dot(t) / tall * 330] }) })) }
+      const Q = W.BEND.make(cur.skin); return { f, tall, wrist: [Q.wrist('L'), Q.wrist('R')], marks: W.MARKS.map((m: any) => ({ ...m, p: m.p.map((p: number[]) => { const q = new Vector3(...(p as [number, number, number])).sub(C); return [220 + q.dot(r) / tall * 330, 165 - q.dot(t) / tall * 330] }) })) }
     },
     settle() {''', 1)
 tmp = [ROOT / 'tools/player/_poses.ts', ROOT / 'tools/player/_skin.ts']
@@ -75,7 +75,7 @@ with sync_playwright() as p:
         for n in names:
             o = g.evaluate('([r,n])=>{const P=POSES[r],A=Object.values(P.S).map(run=>({f:P.f,run})),q=PL.shot({...P,run:P.S[n],S:0},A);window.EDIT=null;return q}', [row, n]); g.wait_for_timeout(150)
             Image.open(io.BytesIO(g.screenshot(omit_background=True))).save(ROOT / f'public/moves/pos-{row}_{n}.webp', quality=80, method=6)
-            print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m"); marks[f'{row}_{n}'] = overlay(o['marks'])
+            print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m", 'wrists', o['wrist']); marks[f'{row}_{n}'] = overlay(o['marks'])
     b.close()
 marks = {k: v for k, v in marks.items() if (ROOT / f'public/moves/pos-{k}.webp').exists()}
 file.write_text(json.dumps(marks, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
