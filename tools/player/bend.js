@@ -18,7 +18,7 @@ window.BEND = (() => {
     const go = (names, R, from, to = from) => { for (const n of names) { const k = at(n), M = mm(R, rot(n)), t = add(app(R, sub([now[k + 3], now[k + 7], now[k + 11]], from)), to); for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) now[k + 4 * r + c] = M[3 * r + c]; now[k + 4 * r + 3] = t[r] } } };
     const ARM = s => ['upper', 'fore0', 'fore1', 'fore2', 'grip'].map(n => n + s), LEG = s => ['thigh', 'shin', 'foot'].map(n => n + s), TOP = ['chest', 'head', ...ARM('L'), ...ARM('R')];
     const B = {
-      UP, add, sub, mul, dot, cross, unit, mix, flat, len, spin, app, all, TOP, ARM, LEG, go, pt, NECK, AT,
+      skin, UP, add, sub, mul, dot, cross, unit, mix, flat, len, spin, app, all, TOP, ARM, LEG, go, pt, NECK, AT,
       S: s => pt('upper' + s, side(AT.S, s)), E: s => pt('upper' + s, side(AT.E, s)), W: s => pt('grip' + s, [0, -.09, open ? 0 : -.015]), H: s => pt('pelvis', side(AT.H, s)), K: s => pt('thigh' + s, side(AT.K, s)), A: s => pt('shin' + s, side(AT.A, s)), waist: () => pt('pelvis', WAIST),
       both: f => ['L', 'R'].map(f), mid: f => mul(add(f('L'), f('R')), .5),
       /** towards the head, to the figure's right, and out of the chest */
@@ -51,6 +51,8 @@ window.BEND = (() => {
       },
       /** how the wrist is bent, in degrees: to the side, and forwards or back. 0 is in line with the forearm */
       wrist(s) { const R = rot('grip' + s), b = unit(sub(B.W(s), B.E(s))), c = k => dot(b, [R[k], R[3 + k], R[6 + k]]); return [Math.asin(c(0)), Math.atan2(c(2), c(1))].map(v => Math.round(v * 180 / Math.PI)) },
+      /** how far the forearm is twisted between elbow and wrist, in degrees. The clips stay between about -10 and 140 */
+      twist(s) { const A = rot('fore0' + s), M = mm(tr(A), rot('fore2' + s)), g = s === 'L' ? -1 : 1, ax = unit([g * .091, -.221, .051]), w = Math.sqrt(Math.max(1e-9, 1 + M[0] + M[4] + M[8])) / 2, v = [M[7] - M[5], M[2] - M[6], M[3] - M[1]].map(x => x / (4 * w)), a = 2 * Math.atan2(dot(v, ax), w) * 180 / Math.PI; return Math.round(g * (a > 180 ? a - 360 : a < -180 ? a + 360 : a)) },
       /** the elbow turned by `deg` about the line from shoulder to wrist; the hand stays where it is */
       swivel(s, a) { const S = B.S(s), W = B.W(s); B.arm(s, add(S, app(spin(sub(W, S), a), sub(B.E(s), S))), W) },
       /** the hand turned to the side about the middle of its grip, with the arm following */

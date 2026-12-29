@@ -33,15 +33,25 @@ const heels = (bend, flat, more = 0) => B => { const { d } = B.axes(), fl = B.un
 const lean = a => B => { const l = B.axes().l, H = B.mid(B.H), up = B.sub(B.mid(B.S), H), now = Math.atan2(B.len(B.flat(up, B.UP)), up[1]) / deg, f = B.unit(B.flat(B.axes().f, B.UP)), sg = B.dot(B.app(B.spin(l, 5), B.UP), f) > 0 ? 1 : -1, fwd = B.dot(up, f) > 0 ? now : -now, t = sg * (a - fwd); B.go(['pelvis'], B.spin(l, t * .55), H); B.go(B.TOP, B.spin(l, t), H); B.go(['head'], B.spin(l, -t * .6), B.pt('chest', B.NECK)); for (const s of ['L', 'R']) B.go(B.ARM(s), B.spin(l, -t), B.S(s));
   const S = B.mid(B.S), r = B.len(B.sub(S, H)); if (a) mark('angle', [H, B.add(H, B.UP, r), S], a + '°'); else mark('line', [H, B.add(H, B.UP, r)]) };
 const dip = a => B => { const { l, d } = B.axes(), S = B.mid(B.S), W = { L: B.W('L'), R: B.W('R') }, f = B.unit(B.flat(B.axes().f, B.UP)), now = Math.atan2(B.dot(d, f), d[1]) / deg, sg = B.dot(B.app(B.spin(l, 5), B.UP), f) > 0 ? 1 : -1; B.whole(B.spin(l, sg * (a - now)), S); const h = B.mid(B.S); B.whole([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0], B.mul(f, Math.sin(a * deg) * .12)); for (const s of ['L', 'R']) B.reach(s, W[s], B.add(B.mul(f, -1), l, (s === 'R' ? 1 : -1) * .25)); for (const s of ['L', 'R']) { B.ease(s); B.roll(s) } const H = B.mid(B.H), T = B.mid(B.S); if (a > 10) mark('angle', [H, B.add(H, B.UP, .45), T], a + '°'); else mark('line', [H, B.add(H, B.UP, .5)]) };
-/* hands this many shoulder widths apart on a bar overhead. A pulldown bar slopes down outside `bend`; hands follow it */
-const bar = (k, bend = 9) => B => {
+/* the middle of the pulldown bar this far from the centre, and its direction, read from the model of the machine */
+const lever = (B, x) => {
+  const skin = B.skin, M = skin.clip.header, near = B.grip('R'), P = []; let ri = 0;
+  for (const e of M.eq) { if (e.k !== 'rigid') continue; const o = 7 * ri++, E = window.EQ[e.n], d = Uint8Array.from(atob(E.p[1]), c => c.charCodeAt(0)), v = Float32Array.from(new Int16Array(d.buffer), q => q / 32767 * E.p[0]), t = skin.places, [a, b, c, w] = [t[o + 3], t[o + 4], t[o + 5], t[o + 6]];
+    for (let k = 0; k < v.length; k += 3) { const p = [v[k], v[k + 1], v[k + 2]], u = B.cross([a, b, c], p), z = B.cross([a, b, c], u); P.push([0, 1, 2].map(m => p[m] + 2 * (w * u[m] + z[m]) + t[o + m])) } }
+  const bar = P.filter(p => Math.abs(p[1] - near[1]) < .16 && Math.abs(p[2] - near[2]) < .06 && Math.abs(p[0]) > .05);   // rings of points along the bar
+  const ring = {}; for (const p of bar) (ring[Math.round(Math.abs(p[0]) / .012)] ||= []).push(p); const R = Object.values(ring).filter(r => r.length > 5).map(r => { const m = c => { const q = r.map(p => c ? p[c] : Math.abs(p[0])); return (Math.min(...q) + Math.max(...q)) / 2 }; return [m(0), m(1), m(2)] }).sort((a, b) => a[0] - b[0]);
+  let k = R.findIndex(r => r[0] > x); if (k < 1) k = k < 0 ? R.length - 1 : 1; const a = R[k - 1], b = R[k], t = (x - a[0]) / (b[0] - a[0]); return { at: B.mix(a, b, t), slope: Math.atan2(b[1] - a[1], b[0] - a[0]) / deg }
+};
+/* hands this many shoulder widths apart on a bar overhead, arms nearly straight */
+const bar = (k, machine) => B => {
   const { l, f } = B.axes(), c = B.mid(B.S), ll = B.unit(B.flat(l, B.UP)), ff = B.unit(B.flat(f, B.UP)), half = .20 * k, ends = [];
   for (const s of ['L', 'R']) {
-    const sg = s === 'R' ? 1 : -1, g = B.grip(s), h = B.handle(s), out = Math.sign(B.dot(h, ll)) * sg, slope = Math.atan2(h[1] * out, Math.abs(B.dot(h, ll))), x0 = Math.abs(B.dot(B.sub(g, c), ll)), onSlope = half > bend;
-    const T = B.add(B.add(g, ll, sg * half - B.dot(B.sub(g, c), ll)), B.UP, bend < 9 ? (Math.max(half, bend) - x0) * Math.tan(slope) : 0), ax = B.cross(ll, B.UP), H = bend < 9 && !onSlope ? B.spin(ax, -sg * slope / deg) : [1, 0, 0, 0, 1, 0, 0, 0, 1];
-    B.reach(s, B.add(T, B.app(H, B.sub(B.W(s), g))), B.add(B.add(B.mul(ll, sg * (k - .6)), ff, 1.7 - .7 * k), B.UP, -1), H); B.ease(s, 12); B.roll(s); B.ease(s, 6); ends.push(B.grip(s))
+    const sg = s === 'R' ? 1 : -1, g = B.grip(s), h = B.handle(s), side = Math.sign(B.dot(h, ll)) * sg, now = Math.atan2(h[1] * side, Math.abs(B.dot(h, ll))) / deg;
+    const T = B.add(g, ll, sg * half - B.dot(B.sub(g, c), ll)), to = machine ? lever(B, half) : { slope: 0 }; if (machine) { T[1] = to.at[1]; T[2] = to.at[2] }
+    const H = B.spin(B.cross(ll, B.UP), sg * (to.slope * .45 - now));
+    B.reach(s, B.add(T, B.app(H, B.sub(B.W(s), g))), B.add(B.add(B.mul(ll, sg * (.35 * k + .1)), ff, 1), B.UP, -.4), H); B.roll(s, 12); ends.push(B.grip(s))
   }
-  const y = Math.max(...ends.map(p => p[1])) + .13, P = ends.map(p => [p[0], y, p[2]]); mark('span', P, k + '×'); window.MARKS[window.MARKS.length - 1].over = 1; mark('see', [B.add(P[0], B.UP, .1)])
+  const y = Math.max(...ends.map(p => p[1])) + .11, P = ends.map(p => [p[0], y, p[2]]); mark('span', P, k + '×'); window.MARKS[window.MARKS.length - 1].over = 1; mark('see', [B.add(P[0], B.UP, .1)])
 };
 const row = a => B => { const { d, l, f } = B.axes(); for (const s of ['L', 'R']) { const S = B.S(s), LF = B.len(B.sub(B.W(s), B.E(s))), E = B.add(S, B.add(B.add(B.mul(d, -Math.cos(a * deg)), l, (s === 'R' ? 1 : -1) * Math.sin(a * deg)), f, -.12)); const e = B.add(S, B.unit(B.sub(E, S)), B.len(B.sub(B.E(s), S))); B.arm(s, e, B.add(e, B.UP, -LF), B.spin(B.UP, (s === 'R' ? 1 : -1) * Math.max(0, a - 15) * .9)) } const S = B.S('R'); mark('angle', [S, B.add(S, d, -.27), B.E('R')], a + '°') };
 /* hips moved until the thighs are this many degrees above level, feet where they are */
@@ -64,9 +74,9 @@ window.POSES = {
   lunge_torso: { ex: 'lunge', f: ['low', 'H'], from: [1, .08, .18], S: { up: lean(0), fwd: lean(30) } },
   revlunge_torso: { ex: 'revlunge', f: ['low', 'H'], from: [1, .08, .18], S: { up: lean(0), fwd: lean(30) } },
   cdip_torso: { ex: 'cdip', f: [.5, 'S'], from: [1, .1, .25], S: { up: dip(5), fwd: dip(30) } },
-  pullup_width: { ex: 'pullup', f: [.6, 'S'], from: [0, .12, -1], S: { w1: bar(1), w15: bar(1.5), w2: bar(2) } },
-  apull_width: { ex: 'apull', f: [.6, 'S'], from: [0, .12, -1], S: { w1: bar(1), w15: bar(1.5), w2: bar(2) } },
-  pulldown_width: { ex: 'pulldown', f: [.4, 'W'], from: [0, .12, -1], low: .8, S: { w1: bar(1, .24), w15: bar(1.5, .24), w2: bar(2, .24) } },
+  pullup_width: { ex: 'pullup', f: [.1, 'S'], from: [0, .12, -1], low: .5, S: { w1: bar(1), w15: bar(1.5), w2: bar(2) } },
+  apull_width: { ex: 'apull', f: [.1, 'S'], from: [0, .12, -1], low: .5, S: { w1: bar(1), w15: bar(1.5), w2: bar(2) } },
+  pulldown_width: { ex: 'pulldown', f: [.9, 'W'], from: [0, .12, -1], low: .8, S: { w1: bar(1, 1), w15: bar(1.5, 1), w2: bar(2, 1) } },
   dbrow_path: { ex: 'dbrow', f: ['high', 'W'], from: [0, .75, -.7], low: .7, S: { close: row(15), half: row(45), wide: row(80) } },
   kbrow_path: { ex: 'kbrow', f: ['high', 'W'], from: [0, .75, -.7], low: .7, S: { close: row(15), half: row(45), wide: row(80) } },
   dbbench_elbow: { ex: 'dbbench', f: ['low', 'W'], from: [0, 1, .12], low: .8, S: { in: elbow(45, -1), mid: elbow(70, -1), out: elbow(90, -1) } },
