@@ -93,6 +93,9 @@ with sync_playwright() as p:
       const W1=withSets([{date:'2026-03-02',time:'09:05',type:'Strength',log:'old'},{date:'2026-03-03',time:'09:05',type:'Strength',log:'kept'}],v);
       return [W1[0].log,W1[1].log,setOf('8×bw+40kg').kg,setOf('30s×bw').s,setOf('12×20.0kg').r,setsText({n:'Pull Up',sets:['8×bw+40kg']}),setsText({n:'Plank',sets:['30s×bw']})]}""")
     assert sets == ['Plank: 30s×bw (warmup)\nPull Up: 8×bw+40kg\nCurl (EZ bar): 10×12.5kg (drop_set)', 'kept', 40, 30, 12, '8\xa0×\xa040\xa0kg (machine setting)', '30\xa0s'], f'the Sets tab is read wrongly: {sets}'
+    warm = page.evaluate("""()=>{const keep=wo,kg={...W.kg};W.kg={};wo=[{date:dayStr(Math.floor(nowNo())-5),time:'10:00',type:'Strength',kind:'Strength',min:40,log:'Bench Press (Barbell): 10×20kg · 10×20kg\\nDumbbell Row: 12×20kg · 12×20kg'}];
+      const L=k=>({L:k.map(k=>({k})),scheme:''}),r=[warmText('bench',''),warmText('dbrow',''),warmText('plank',''),[...warmers(L(['bench','dbrow']))].join(),[...warmers({...L(['bench','dbrow']),scheme:'heavy'})].join(),needOf(L(['bench','dbrow','sideplank','pushdown'])).length,needOf(L(['revlunge'])).length];wo=keep;W.kg=kg;return r}""")
+    assert warm[2:] == ['', 'bench', 'bench,dbrow', 5, 0] and warm[0] == '2.5 kg × 4, 10 kg × 4' and warm[1] == 'two 5 kg × 4, two 7.5 kg × 4', f'the warm-up or the list of equipment is wrong: {warm}'
     bar=page.evaluate("""()=>[setsText({n:'Bench Press',sets:['12×bw','10×5kg']}),setsText({n:'Squat',sets:['12×bw']}),wtOf(EX.bench,0),wtOf(EX.bench,5),[['Back Squat'],[]].map(A=>otherSquat('squat',{n:'Squat'},A.map(n=>({n})))).join()]""")
     assert bar == ['12\xa0×\xa0bar only, 10\xa0×\xa05\xa0kg','12 reps, body weight','the bar alone','5 kg','true,false'], f'plates only is read wrongly: {bar}'
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")

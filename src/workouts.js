@@ -9,7 +9,7 @@ function muscleOf(n){
   for(const [r,g] of [[/stretch|arm circles|mobility|elliptical|torso rotation|body up|downward|high knees|punch/i,null],
     [/crunch|plank|sit up|leg raise|russian|side bend|dead bug|hollow|arch hold|knee raise|wood chop|pallof|bird dog/i,'core'],
     [/squat|leg press|lunge|thigh|hip |glute|calf|leg ext|leg curl|butt|deadlift|lateral walk/i,'legs'],[/chest|bench press|pec deck|push up|incline fly/i,'chest'],
-    [/row|pull up|pulldown|back ext|pull apart|chin up/i,'back'],[/shoulder|lateral raise|front raise|rear delt|arnold|military|reverse fly/i,'shoulders'],[/curl|tricep|skull/i,'arms']])if(r.test(n))return g;
+    [/row|pull up|pulldown|back ext|pull apart|chin up/i,'back'],[/shoulder|face pull|lateral raise|front raise|rear delt|arnold|military|reverse fly/i,'shoulders'],[/curl|tricep|skull/i,'arms']])if(r.test(n))return g;
   return null;
 }
 function parseWorkouts(text){

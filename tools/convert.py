@@ -10,6 +10,7 @@ import numpy as np
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'public/moves'
 HEAD = '/* Motion data from TalktoFit 3D Exercises (https://github.com/cihataykas/talktofit-3d-exercises), MIT License, Copyright (c) 2026 Mustafa Cihat Aykas. Machines from gym3d, MIT License, Copyright (c) 2026 devteamdrew. Converted and reduced. Full licence texts: moves/LICENSES.txt */\n'
+FIXED = {'set-5e4bc2c22910': 'thrust-bench'}   # scenery made for one clip that the move makes no sense without
 b64 = lambda a: base64.b64encode(a.tobytes()).decode()
 
 
@@ -48,10 +49,11 @@ def clip(src, name, app, prop, share):
     if h.get('prop'): m['prop'] = prop or h['prop']
     m['paths'] = h['paths']
     eq = [{'k': 'still', 'n': p[0], 'at': p[1:]} for p in h.get('pieces', [])] + [{'k': 'rigid', 'n': n} for n in h.get('rigid', [])]
+    if h.get('stationary') in FIXED: n = FIXED[h['stationary']]; eq.insert(0, {'k': 'still', 'n': n, 'at': [0, 0, 0, 0, 0, 0, 1]}); gear(src, h['stationary'], n)
     if h.get('prop'): eq.append({'k': 'prop', 'n': m['prop']})
     m['eq'] = eq
     (OUT / f'{app}.js').write_text(HEAD + f'(window.MOVES=window.MOVES||{{}})["{app}"]=' + json.dumps(m, separators=(',', ':')) + ';\n')
-    return [e['n'] for e in eq]
+    return [e['n'] for e in eq if e['n'] not in FIXED.values()]
 
 
 def standing(src, name, legs, app, share):
@@ -77,8 +79,28 @@ def standing(src, name, legs, app, share):
     return [e['n'] for e in m['eq']]
 
 
-def gear(src, name):
-    f = OUT / f'eq-{name}.js'
+def barcalf(src, share):
+    """The library has standing calf raises with a bar only in a Smith machine. The same raise, with the free bar where the back squat carries it."""
+    app = 'barbell-standing-calf-raise'
+    clip(src, 'smith-machine-calf-raise', app, '', share)
+    f = OUT / f'{app}.js'; text = f.read_text(); m = json.loads(text[text.index(']=') + 2:].rstrip().rstrip(';'))
+    back = lambda q: np.frombuffer(base64.b64decode(q[1]), '<i2') / 32767 * q[0]
+    q = json.loads((lambda t: t[t.index(']=') + 2:].rstrip().rstrip(';'))((OUT / 'barbell-squat.js').read_text()))
+    whole = lambda a: np.vstack([a, [0, 0, 0, 1]])
+    frames = lambda v: np.concatenate([back(v[0]).reshape(-1, 3, 3), back(v[1]).reshape(-1, 3, 1)], 2).reshape(-1, 19, 3, 4)
+    bar = np.append(back(q['q']['goodBar']).reshape(-1, 3)[0], 1)
+    hold = np.linalg.inv(whole(frames(q['m']['good'])[0, 1])) @ bar
+    for k in [k for k in m['q'] if k.endswith(('Parts', 'Rigid'))]: del m['q'][k]
+    for k, v in m['m'].items(): m['q'][k + 'Bar'] = q16(np.array([(whole(a[1]) @ hold)[:3] for a in frames(v)]))
+    for k in ('parts', 'rigid'): m.pop(k, None)
+    m['prop'] = 'bar-heavy'; m['eq'] = [{'k': 'still', 'n': 'calf-step', 'at': [0, 0, 0, 0, 0, 0, 1]}, {'k': 'prop', 'n': 'bar-heavy'}]
+    f.write_text(HEAD + f'(window.MOVES=window.MOVES||{{}})["{app}"]=' + json.dumps(m, separators=(',', ':')) + ';\n')
+    gear(src, 'set-d2299a5a3977', 'calf-step', .3)   # the step only, without the hooks of the rack
+
+
+def gear(src, name, app='', below=9):
+    app = app or name
+    f = OUT / f'eq-{app}.js'
     if f.exists(): return
     h = json.loads((src / f'data/equipment/{name}.json').read_text())
     raw = (src / f'data/equipment/{name}.bin').read_bytes()
@@ -87,12 +109,16 @@ def gear(src, name):
     p, i = np.round(get('positions', '<f4').reshape(-1, 3), 3), get('indices', '<u2')
     p, back = np.unique(p, axis=0, return_inverse=True)
     t = back.ravel()[i].reshape(-1, 3)
+    t = t[(p[t][:, :, 1] < below).all(1)]
+    keep, t = np.unique(t, return_inverse=True); p, t = p[keep], t.reshape(-1, 3)
     t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
-    f.write_text(HEAD + f'(window.EQ=window.EQ||{{}})["{name}"]=' + json.dumps({'p': q16(p), 'i': b64(t.astype('<u2'))}, separators=(',', ':')) + ';\n')
+    f.write_text(HEAD + f'(window.EQ=window.EQ||{{}})["{app}"]=' + json.dumps({'p': q16(p), 'i': b64(t.astype('<u2'))}, separators=(',', ':')) + ';\n')
 
 
 if __name__ == '__main__':
     src = pathlib.Path(sys.argv[1])
+    if sys.argv[2] == '--barcalf':
+        barcalf(src, [float(x) for x in sys.argv[3].split(',')]); sys.exit()
     if sys.argv[2] == '--standing':
         # --standing clip standing-clip name shares
         standing(src, *sys.argv[3:6], [float(x) for x in sys.argv[6].split(',')]); sys.exit()
