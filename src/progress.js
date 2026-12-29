@@ -106,7 +106,7 @@ let mixed=[];
 function lifts(){const from=logEnd()-182,L=[];mixed=[];
   for(const k in EX){const e=EX[k];if(e.k==='w'||k==='standpress')continue;const S=[];
     for(const w of wo){if(stamp(w.date)<from)continue;let best=null;
-      for(const x of lines(w))if(isLog(k,x.n))for(const t of x.sets){const {r,kg}=setOf(t);if(r<1||r>SUM||!kg&&(e.k!=='b'||flat(x.n)==='squat'&&!kitOf(x.n))||!kitOf(x.n)&&(e.f==='stack'&&!stacky(kg)||!'mp'.includes(e.k)&&stacky(kg)))continue;const v=epley(kg+BAR(e),r);if(!best||v>best.v)best={v,kg,r}}
+      const Q=lines(w);for(const x of Q)if(isLog(k,x.n)&&!otherSquat(k,x,Q))for(const t of x.sets){const {r,kg}=setOf(t);if(r<1||r>SUM||!kg&&(e.k!=='b'||flat(x.n)==='squat'&&!kitOf(x.n))||!kitOf(x.n)&&(e.f==='stack'&&!stacky(kg)||!'mp'.includes(e.k)&&stacky(kg)))continue;const v=epley(kg+BAR(e),r);if(!best||v>best.v)best={v,kg,r}}
       if(best)S.push({date:w.date,...best})}
     if(S.length<4)continue;const G=S.map(s=>s.kg+BAR(e));if(Math.max(...G)>3*Math.min(...G)){mixed.push(e.n||e.name);continue}const n=S.length>5?3:2,mx=A=>{const v=A.map(s=>s.v).sort((x,y)=>x-y),i=v.length>>1;return v.length%2?v[i]:(v[i-1]+v[i])/2},a=mx(S.slice(0,n)),b=mx(S.slice(-n)),top=S.reduce((p,s)=>s.v>=p.v?s:p);L.push({k,n:e.n||e.name,S,d:(b/a-1)*100,top})}
   return L.sort((a,b)=>b.d-a.d)}

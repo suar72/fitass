@@ -11,13 +11,15 @@ const EZ_TOO={ezcurl:['bicep curl','curl'],ezrev:['reverse bicep curl','reverse 
 function isLog(key,name){const e=EX[key],q=kitOf(name),f=flat(name),own=e.log.map(flat).includes(f);if(!q)return own;
   if(/^ez/.test(q))return own&&e.k==='e'||!!EZ_TOO[key]&&EZ_TOO[key].includes(f);if(!own||/smith/.test(q))return false;
   return /^bar/.test(q)?e.k==='b':/machine|cable/.test(q)?/[mp]/.test(e.k)||e.k==='w'&&!STAND.has(key):/^(d|k)/.test(q)?/^d/.test(e.k):e.k==='w'}
+/* a plain "Squat" beside a "Back Squat" in one workout is another squat, such as the Smith machine */
+const otherSquat=(key,x,L)=>key==='squat'&&flat(x.n)==='squat'&&!kitOf(x.n)&&L.some(y=>flat(y.n)==='back squat');
 /* more than 30 in one go is the sum of a circuit, not a set */
 const SUM=30,median=A=>{const v=[...A].sort((a,b)=>a-b);return v[v.length-1>>1]};
 /* every session with this exercise. `sets` is the log as it is, `n` how many sets can be used to judge strength */
 function past(key){
   const e=EX[key],out=[];
   for(let i=wo.length-1;i>=0&&out.length<12;i--){const s=[],all=[];
-    for(const x of lines(wo[i]))if(isLog(key,x.n))for(const t of x.sets){const o=setOf(t),{r}=o,kg=e.k==='w'?0:o.kg;if(!kitOf(x.n)&&(e.f==='stack'&&!stacky(kg)||e.f==='free'&&(!kg||stacky(kg))||key==='squat'&&!kg&&flat(x.n)==='squat'))continue;all.push(o);if(r>0&&r<=SUM)s.push({r,kg})}
+    const L=lines(wo[i]);for(const x of L)if(isLog(key,x.n)&&!otherSquat(key,x,L))for(const t of x.sets){const o=setOf(t),{r}=o,kg=e.k==='w'?0:o.kg;if(!kitOf(x.n)&&(e.f==='stack'&&!stacky(kg)||e.f==='free'&&(!kg||stacky(kg))||key==='squat'&&!kg&&flat(x.n)==='squat'))continue;all.push(o);if(r>0&&r<=SUM)s.push({r,kg})}
     if(!all.length)continue;if(!s.length){out.push({date:wo[i].date,sets:all,n:0});continue}
     const h=s.filter(x=>x.r>=8).sort((a,b)=>b.kg-a.kg||b.r-a.r),top=h[1]||h[0]||s.slice().sort((a,b)=>b.kg-a.kg)[0],at=s.filter(x=>x.kg===top.kg);
     out.push({date:wo[i].date,sets:all,kg:top.kg,r:median(at.map(x=>x.r)),n:s.length})}
