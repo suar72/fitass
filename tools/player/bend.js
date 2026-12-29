@@ -59,6 +59,9 @@ window.BEND = (() => {
       turnHand(s, most) { for (let i = 0; i < 4; i++) { const t = B.twist(s), u = unit(sub(B.W(s), B.E(s))), v = ((t % 360) + 360) % 360; if (v <= most) return; const W = B.W(s), E = B.E(s), T = spin(u, (s === 'L' ? -1 : 1) * (v - most) * -1); B.arm(s, E, W, T) } },
       /** a free hand turned until the forearm has this twist */
       untwist(s, to) { for (let i = 0; i < 4; i++) { const E = B.E(s), W = B.W(s), d = ((to - B.twist(s) + 540) % 360) - 180; if (Math.abs(d) < 2) return; B.arm(s, E, W, spin(sub(W, E), (s === 'L' ? -1 : 1) * d)) } },
+      /** the forearm twist shared out again: how much of it each third of the forearm has, from elbow to wrist */
+      share(s, a0, a1, a2 = 1) { const t = B.twist(s) * (s === 'L' ? -1 : 1), E = B.E(s), u = unit(sub(B.W(s), E)), A = rot('fore0' + s), t1 = B.part('fore1' + s, s); go(['fore0' + s], spin(u, t * a0), E); go(['fore1' + s], spin(u, t * a1 - t1), E); go(['fore2' + s], spin(u, t * a2 - t), E) },
+      part(n, s) { const A = rot('fore0' + s), M = mm(tr(A), rot(n)), g = s === 'L' ? -1 : 1, ax = unit([g * .091, -.221, .051]), w = Math.sqrt(Math.max(1e-9, 1 + M[0] + M[4] + M[8])) / 2, v = [M[7] - M[5], M[2] - M[6], M[3] - M[1]].map(x => x / (4 * w)), a = 2 * Math.atan2(dot(v, ax), w) * 180 / Math.PI; return a > 180 ? a - 360 : a < -180 ? a + 360 : a },
       /** the elbow turned by `deg` about the line from shoulder to wrist; the hand stays where it is */
       swivel(s, a) { const S = B.S(s), W = B.W(s); B.arm(s, add(S, app(spin(sub(W, S), a), sub(B.E(s), S))), W) },
       /** the hand turned to the side about the middle of its grip, with the arm following */

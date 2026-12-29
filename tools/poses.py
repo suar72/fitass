@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 player, skin = (ROOT / 'tools/player/player.ts').read_text(), (ROOT / 'tools/player/skin.ts').read_text()
-a = '    this.bend()\n    this.shade()'
+a = '    this.turn()\n    this.bend()'
 assert skin.count(a) == 1 and player.count("from './skin'") == 1 and player.count('    settle() {') == 1
 skin = skin.replace(a, '    ;(globalThis as any).EDIT?.(this)\n' + a)
 player = player.replace("from './skin'", "from './_skin'").replace('    settle() {', '''    /** One picture. `all` are the edits of every choice of a row, so the frame stays the same when you switch */
@@ -76,7 +76,7 @@ with sync_playwright() as p:
             o = g.evaluate('([r,n])=>{const P=POSES[r],A=Object.values(P.S).map(run=>({f:P.f,run})),q=PL.shot({...P,run:P.S[n],S:0},A);window.EDIT=null;return q}', [row, n]); g.wait_for_timeout(150)
             Image.open(io.BytesIO(g.screenshot(omit_background=True))).save(ROOT / f'public/moves/pos-{row}_{n}.webp', quality=80, method=6)
             print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m", 'wrists', o['wrist'], 'twist', o['twist'])
-            assert all(-15 <= t <= 160 for t in o['twist']) and all(abs(w[0]) <= 32 for w in o['wrist']), f'{row}_{n}: the forearm or wrist is bent further than a real one goes'
+            assert all(-12 <= t <= 110 for t in o['twist']) and all(abs(w[0]) <= 32 for w in o['wrist']), f'{row}_{n}: the forearm or wrist is bent further than a real one goes'
             marks[f'{row}_{n}'] = overlay(o['marks'])
     b.close()
 marks = {k: v for k, v in marks.items() if (ROOT / f'public/moves/pos-{k}.webp').exists()}

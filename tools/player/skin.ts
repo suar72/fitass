@@ -270,6 +270,7 @@ export class Skin {
         }
       }
     }
+    this.turn()
     this.bend()
     this.shade()
   }
@@ -288,6 +289,38 @@ export class Skin {
     if (amount <= 0 || amount >= 1) return value
     const t = Math.min(1, Math.min(amount, 1 - amount) / 0.29)
     return value * (1 - t * t * (3 - 2 * t))
+  }
+
+  /**
+   * Shares the turn of the hand out along the forearm. The clips leave the elbow end still and turn the middle by half, which wrings the muscle.
+   * Here the forearm turns by a third at the elbow, half in the middle and fully at the wrist, as the two bones of a real one do.
+   */
+  private turn() {
+    const { joints, now } = this
+    for (const s of ['L', 'R']) {
+      const at = [0, 1, 2].map((k) => joints.findIndex((j) => j.name === `fore${k}${s}`))
+      if (at[0] < 0) continue
+      const axis = va.set(s === 'L' ? -0.091 : 0.091, -0.221, 0.051).normalize().clone()
+      const base = rotation(now, 12 * at[0], qa).clone()
+      const turned = at.map((i) => {
+        const q = qb.copy(base).conjugate().multiply(rotation(now, 12 * i, qa))
+        const a = 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w)
+        return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a
+      })
+      const elbow = joints[at[0]].pivot!
+      for (const k of [0, 1]) {
+        const i = 12 * at[k]
+        // about the length of the forearm, in the rest pose, with the elbow as the fixed point
+        const spin = qa.setFromAxisAngle(axis, turned[2] * (k ? 0.5 : 0.35) - turned[k])
+        const e = matrix.makeRotationFromQuaternion(spin).elements
+        const p = vb.copy(elbow).applyQuaternion(spin)
+        for (let r = 0; r < 3; r++) {
+          const a = now[i + 4 * r], b = now[i + 4 * r + 1], c = now[i + 4 * r + 2]
+          now[i + 4 * r + 3] += a * (elbow.x - p.x) + b * (elbow.y - p.y) + c * (elbow.z - p.z)
+          for (let q = 0; q < 3; q++) now[i + 4 * r + q] = a * e[4 * q] + b * e[4 * q + 1] + c * e[4 * q + 2]
+        }
+      }
+    }
   }
 
   private bend() {

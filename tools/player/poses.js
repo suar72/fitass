@@ -53,13 +53,31 @@ const bar = (k, machine) => B => {
   }
   const y = Math.max(...ends.map(p => p[1])) + .11, P = ends.map(p => [p[0], y, p[2]]); mark('span', P, k + '×'); window.MARKS[window.MARKS.length - 1].over = 1; mark('see', [B.add(P[0], B.UP, .1)])
 };
-const row = a => B => { const { d, l, f } = B.axes(); for (const s of ['L', 'R']) { const S = B.S(s), LF = B.len(B.sub(B.W(s), B.E(s))), E = B.add(S, B.add(B.add(B.mul(d, -Math.cos(a * deg)), l, (s === 'R' ? 1 : -1) * Math.sin(a * deg)), f, -.12)); const e = B.add(S, B.unit(B.sub(E, S)), B.len(B.sub(B.E(s), S))); B.arm(s, e, B.add(e, B.UP, -LF), B.spin(B.UP, (s === 'R' ? -1 : 1) * Math.max(0, a - 15) * .9)) } const S = B.S('R'); mark('angle', [S, B.add(S, d, -.27), B.E('R')], a + '°') };
+const row = (a, held) => B => { const { d, l, f } = B.axes(); for (const s of ['L', 'R']) { const S = B.S(s), LF = B.len(B.sub(B.W(s), B.E(s))), E = B.add(S, B.add(B.add(B.mul(d, -Math.cos(a * deg)), l, (s === 'R' ? 1 : -1) * Math.sin(a * deg)), f, -.12)); const e = B.add(S, B.unit(B.sub(E, S)), B.len(B.sub(B.E(s), S))); B.arm(s, e, B.add(e, B.UP, -LF), held ? undefined : B.spin(B.UP, (s === 'R' ? -1 : 1) * Math.max(0, a - 15) * .9)) } if (held) { const g = B.mul(B.add(B.grip('L'), B.grip('R')), .5); B.bar(g) } const S = B.S('R'); mark('angle', [S, B.add(S, d, -.27), B.E('R')], a + '°') };
 /* hips moved until the thighs are this many degrees above level, feet where they are */
 const sit = (a, bare) => B => { const A = { L: B.A('L'), R: B.A('R') }, need = Math.sin(a * deg); const b0 = B.barAt(); for (let i = 0; i < 30; i++) { const H = B.H('R'), K = B.K('R'), now = (H[1] - K[1]) / B.len(B.sub(K, H)), dy = (need - now) * .3; if (Math.abs(need - now) < .004) break; const f = B.unit(B.flat(B.axes().f, B.UP)); B.shift(B.add(B.mul(B.UP, dy), f, dy * (a > 10 ? .28 : .12))); for (const s of ['L', 'R']) B.leg(s, A[s]) }
   const H = B.H('R'), K = B.K('R'); if (!bare) mark('line', [H, K]) };
 const feetAt = y => B => { const f = B.unit(B.flat(B.sub(B.mid(B.A), B.mid(B.H)), B.UP)); for (const s of ['L', 'R']) { const A = B.A(s); B.leg(s, B.add([A[0], y, A[2]], f, y < .2 ? -.06 : 0), B.UP) } };
 const arms = way => B => { const { d, l, f } = B.axes(); for (const s of ['L', 'R']) { const S = B.S(s), out = B.mul(l, (s === 'R' ? 1 : -1) * .06), v = B.unit(way < 0 ? B.add(B.add(B.sub(B.K(s), S), B.UP, .12), out) : B.add(B.add(d, f, .12), out)), was = B.unit(B.sub(B.W(s), B.E(s))), ax = B.cross(was, v); const T = B.spin(ax, Math.atan2(B.len(ax), B.dot(was, v)) / deg); B.arm(s, B.add(S, v, .276), B.add(S, v, .52), T); B.straight(s); B.untwist(s, 65) } };
+/* straight arms lifted this many degrees from level (`way` to the front or the side), or brought this far in front of the body */
+const lift = (a, way, ahead = 0) => B => {
+  const { l, f } = B.axes(), ll = B.unit(B.flat(l, B.UP)), ff = B.unit(B.flat(f, B.UP));
+  for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1, S = B.S(s), v = B.unit(B.sub(B.W(s), S)), out = B.unit(way === 'front' ? B.add(ff, ll, sg * .06) : B.add(B.mul(ll, sg * Math.cos(ahead * deg)), ff, Math.sin(ahead * deg))), to = B.add(B.mul(out, Math.cos(a * deg)), B.UP, Math.sin(a * deg)), ax = B.cross(v, to); if (B.len(ax) > 1e-3) B.go(B.ARM(s), B.spin(ax, Math.atan2(B.len(ax), B.dot(v, to)) / deg), S) }
+  const S = B.S('R'), W = B.W('R'), end = B.len(B.sub(W, S)), side = way === 'front' ? ff : ll;
+  if (ahead) mark('angle', [S, B.add(S, ll, .4), B.mix(S, W, .8)], ahead + '°'); else if (a) mark('angle', [S, B.add(S, side, .4), B.mix(S, W, .8)], a + '°'); else mark('line', way === 'front' ? [S, B.add(S, ff, end)] : [B.W('L'), W])
+};
+/* elbows under the weights at the bottom of a press, this far in front of the body */
+const under = a => B => {
+  const { l, f } = B.axes(), ll = B.unit(B.flat(l, B.UP)), ff = B.unit(B.flat(f, B.UP));
+  for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1, S = B.S(s), LU = B.len(B.sub(B.E(s), S)), LF = B.len(B.sub(B.W(s), B.E(s))), out = B.add(B.mul(ll, sg * Math.cos(a * deg)), ff, Math.sin(a * deg)), E = B.add(S, B.unit(B.add(out, B.UP, -.35)), LU); B.arm(s, E, B.add(E, B.UP, LF), B.spin(B.UP, sg * a)); if (B.twist(s) < -10 || B.twist(s) > 150) B.untwist(s, 80) }
+  const S = B.S('R'), E = B.E('R'); if (a) mark('angle', [S, B.add(S, ll, .3), E], a + '°'); else mark('line', [B.E('L'), E])
+};
 window.POSES = {
+  front_high: { ex: 'front', f: ['high', 'W'], from: [1, .06, .1], low: .7, S: { level: lift(0, 'front'), above: lift(35, 'front') } },
+  lateral_high: { ex: 'lateral', f: ['high', 'W'], from: [0, .05, 1], low: .7, S: { level: lift(0, 'side'), above: lift(35, 'side') } },
+  lateral_plane: { ex: 'lateral', f: ['high', 'W'], from: [0, 1, -.02], low: .9, pad: 1.22, S: { fwd: lift(0, 'side', 30), side: lift(0, 'side') } },
+  dbpress_elbow: { ex: 'dbpress', f: ['low', 'W'], from: [0, 1, -.02], low: .9, bare: 1, pad: 1.22, S: { fwd: under(30), side: under(0) } },
+  bbrow_path: { ex: 'bbrow', f: ['high', 'W'], from: [0, .75, -.7], low: .7, S: { close: row(15, 1), half: row(45, 1), wide: row(80, 1) } },
   pushup_width: { ex: 'pushup', f: ['high', 'S'], from: [.0, .42, 1], S: { narrow: wide(.5), shoulder: wide(1), wide: wide(1.5) } },
   pushup_elbow: { ex: 'pushup', f: ['low', 'S'], from: [.0, 1, .12], low: .85, S: { in: elbow(35), mid: elbow(55), out: elbow(75) } },
   pushup_level: { ex: 'pushup', f: ['high', 'S'], from: [1, .16, .22], S: {
