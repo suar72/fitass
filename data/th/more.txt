@@ -417,7 +417,7 @@ Ahead|ข้างหน้า
 Down|ก้ม
 Chin up|เชิดคาง
 In line|แนวเดียวกัน
-Chin to chest|คางชิดอก
+Chin to chest|คางแนบหน้าอก
 On the bench|แนบม้านั่ง
 Lifted|ยกขึ้น
 On the way up|ขณะดันขึ้น
@@ -465,7 +465,7 @@ Tested on a curl-up.|ทดสอบกับท่า curl-up
 The picture shows a crunch.|ภาพแสดงท่า Crunch
 Look at the floor just in front of you.|มองพื้นตรงหน้า
 This felt easiest.|ท่านี้รู้สึกเบาที่สุด
-The abs were more active with the chin on the chest, but it also felt harder.|หน้าท้องทำงานมากขึ้นเมื่อคางชิดอก แต่ก็รู้สึกหนักกว่า
+The abs were more active with the chin on the chest, but it also felt harder.|หน้าท้องทำงานมากขึ้นเมื่อคางแนบหน้าอก แต่ก็รู้สึกหนักกว่า
 You do not need it.|ไม่จำเป็นต้องทำ
 The abs worked the same as with a straight neck.|หน้าท้องทำงานเท่ากับตอนคอตรง
 Tested on the plank, which is also what is drawn.|ทดสอบกับท่า Plank และภาพก็เป็นท่านี้
