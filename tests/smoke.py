@@ -100,6 +100,10 @@ with sync_playwright() as p:
       const at=(k,kit)=>{W.kit=kit;const t=shownW(k,'');return goalText(k,t)};const r=[at('dbrow',{dumbbell:{'10':2}}),at('dbrow',{dumbbell:{'8':2}}),at('dbrow',{dumbbell:{'8':1}}),at('dbrow',{dumbbell:{'3':2}}),at('goblet',{dumbbell:{'10':2}}),at('goblet',{kettlebell:{'16':1},dumbbell:{'5':2}}),at('dbrow',{dumbbell:{'40':2}}),at('dbrow',{})];
       wo=keep;W.kg=o;W.t=t0;W.pick=p0;W.kit=k0;return r}""")
     assert kit == ['3 × 13, two 10 kg', '3 × 23, two 8 kg', '3 × 23 each side, one 8 kg', '3 × 20, two 3 kg, slow', '3 × 11, two 10 kg', '3 × 21, one 16 kg kettlebell', '3 × 3, two 40 kg', '3 × 13, two 10 kg'], f'home weights are fitted wrongly: {kit}'
+    swap = page.evaluate("""()=>{const t0=W.t,p0=W.pick,q0=picking;W.pick=null;const at=(t,k)=>{W.t=t;picking={swap:k,have:[k]};return likeIt(k)};
+      const none=ORDER.filter(k=>['machine','home'].some(t=>!at(t,k).length)),lost=ORDER.filter(k=>moveOf(k)<0),b=at('machine','bench'),h=at('home','pushup');W.t=t0;W.pick=p0;picking=q0;
+      return [none,lost,new Set(b.map(x=>kitClass(x.k))).size,b.slice(0,3).every(x=>x.same),h.some(x=>x.far)]}""")
+    assert swap[2:] == [3, True, True] and not swap[0] and swap[1] == ['thruster'], f'swaps are wrong: {swap}'
     bar=page.evaluate("""()=>[setsText({n:'Bench Press',sets:['12×bw','10×5kg']}),setsText({n:'Squat',sets:['12×bw']}),wtOf(EX.bench,0),wtOf(EX.bench,5),[['Back Squat'],[]].map(A=>otherSquat('squat',{n:'Squat'},A.map(n=>({n})))).join()]""")
     assert bar == ['12\xa0×\xa0bar only, 10\xa0×\xa05\xa0kg','12 reps, body weight','the bar alone','5 kg','true,false'], f'plates only is read wrongly: {bar}'
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")

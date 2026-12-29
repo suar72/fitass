@@ -256,7 +256,6 @@ In your list|อยู่ในรายการแล้ว
 Undo my changes|ยกเลิกการแก้ไข
 Delete this workout|ลบ workout นี้
 Tap again to delete|แตะอีกครั้งเพื่อลบ
-Works the same muscles|ใช้กล้ามเนื้อกลุ่มเดียวกัน
 Your most recent first|เรียงจากที่ทำล่าสุด
 Name, muscle or equipment|ชื่อท่า กล้ามเนื้อ หรืออุปกรณ์
 Try a muscle, such as chest, or the equipment, such as dumbbell.|ลองค้นชื่อกล้ามเนื้อ เช่น chest หรืออุปกรณ์ เช่น dumbbell
@@ -533,3 +532,11 @@ one in each hand|ถือข้างละอัน
 one kettlebell|kettlebell หนึ่งอัน
 two kettlebells|kettlebell สองอัน
 Swap to Split Squat|เปลี่ยนเป็น Split Squat
+Closest|ใกล้เคียงที่สุด
+With other equipment|ใช้อุปกรณ์อื่น
+Similar movement|การเคลื่อนไหวคล้ายกัน
+Nothing works quite the same muscles.|ไม่มีท่าที่ใช้กล้ามเนื้อเดียวกันพอดี
+Search for any exercise above.|ค้นหาท่าอื่นได้ด้านบน
+# × #, bar only|# × #, บาร์เปล่า
+# × #, bar only, rest # min|# × #, บาร์เปล่า, พัก # นาที
+# × #, bar only, rest # s|# × #, บาร์เปล่า, พัก # วินาที
