@@ -1,5 +1,5 @@
 """Opens the example build and uses it. Needs: pip install playwright && playwright install chromium"""
-import functools, http.server, pathlib, re, subprocess, sys, threading
+import functools, http.server, json, pathlib, re, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -206,6 +206,15 @@ with sync_playwright() as p:
     assert page.evaluate("Object.entries(POS).every(([k,L])=>L.filter(t=>t.t==='Head and eyes').every(t=>t.S.every(x=>x[0].startsWith('head_'+k+'_'))))"), 'each exercise shows its own movement'
     assert len(heads) > 60 and all(all(h[1:]) for h in heads), 'a head position is not complete'
     assert all((_p.Path(__file__).resolve().parent.parent / f'public/moves/pos-{h[0]}.webp').exists() for h in heads), 'a picture of a head position is missing'
+
+    # every position has a picture and sources, and the ones drawn for an exercise carry its name
+    rows = page.evaluate("Object.entries(POS).flatMap(([k,L])=>L.flatMap(t=>[t.S.some(x=>x[0]===t.at)||!t.at,...t.S.map(x=>[k,x[0],!!KINDS[x[4]]&&t.src.every(s=>!!SRC[s])&&!!t.sum])]))")
+    pics = [r for r in rows if r is not True]
+    assert all(pics) and all(r[2] and (_p.Path(__file__).resolve().parent.parent / f'public/moves/pos-{r[1]}.webp').exists() for r in pics), 'a position is not complete'
+    drawn = {r[1] for r in pics}
+    poses = json.loads((_p.Path(__file__).resolve().parent.parent / 'data/poses.json').read_text())
+    assert set(poses) <= drawn and len(poses) > 60, f'drawn but not shown: {set(poses) - drawn}'
+    assert page.evaluate("POS.pushup.map(t=>t.t)") == ['Head and eyes', 'Easier or harder', 'Hand width', 'Elbow angle'], 'push-up positions'
 
     # two devices of one person share a store
     shelf = {}

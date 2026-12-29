@@ -347,9 +347,7 @@ Tested on a seated cable row, drawn here on a barbell row.|ทดสอบกั
 Tested on this exercise, drawn here on a barbell row so the back is visible.|ทดสอบกับท่านี้ แต่วาดเป็น barbell row เพื่อให้เห็นหลัง
 Tested one leg at a time with a straight knee on a leg press.|ทดสอบทีละขาโดยเข่าตรงบน leg press
 The study summary does not give the angle, so the drawing is a guide.|บทคัดย่อไม่ได้ระบุมุม ภาพจึงเป็นเพียงแนวทาง
-Tested with a barbell and a normal stance, which is also how it is drawn.|ทดสอบกับ barbell และการยืนปกติ ซึ่งเป็นแบบเดียวกับในภาพ
 Tested with a barbell.|ทดสอบกับ barbell
-The arms are drawn without the dumbbell.|ภาพวาดแขนโดยไม่มี dumbbell
 Tested with a straight knee.|ทดสอบขณะเข่าตรง
 A bent knee slackens this muscle, so expect less from toe angle on a seated machine.|เมื่องอเข่ากล้ามเนื้อนี้จะหย่อน มุมปลายเท้าบนเครื่องแบบนั่งจึงน่าจะมีผลน้อยกว่า
 Tested with heavy barbell squats, so expect less growth from body weight alone.|ทดสอบกับ barbell squat น้ำหนักมาก การใช้น้ำหนักตัวอย่างเดียวจึงน่าจะได้ผลน้อยกว่า
@@ -467,3 +465,135 @@ Tested on the back squat, in # men with light weights.|ทดสอบกับ 
 Tested on lifts from the floor, not on this exercise.|ทดสอบกับการยกจากพื้น ไม่ใช่ท่านี้
 Tested on a curl-up, not on this exercise.|ทดสอบกับท่า curl-up ไม่ใช่ท่านี้
 Tested on the plank, not on this exercise.|ทดสอบกับท่า Plank ไม่ใช่ท่านี้
+Grip width|ความกว้างการจับ
+1 to 2 times shoulder width works the same|กว้าง 1 ถึง 2 เท่าของไหล่ได้ผลเท่ากัน
+As strong as medium|แรงเท่ากับแบบกลาง
+The lats worked about as hard as with wider grips, and people could lift the same weight as with a medium grip.|กล้ามเนื้อปีกทำงานหนักใกล้เคียงกับการจับที่กว้างกว่า และยกได้น้ำหนักเท่ากับการจับแบบกลาง
+# times|# เท่า
+The authors give this grip a small edge.|ผู้วิจัยเห็นว่าการจับแบบนี้ดีกว่าเล็กน้อย
+The biceps helped more on the pull than with a narrow grip.|Biceps ช่วยออกแรงตอนดึงมากกว่าการจับแคบ
+Slightly weaker|แรงน้อยลงเล็กน้อย
+People lifted about #% less.|ยกได้น้อยลงประมาณ #%
+The lats worked a little harder on the way back up, but about the same overall.|กล้ามเนื้อปีกทำงานหนักขึ้นเล็กน้อยตอนผ่อนกลับ แต่โดยรวมใกล้เคียงกัน
+Tested on the lat pulldown.|ทดสอบกับท่า Lat Pulldown
+Torso lean|การเอนลำตัว
+Lean forward for more glutes|เอนไปข้างหน้าเพื่อใช้ก้นมากขึ้น
+Upright|ตัวตรง
+Easier to balance, and easier on the lower back.|ทรงตัวง่ายกว่า และหลังล่างทำงานน้อยกว่า
+Leaning forward|เอนไปข้างหน้า
+More glutes and hamstrings|ใช้ก้นและต้นขาหลังมากขึ้น
+Both worked harder with the chest leaning forward.|ทั้งสองส่วนทำงานหนักขึ้นเมื่อเอนอกไปข้างหน้า
+Bend at the hips and keep the back flat.|พับที่สะโพกและรักษาหลังให้ตรง
+Tested on a forward lunge.|ทดสอบกับ Lunge แบบก้าวไปข้างหน้า
+Arm position|ตำแหน่งแขน
+The further back, the harder|ยิ่งอยู่ไปด้านหลัง ยิ่งยาก
+Reaching forward|เหยียดไปข้างหน้า
+Easiest|ง่ายที่สุด
+Your arms move weight towards your hips, so your abs have less to lift.|แขนช่วยย้ายน้ำหนักไปทางสะโพก หน้าท้องจึงยกน้อยลง
+By the ears|ข้างหู
+Fingertips touch lightly.|ปลายนิ้วแตะเบา ๆ
+Do not pull on your head.|อย่าดึงศีรษะ
+Overhead|เหนือศีรษะ
+Hardest|ยากที่สุด
+The weight of your arms is far from your hips.|น้ำหนักของแขนอยู่ไกลจากสะโพก
+Keep them beside your ears and do not swing.|ให้แขนอยู่ข้างหูและอย่าเหวี่ยง
+Easier or harder|ง่ายขึ้นหรือยากขึ้น
+Knees, hands raised, floor, feet raised|เข่า มือสูง พื้น เท้าสูง
+Pick the hardest one you can do with a straight body.|เลือกแบบที่ยากที่สุดที่ยังทำได้โดยลำตัวตรง
+On the knees|วางเข่า
+#% of your body weight|#% ของน้ำหนักตัว
+The easiest of these four.|ง่ายที่สุดในสี่แบบนี้
+Keep a straight line from head to knees.|ให้ศีรษะถึงเข่าเป็นเส้นตรง
+Hands raised|ยกมือสูง
+With the hands on a # cm box.|วางมือบนกล่องสูง # ซม.
+A # cm box makes it #%, so a higher surface is easier.|กล่องสูง # ซม. จะเหลือ #% ยิ่งสูงจึงยิ่งง่าย
+On the floor|บนพื้น
+The normal push-up.|Push Up แบบปกติ
+Feet raised|ยกเท้าสูง
+With the feet on a # cm box.|วางเท้าบนกล่องสูง # ซม.
+A # cm box makes it #%.|กล่องสูง # ซม. จะเป็น #%
+This is the highest share of body weight on the hands during a push-up.|ตัวเลขนี้คือสัดส่วนน้ำหนักตัวสูงสุดที่ลงบนมือระหว่าง Push Up
+Hand width|ความกว้างของมือ
+About shoulder width|ประมาณความกว้างไหล่
+More triceps and chest|ใช้ Triceps และอกมากขึ้น
+At half shoulder width, the triceps worked about #% harder and the chest about #% harder than at shoulder width.|เมื่อวางมือกว้างครึ่งหนึ่งของไหล่ Triceps ทำงานหนักขึ้นประมาณ #% และอกหนักขึ้นประมาณ #% เทียบกับความกว้างไหล่
+A study of # people also found more work in both than with wide hands.|งานวิจัยใน # คนก็พบว่าทั้งสองส่วนทำงานมากกว่าการวางมือกว้าง
+A comfortable middle choice.|ตัวเลือกกลาง ๆ ที่สบาย
+Slightly wider is fine too.|กว้างกว่านี้เล็กน้อยก็ได้
+Less triceps|ใช้ Triceps น้อยลง
+At # times shoulder width, the triceps worked about #% less.|เมื่อวางมือกว้าง # เท่าของไหล่ Triceps ทำงานน้อยลงประมาณ #%
+The muscle that holds the shoulder blade against the ribs worked about #% harder.|กล้ามเนื้อที่ยึดสะบักกับซี่โครงทำงานหนักขึ้นประมาณ #%
+Below about #° from your body|ไม่เกินประมาณ #° จากลำตัว
+Good for the shoulder blades|ดีต่อสะบัก
+The shoulder blades sat better than with the elbows flared.|สะบักอยู่ในตำแหน่งดีกว่าตอนกางศอก
+The hands end up closer to your ribs.|มือจะอยู่ใกล้ซี่โครงมากขึ้น
+Close to the angle people chose by themselves, and the shoulder blades sat as well as when tucked.|ใกล้กับมุมที่คนเลือกเอง และสะบักอยู่ในตำแหน่งดีเท่ากับตอนเก็บศอก
+May crowd the shoulder|อาจทำให้ช่องในไหล่แคบลง
+The shoulder blades tipped back less.|สะบักเอนไปด้านหลังน้อยลง
+The authors suggest staying below about #°.|ผู้วิจัยแนะนำให้ไม่เกินประมาณ #°
+The flared group averaged about #°, not the #° drawn here.|แบบกางศอกในงานวิจัยเฉลี่ยประมาณ #° ไม่ใช่ #° ตามภาพ
+The study measured movement, not injuries.|งานวิจัยวัดการเคลื่อนไหว ไม่ได้วัดการบาดเจ็บ
+Knees down, normal, elbows forward|วางเข่า ปกติ ศอกไปข้างหน้า
+Move to your feet when you can hold it well.|เปลี่ยนเป็นวางเท้าเมื่อค้างได้ดีแล้ว
+Elbows under shoulders|ศอกอยู่ใต้ไหล่
+The normal plank.|Plank แบบปกติ
+Elbows further forward|ศอกไปข้างหน้ามากขึ้น
+Abs work harder|หน้าท้องทำงานหนักขึ้น
+The abs worked clearly harder than in a normal plank.|หน้าท้องทำงานหนักกว่า Plank ปกติอย่างชัดเจน
+Stop if your lower back sags.|หยุดถ้าหลังล่างแอ่น
+Knees, feet, top leg raised|เข่า เท้า ยกขาบน
+Bend the knees and lift the hips until shoulders, hips and knees line up.|งอเข่าแล้วยกสะโพกจนไหล่ สะโพก และเข่าอยู่ในแนวเดียวกัน
+On the feet|วางเท้า
+Top leg raised|ยกขาบน
+The outer hips have to work more.|สะโพกด้านนอกต้องทำงานมากขึ้น
+Keep the hips high.|รักษาสะโพกให้สูง
+Heels closer means less hamstring|ส้นเท้าใกล้ขึ้น ต้นขาหลังทำงานน้อยลง
+Heels close|ส้นเท้าใกล้ตัว
+Mostly glutes|เน้นก้น
+The hamstrings worked at about #% instead of #%.|ต้นขาหลังทำงานประมาณ #% แทนที่จะเป็น #%
+The glutes worked about the same.|ก้นทำงานใกล้เคียงกัน
+Heels further away|ส้นเท้าไกลออกไป
+More hamstrings|ใช้ต้นขาหลังมากขึ้น
+With the knees at #°, the hamstrings did more of the work.|เมื่องอเข่า #° ต้นขาหลังทำงานมากขึ้น
+One leg|ขาเดียว
+Harder|ยากขึ้น
+One side lifts your whole body.|ข้างเดียวยกทั้งตัว
+Keep the hips level.|รักษาสะโพกให้เสมอกัน
+The two foot distances were tested on one leg at a time.|ระยะเท้าทั้งสองแบบทดสอบทีละข้าง
+Shins upright at the top|หน้าแข้งตั้งตรงตอนอยู่บนสุด
+Shins upright|หน้าแข้งตั้งตรง
+The usual position.|ตำแหน่งที่ใช้ทั่วไป
+Shins are upright when the hips are up.|หน้าแข้งตั้งตรงเมื่อยกสะโพกขึ้น
+Feet further away|เท้าไกลออกไป
+More hamstrings, less quads|ต้นขาหลังมากขึ้น ต้นขาหน้าน้อยลง
+With the feet about one foot length further out, the hamstrings worked more and the front of the thighs worked less.|เมื่อเลื่อนเท้าออกไปอีกประมาณหนึ่งช่วงเท้า ต้นขาหลังทำงานมากขึ้นและต้นขาหน้าทำงานน้อยลง
+Lean forward for the chest|เอนไปข้างหน้าเพื่อเน้นอก
+For the chest|เน้นอก
+The usual advice for chest dips.|คำแนะนำทั่วไปสำหรับ Chest Dip
+No study checked here compared the two on bars.|ยังไม่พบงานวิจัยที่เปรียบเทียบสองแบบนี้บนบาร์
+For the triceps|เน้น Triceps
+The usual advice when you want more triceps.|คำแนะนำทั่วไปเมื่อต้องการเน้น Triceps
+Tested on a seated cable row.|ทดสอบกับ seated cable row
+Tested with a barbell and a normal stance.|ทดสอบกับ barbell และการยืนปกติ
+Tested with a barbell on the back.|ทดสอบกับ barbell ที่วางบนหลัง
+Knees|เข่า
+Bend them if your back lifts|งอเข่าถ้าหลังลอย
+Straight|เหยียดตรง
+The legs are a long lever.|ขาเป็นคานยาว
+Lower them only as far as your back stays down.|ลดขาลงเท่าที่หลังยังติดพื้น
+Bent|งอ
+Easier|ง่ายขึ้น
+A shorter lever.|คานสั้นลง
+Start here if your lower back lifts off the floor.|เริ่มจากแบบนี้ถ้าหลังล่างลอยจากพื้น
+On the floor first|เริ่มจากวางบนพื้น
+Heels on the floor help you balance, so you can turn further.|ส้นเท้าบนพื้นช่วยทรงตัว จึงบิดได้มากขึ้น
+Raised|ยกขึ้น
+You also have to balance.|ต้องทรงตัวด้วย
+Keep your back long.|รักษาหลังให้ยืดยาว
+Easier or harder:|ง่ายขึ้นหรือยากขึ้น:
+Hand width:|ความกว้างของมือ:
+Grip width:|ความกว้างการจับ:
+Torso lean:|การเอนลำตัว:
+Arm position:|ตำแหน่งแขน:
+Knees:|เข่า:
+Feet:|เท้า:
