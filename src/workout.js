@@ -312,31 +312,65 @@ function setList(C,L){if(C.own&&!W.min)C.own.L=L;else W.cu[C.key]=L;keepW();work
 const each=(e,kg)=>e.k==='d2'?`two dumbbells${half(e)>1?`<br>${num(kg)} kg in all`:''}`:e.k==='d1'?'one dumbbell':/[be]/.test(e.k)?(e.k==='b'&&!kg?'just the bar':'of plates,<br>plus the bar'):'';
 /* heavy sets: near 80% of the best single estimated from past sets */
 function heavy(k,t){const e=EX[k];if(e.k==='w'||!t.best||!t.best.kg&&e.k!=='b'||t.old)return t;const bar=BAR(e),one=(t.best.kg+bar)*(1+Math.min(t.best.r,15)/30),aim=one*.8-bar;let kg=t.best.kg;while(upFrom(e,kg)<=aim+(e.k==='m'?one*.05:.5)&&kg<400)kg=upFrom(e,kg);const r=Math.max(4,Math.min(8,Math.floor(30*(one/(kg+bar)-1))-1));return {...t,kg,r,why:`About ${Math.round((kg+bar)/one*100)}% of your estimated best single lift. `.trim()}}
-function shownW(k,scheme){let t=target(k,W.mode);if(scheme==='heavy')t=heavy(k,t);if(scheme==='easy'&&!t.none)t={...t,r:Math.max(6,t.r-3),why:'3 reps fewer than usual, so it stays easy.'};const o=W.kg[k],use=o&&o.at===(t.last?t.last.date:'')?o.kg:null;return {...t,kg:use==null?t.kg:use,own:use!=null}}
-const HOLD_S=new Set(['plank','carry','sideplank']),goalText=(k,t,n=3)=>HOLD_S.has(k)?`${n} × 30 s${t.kg!=null&&EX[k].k!=='w'?`, ${wt(EX[k],t.kg)}`:''}`:`${n} × ${t.r}${t.kg!=null&&EX[k].k!=='w'?`, ${wt(EX[k],t.kg)}`:''}`;
+function shownW(k,scheme){let t=target(k,W.mode);if(scheme==='heavy')t=heavy(k,t);const o=W.kg[k],use=o&&o.at===(t.last?t.last.date:'')?o.kg:null;if(/^d/.test(EX[k].k)&&kitOn())t=fitKit(k,t,use);if(scheme==='easy'&&!t.none)t={...t,r:Math.max(6,t.r-3),slow:false,why:'3 reps fewer than usual, so it stays easy.'};if(t.kit)return {...t,own:use!=null};return {...t,kg:use==null?t.kg:use,own:use!=null}}
+const HOLD_S=new Set(['plank','carry','sideplank']),goalText=(k,t,n=3)=>t.kit?`${n} × ${HOLD_S.has(k)?'30 s':t.r}${t.kit.how==='side'?' each side':''}, ${wayText(t.kit)}${t.slow?', slow':''}`:HOLD_S.has(k)?`${n} × 30 s${t.kg!=null&&EX[k].k!=='w'?`, ${wt(EX[k],t.kg)}`:''}`:`${n} × ${t.r}${t.kg!=null&&EX[k].k!=='w'?`, ${wt(EX[k],t.kg)}`:''}`;
+/* ---- weights at home: what there is, and how to make it work ---- */
+/* W.kit = {dumbbell:{'7.5':2},kettlebell:{'12':1}}, how many of each weight. Used when the workout is at home */
+const kitList=kind=>Object.entries((W.kit||{})[kind]||{}).map(([w,c])=>[+w,c]).filter(x=>x[0]>0&&x[1]>0).sort((a,b)=>a[0]-b[0]),
+  kitOn=()=>W.t==='home'&&sitNow()!=='busy'&&!!(kitList('dumbbell').length||kitList('kettlebell').length);
+/* a lone weight: one side at a time, or held in both hands. A pair where one weight is usual: one in each hand */
+const TWOHAND=new Set('dbrdl lunge thruster'.split(' ')),PAIR=new Set('goblet sumosq split'.split(' ')),KB=new Set('goblet sumosq dbrdl dbrow kbrow split lunge sidebend carry windmill thruster standpress'.split(' ')),HARDER={goblet:'split',sumosq:'split',lunge:'split'};
+/* every way to do this exercise with what there is. L is the weight per hand for a pair, else in all */
+function waysOf(k){const e=EX[k],O=[];for(const kind of ['dumbbell','kettlebell'])for(const [w,c] of kitList(kind)){const add=(n,how,L)=>O.push({kind,w,n,how,L,cost:({side:.15,hold:.12,pair:.05}[how]||0)+(kind==='kettlebell'&&!KB.has(k)?.12:0)});
+    if(e.k==='d2'){if(c>1)add(2,'',w);else if(TWOHAND.has(k))add(1,'hold',w/2);else add(1,'side',w)}else{add(1,'',w);if(c>1&&PAIR.has(k))add(2,'pair',2*w)}}
+  return O.sort((a,b)=>a.L-b.L||a.cost-b.cost)}
+const wayKg=(e,o)=>+(o.L*(e.k==='d2'?half(e):1)).toFixed(2),wayText=o=>`${o.n===2?'two':'one'} ${num(o.w)} kg${o.kind==='kettlebell'?(o.n===2?' kettlebells':' kettlebell'):''}`;
+/* fit the suggestion to what there is. The same effort with another weight means another number of reps (Epley). Up to 30 reps light weights work as well for growth when the set ends
+   close to the limit (Lopez 2021, Lasevicius 2022); 30 reps is about half of the best single. Lighter than that, slower reps make the set hard sooner */
+function fitKit(k,t,own){
+  const e=EX[k],O=waysOf(k);if(!O.length)return t;const near=x=>O.reduce((a,b)=>Math.abs(b.L-x)<Math.abs(a.L-x)-1e-6?b:a);
+  if(t.kg==null){const o=own==null?O[0]:near(own/(e.k==='d2'?half(e):1));return {...t,kit:o,kg:wayKg(e,o),why:o===O[0]?'New for you, so this is your lightest. Stop while you could still do 2 or 3 more.':'New for you. Stop while you could still do 2 or 3 more.'}}
+  const h=t.kg/(e.k==='d2'?half(e):1),legs=/^(lunge|split)$/.test(k)&&t.r>=14?2:1,r0=t.r/legs,one=h*(1+r0/30),top=legs>1?20:30,rr=o=>Math.abs(o.L/h-1)<.03?r0:Math.floor(30*(one/o.L-1)+1e-6);
+  const cost=o=>{const r=rr(o);return Math.abs(Math.log(Math.max(1,r)/r0))+(r<5?2:r>top?1:0)+o.cost},o=own==null?O.reduce((a,b)=>cost(b)<cost(a)-1e-6?b:a):near(own/(e.k==='d2'?half(e):1)),r=rr(o),out={...t,kit:o,kg:wayKg(e,o)};
+  if(HOLD_S.has(k)||r===r0&&Math.abs(o.L/h-1)<.03)return out;
+  const says=`Your log suggests ${num(h)} kg${e.k==='d2'?' in each hand':''}. `;out.r=Math.max(3,Math.min(top,r))*legs;
+  if(r>top){out.slow=true;out.r=legs>1?30:20;out.why=says+'Yours are much lighter, so lower over 3 seconds and pause for 1 where it is hardest. Stop when you could do only 1 more.'}
+  else if(r<5){out.big=true;out.why=says+'Yours are much heavier, so swap this one, or do a few careful reps.'}
+  else out.why=says+(r>r0?'Yours are lighter, so do more reps. Stop when you could do only 1 more.':'Yours are heavier, so do fewer reps.');
+  return out}
+/* the choices behind "Your weights" */
+function kitRow(){const b=$('wkit'),home=W.t==='home'&&sitNow()!=='busy',txt=kind=>kitList(kind).map(([w,c])=>`${c} × ${num(w)}`).join(', '),d=txt('dumbbell'),q=txt('kettlebell');b.hidden=!home||$('wfit').hidden||/^(travel|abs|standbw)$/.test(sitNow());
+  b.querySelector('small').innerHTML=d||q?[d&&`<i>Dumbbells</i> ${d} kg`,q&&`<i>Kettlebells</i> ${q} kg`].filter(Boolean).join('<br>'):'Add your dumbbells and kettlebells, and the workout fits them.'}
+let kitKind='dumbbell';
+function drawKit(){
+  const K=W.kit=W.kit||{},NAME={dumbbell:'Dumbbells',kettlebell:'Kettlebells'},save=()=>{for(const k in W.kg)if(EX[k]&&/^d/.test(EX[k].k))delete W.kg[k];keepW();workout();drawKit()};
+  $('kitrows').innerHTML=['dumbbell','kettlebell'].map(kind=>{const L=kitList(kind);return L.length?`<h3>${NAME[kind]}</h3>`+L.map(([w,c])=>`<div class="kitr"><b>${num(w)} kg</b><div class="step"><button data-k="${kind}" data-w="${w}" data-d="-1" aria-label="${c===1?'Remove':'One less'}, ${num(w)} kg">${c===1?'×':'−'}</button><span>${c}</span><button data-k="${kind}" data-w="${w}" data-d="1" aria-label="One more, ${num(w)} kg"${c>3?' disabled':''}>+</button></div></div>`).join(''):''}).join('');
+  $('kitrows').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=K[b.dataset.k],w=b.dataset.w;m[w]=(m[w]||0)+ +b.dataset.d;if(m[w]<1)delete m[w];save()});
+  segs('kitkind',[['dumbbell','Dumbbells'],['kettlebell','Kettlebells']],kitKind,k=>{kitKind=k;drawKit()});$('kitin').setAttribute('aria-label',`Weight of your ${kitKind}s in kg`);
+  $('kitform').onsubmit=ev=>{ev.preventDefault();const v=($('kitin').value.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(x=>x>=.5&&x<=100);if(!v.length){$('kitmsg').textContent='Type a weight in kg, such as 7.5.';return}
+    const m=K[kitKind]=K[kitKind]||{};v.forEach(x=>{const w=String(+x.toFixed(2));if(!m[w])m[w]=kitKind==='dumbbell'?2:1});$('kitin').value='';$('kitmsg').textContent='';save();$('kitin').focus()}}
+$('wkit').onclick=()=>{drawKit();$('kitmsg').textContent='';show($('dkit'))};
 /* warm-up sets of the lift itself. Heavy: 6 at 40% and 6 at 80% of the working weight (a warm-up tested by Ribeiro 2020). Otherwise 3 or 4 at 55% and at 75%, which made
    little difference to sets of 10 in Enes 2025, so they are optional. The bar counts as weight, and a step that would repeat the one before is left out */
 function warmOf(k,scheme){const e=EX[k];if(e.k==='w'||HOLD_S.has(k)||scheme==='easy'||!BIG.has(k))return [];const t=shownW(k,scheme),b=BAR(e);if(t.kg==null||t.kg+b<10)return [];
+  if(t.kit){const O=waysOf(k).filter(o=>o.n===t.kit.n&&o.how===t.kit.how&&o.L<t.kit.L*.85),out=[];if(O.length&&!t.slow)for(const f of [.55,.75]){const o=O.reduce((a,x)=>Math.abs(x.L-t.kit.L*f)<Math.abs(a.L-t.kit.L*f)?x:a);if(!out.some(x=>x.o===o))out.push({o,kg:o.L,r:4})}return out}
   const st=e.k==='m'?0:step(e),out=[];
   for(const [f,r] of scheme==='heavy'?[[.4,6],[.8,6]]:[[.55,4],[.75,4]]){const want=(t.kg+b)*f-b;let kg;
     if(st)kg=Math.max(0,Math.round(want/st)*st);else{const near=stack.reduce((a,x)=>Math.abs(x-want)<Math.abs(a-want)?x:a,Infinity);kg=Math.abs(near-want)<=want*.15?near:Math.round(want)}
     if(kg>=t.kg||!kg&&!b||out.some(x=>x.kg===kg))continue;out.push({kg,r})}
   return out}
-const warmText=(k,scheme)=>{const e=EX[k],L=warmOf(k,scheme);return L.map(x=>`${e.k==='b'&&!x.kg?'bar only':wt(e,x.kg)} × ${x.r}`).join(', ')};
+const warmText=(k,scheme)=>{const e=EX[k],L=warmOf(k,scheme);return L.map(x=>`${x.o?wayText(x.o):e.k==='b'&&!x.kg?'bar only':wt(e,x.kg)} × ${x.r}`).join(', ')};
 /* which lifts get them: the first big one, or on a heavy day the first big one of each muscle group (Iversen 2021) */
 function warmers(C){const seen=new Set(),S=new Set();if(C.scheme==='easy')return S;for(const x of C.L){if(!BIG.has(x.k))continue;const g=C.scheme==='heavy'?groupOf(x.k):'';if(seen.has(g))continue;if(warmOf(x.k,C.scheme).length){S.add(x.k);seen.add(g)}else if(C.scheme!=='heavy')break}return S}
-/* what to get before the start, in one line */
+/* what to get before the start, in a few words. The weights stand beside each exercise */
 const LYING=new Set('sideplank plank bridge russian bicycle legraise deadbug situp crunch revcrunch pushup'.split(' '));
-function needOf(C){/* a list of things, or nothing */const A=[],put=x=>A.includes(x)||A.push(x),db=[],mach=new Set();let bar=null,ez=null,mat=false,later=[];
-  for(const x of C.L){const k=x.k,e=EX[k],q=e.eq.join(' '),kg=/^(b|e|d1|d2)$/.test(e.k)?shownW(k,C.scheme).kg:null;
-    if(e.k==='b'){bar=Math.max(bar||0,kg||0);if(/^(squat|frontsq|military)$/.test(k))later.push('a rack')}if(e.k==='e')ez=Math.max(ez||0,kg||0);
-    if(/kettlebell/.test(q))later.push('kettlebells');else if(/^d/.test(e.k))db.push(kg==null?'':(e.k==='d2'?'2 ':'1 ')+inHand(e,kg));
-    if(k==='pullup')later.push('a pull-up bar');else if(k==='cdip')later.push('dip bars');else if(/^(pushdown|facepull|glutekick)$/.test(k))later.push('a cable station');else if(/^[mp]$/.test(e.k)||/^(apull|mdip)$/.test(k))mach.add(k);
-    if(/bench/.test(q)&&!/iso-bench/.test(q))later.push(/preacher/.test(q)?'a preacher bench':'a bench');if(/step/.test(q)||k==='dbcalf')later.push('a low step');if(LYING.has(k))mat=true}
-  if(bar!==null)put(bar?`a barbell with up to ${num(bar)} kg of plates`:'a barbell');if(ez!==null)put(ez?`an EZ bar with up to ${num(ez)} kg of plates`:'an EZ bar');
-  if(db.length){const S=new Map();db.filter(Boolean).forEach(d=>{const [n,w]=d.split(' ');if(S.get(w)!=='2')S.set(w,n)});const L=[...S].sort((a,b)=>a[0]-b[0]).map(([w,n])=>`${n} × ${w}`);put(L.length?`dumbbells (${L.join(', ')} kg)`:'dumbbells')}
-  later.forEach(put);if(mach.size>3)put(`${mach.size} machines`);else mach.forEach(k=>put(low1(EX[k].n)));if(mat)put('a mat');
-  return A}
+function needOf(C){const A=[],put=x=>A.includes(x)||A.push(x),later=[],mach=new Set();
+  for(const {k} of C.L){const e=EX[k],q=e.eq.join(' '),o=/^d/.test(e.k)&&shownW(k,C.scheme).kit;
+    if(e.k==='b')put('barbell');else if(e.k==='e')put('EZ bar');else if(/^d/.test(e.k))put(o?o.kind+'s':/kettlebell/.test(q)?'kettlebells':'dumbbells');
+    if(/^(squat|frontsq|military)$/.test(k))later.push('rack');if(/bench/.test(q)&&!/iso-bench/.test(q))later.push('bench');
+    if(k==='pullup')later.push('pull-up bar');else if(k==='cdip')later.push('dip bars');else if(/^(pushdown|facepull|glutekick)$/.test(k))later.push('cable');else if(/^[mp]$/.test(e.k)||/^(apull|mdip)$/.test(k))mach.add(k);
+    if(LYING.has(k))later.push('mat')}
+  if(mach.size)put(mach.size===1?'1 machine':`${mach.size} machines`);later.forEach(put);return A}
 const MIN=[['0','Any'],['15','15'],['30','30'],['45','45'],['60','60 min']],setMin=k=>{W.min=+k;keepW();workout()};
 const pairText=b=>`One set of each, ${SWAP} s to change over, then rest ${mins(Math.max(...b.map(x=>x.rest)))}.`;
 function restRows(C){
@@ -366,8 +400,10 @@ function workout(){
   $('wweekrow').innerHTML=`<div class="days">${done.map((d,i)=>`<span class="${d.length?'on':''}${mon+i===today?' now':''}"><i>${d.length?'<svg viewBox="0 0 12 12"><path d="M2.8 6.4 5 8.6l4.2-5"/></svg>':''}</i>${'MTWTFSS'[i]}</span>`).join('')}</div><p>${n} of ${D} this week</p><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;$('wweekrow').setAttribute('aria-label',`${n} of ${D} strength sessions done this week. Open your weekly plan`);
   // today's workout
   heroPic(C);
-  $('wtitle').textContent=C.title;$('wmeta').textContent=C.L.length?`${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min${C.own?'':`, ${C.kit||TP.find(t=>t[0]===W.t)[1].toLowerCase()}`}`:'No exercises yet';$('wsub').textContent=C.sub+'.';$('wwhy').textContent=C.why;$('wwhy').hidden=!C.why;$('wneed').hidden=!C.L.length;{const A=needOf(C);$('wneed').innerHTML=A.length?`<b>You need:</b> ${A.map(a=>`<span>${a.replace(/^dumbbells /,'dumbbells</span> <span>')}</span>`).join(', ')}`:'<b>You need:</b> <span>just some floor space</span>'}
-  segs('wmin',C.short?MIN.slice(0,2).concat([['30','30 min']]):MIN,String(C.at),setMin);const fixed=C.kit&&!/^o:ez/.test(C.id)||C.own;$('wfit').hidden=!!(C.own&&!C.own.L.length);$('wtype').hidden=!!fixed;if(!fixed)segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout()});
+  $('wtitle').textContent=C.title;$('wmeta').textContent=C.L.length?`${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min${C.own?'':`, ${C.kit||TP.find(t=>t[0]===W.t)[1].toLowerCase()}`}`:'No exercises yet';$('wsub').textContent=C.sub+'.';$('wwhy').textContent=C.why;$('wwhy').hidden=!C.why;$('wneed').hidden=!C.L.length;{const A=needOf(C);$('wneed').innerHTML=A.length?`<b>You need:</b> ${A.map(a=>`<span>${a}</span>`).join(', ')}`:'<b>You need:</b> <span>just some floor space</span>'}
+  segs('wmin',C.short?MIN.slice(0,2).concat([['30','30 min']]):MIN,String(C.at),setMin);const fixed=C.kit&&!/^o:ez/.test(C.id)||C.own;$('wfit').hidden=!!(C.own&&!C.own.L.length);$('wtype').hidden=!!fixed;if(!fixed)segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout()});if(W.t!=='home')W.gym=W.t;
+  /* the standing workout is the same in both places, but at home it uses the weights that are there */
+  if(sitNow()==='stand'){$('wtype').hidden=false;segs('wtype',[['gym','At the gym'],['home','At home']],W.t==='home'?'home':'gym',k=>{W.t=k==='home'?'home':W.gym||'machine';keepW();workout()})}kitRow();
   const first=C.L[0],E=editing===C.key;if(!E)editing='';$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').hidden=!first||E;$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);$('wrestd').hidden=!first||E;
   $('wedit').textContent=E?'Done':'Edit';$('wedit').setAttribute('aria-pressed',String(E));$('wedit').onclick=()=>{editing=E?'':C.key;workout()};
   const warm=warmers(C);let at=0;const line=(x,two)=>{const t=shownW(x.k,C.scheme),i=at++;return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t,x.s)}${two?'':`, rest ${mins(x.rest)}`}</small>${warm.has(x.k)?`<small class="warm"><i>Warm-up${C.scheme==='heavy'?'':' if you like'}:</i> <i>${warmText(x.k,C.scheme)}</i></small>`:''}</span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`};
@@ -491,14 +527,15 @@ function openEx(x,C){
   const pr=C.B.find(b=>b.length>1&&b.some(y=>y.k===k)),ns=x.s||3,restLine=pr?`Superset with ${EX[pr.find(y=>y.k!==k).k].n}. ${pairText(pr)}`:`Rest ${mins(x.rest||restOf(k))} between sets.`;
   const warm=look?new Set(BIG.has(k)?[k]:[]):warmers(C);
   const slot=()=>{const t=shownW(k,C.scheme),bw=e.k==='w';
-    $('cardslot').innerHTML=`<div class="tgt"><div><b>${HOLD_S.has(k)?ns+' × 30 s':ns+' × '+t.r}</b><small>${bw?'body weight':t.kg==null?(e.k==='d2'?'two dumbbells<br>choose a weight':e.k==='d1'?'one dumbbell<br>choose a weight':'choose a weight'):each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step${/^d/.test(e.k)?' dbw':''}"><button data-s="-1" aria-label="Less weight">−</button><label>${/^d/.test(e.k)?`<i aria-hidden="true">${DBELL.repeat(+e.k[1])}</i>`:''}<input inputmode="decimal" aria-label="${/^d/.test(e.k)?'Weight of one dumbbell in kg':'Weight in kg'}" value="${t.kg==null?'':inHand(e,t.kg)}" placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?'Your own weight. <button class="lnk" data-own>Use suggestion</button>':t.why}</p>${warm.has(k)&&warmText(k,C.scheme)?`<p class="why"><b>Warm-up${C.scheme==='heavy'?'':' if you like'}:</b> <span>${warmText(k,C.scheme)}</span>. <button class="lnk" data-warm>Why</button></p>`:''}<p class="why">${restLine}</p>${e.k==='d2'&&t.last&&t.last.kg&&!W.db?`<div class="barq"><span>You logged ${num(t.last.kg)} kg. That was</span><div class="seg" id="wdbs" role="group" aria-label="Dumbbell weights"></div></div>`:''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
+    $('cardslot').innerHTML=`<div class="tgt"><div><b>${HOLD_S.has(k)?ns+' × 30 s':ns+' × '+t.r}</b><small>${bw?'body weight':t.kit?`${t.kit.n===2?'two':'one'} ${t.kit.kind}${t.kit.n===2?'s':''}${{side:'<br>each side in turn',hold:'<br>held in both hands',pair:'<br>one in each hand'}[t.kit.how]||''}`:t.kg==null?(e.k==='d2'?'two dumbbells<br>choose a weight':e.k==='d1'?'one dumbbell<br>choose a weight':'choose a weight'):each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step${/^d/.test(e.k)?' dbw':''}"><button data-s="-1" aria-label="Less weight">−</button><label>${t.kit?(t.kit.kind==='dumbbell'?`<i aria-hidden="true">${DBELL.repeat(t.kit.n)}</i>`:''):/^d/.test(e.k)?`<i aria-hidden="true">${DBELL.repeat(+e.k[1])}</i>`:''}<input inputmode="decimal" aria-label="${/^d/.test(e.k)?'Weight of one dumbbell in kg':'Weight in kg'}" value="${t.kit?num(t.kit.w):t.kg==null?'':inHand(e,t.kg)}"${t.kit?' readonly':''} placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?`${t.kit?t.why:'Your own weight.'} <button class="lnk" data-own>Use suggestion</button>`:t.why}</p>${t.slow&&HARDER[k]&&!look&&!C.L.some(y=>y.k===HARDER[k])?`<p class="why"><button class="lnk" data-hard>Swap to ${EX[HARDER[k]].n}</button></p>`:''}${warm.has(k)&&warmText(k,C.scheme)?`<p class="why"><b>Warm-up${C.scheme==='heavy'?'':' if you like'}:</b> <span>${warmText(k,C.scheme)}</span>. <button class="lnk" data-warm>Why</button></p>`:''}<p class="why">${restLine}</p>${e.k==='d2'&&t.last&&t.last.kg&&!W.db?`<div class="barq"><span>You logged ${num(t.last.kg)} kg. That was</span><div class="seg" id="wdbs" role="group" aria-label="Dumbbell weights"></div></div>`:''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
     const put=v=>{W.kg[k]={kg:v,at:t.last?t.last.date:''};keepW();slot()},Q=s=>$('cardslot').querySelector(s);
-    $('cardslot').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>put(t.kg==null?(e.k==='m'?stack[0]||10:step(e)):b.dataset.s==='1'?upFrom(e,t.kg):downFrom(e,t.kg)));
-    const i=Q('input');if(i)i.onchange=()=>{const v=parseFloat(i.value.replace(',','.'));v>=0&&v<=500?put(num(v*half(e))):slot()};
+    if(t.kit){const O=waysOf(k).filter((o,i,A)=>!i||o.L>A[i-1].L+1e-6),at=O.findIndex(o=>Math.abs(o.L-t.kit.L)<1e-6);$('cardslot').querySelectorAll('[data-s]').forEach(b=>{const o=O[at+ +b.dataset.s];b.disabled=!o;b.onclick=()=>put(wayKg(e,o))})}else $('cardslot').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>put(t.kg==null?(e.k==='m'?stack[0]||10:step(e)):b.dataset.s==='1'?upFrom(e,t.kg):downFrom(e,t.kg)));
+    const i=Q('input');if(i&&!t.kit)i.onchange=()=>{const v=parseFloat(i.value.replace(',','.'));v>=0&&v<=500?put(num(v*half(e))):slot()};
     if(Q('[data-own]'))Q('[data-own]').onclick=()=>{delete W.kg[k];keepW();slot()};if($('wdbs'))segs('wdbs',DBS(t.last.kg),'',v=>{setDb(v);slot()});
     if(Q('[data-warm]'))Q('[data-warm]').onclick=()=>warmWhy();
     if(look)return;const L=planList(C),i0=L.findIndex(y=>y.k===k);Q('[data-rm]').onclick=()=>{L.splice(i0,1);setList(C,L);$('dex').close()};
-    Q('[data-swap]').onclick=()=>pickEx({swap:k,have:L.map(y=>y.k),done:n=>{L[i0]={...L[i0],k:n};setList(C,L);const D=current();openEx(D.L[i0],D)}})};
+    const swapTo=n=>{L[i0]={...L[i0],k:n};setList(C,L);const D=current();openEx(D.L[i0],D)};if(Q('[data-hard]'))Q('[data-hard]').onclick=()=>swapTo(HARDER[k]);
+    Q('[data-swap]').onclick=()=>pickEx({swap:k,have:L.map(y=>y.k),done:swapTo})};
   slot();show($('dex'));$('dexb').scrollTop=0;openCard(k);
 }
 

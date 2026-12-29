@@ -486,20 +486,8 @@ The kg is the plates only, without the bar.|kg คือน้ำหนักแ
 You did # reps with the bar alone on # #.|คุณทำได้ # ครั้งด้วยบาร์เปล่า เมื่อ # #
 You did # reps with the bar alone.|คุณทำได้ # ครั้งด้วยบาร์เปล่า
 You need:|ต้องใช้:
-just some floor space|พื้นที่ว่างเล็กน้อย
-a mat|เสื่อ
-a bench|ม้านั่ง
-a preacher bench|ม้านั่ง preacher
-a rack|แร็ค
-a low step|แท่นเตี้ย
-a pull-up bar|บาร์โหน
 dip bars|บาร์ dip
 kettlebells|kettlebell
-a cable station|เครื่อง cable
-a barbell|barbell
-an EZ bar|EZ bar
-a barbell with up to # kg of plates|barbell กับแผ่นน้ำหนักไม่เกิน # kg
-an EZ bar with up to # kg of plates|EZ bar กับแผ่นน้ำหนักไม่เกิน # kg
 # machines|เครื่อง # เครื่อง
 Warm-up:|วอร์มอัป:
 Warm-up if you like:|วอร์มอัป (ข้ามได้):
@@ -516,3 +504,32 @@ Take more if you feel stiff or have had an injury.|เพิ่มเซ็ต�
 Heavy sets|เซ็ตหนัก
 Sets of about #|เซ็ตละประมาณ # ครั้ง
 General warm-up and stretching|วอร์มอัปทั่วไปและการยืดเหยียด
+just some floor space|พื้นที่ว่างเล็กน้อย
+mat|เสื่อ
+bench|ม้านั่ง
+rack|แร็ค
+pull-up bar|บาร์โหน
+# machine|เครื่อง # เครื่อง
+Your weights|น้ำหนักที่คุณมี
+Add your dumbbells and kettlebells, and the workout fits them.|เพิ่ม dumbbell และ kettlebell ที่คุณมี แล้ว workout จะปรับให้พอดี
+What you have at home and how many of each. Home workouts then use only these.|น้ำหนักที่มีที่บ้านและจำนวนของแต่ละอัน workout ที่บ้านจะใช้เฉพาะที่มีนี้
+Add|เพิ่ม
+Type a weight in kg, such as #.|พิมพ์น้ำหนักเป็น kg เช่น #
+Kept on this device only.|เก็บไว้ในเครื่องนี้เท่านั้น
+If a weight is too light or too heavy|ถ้าน้ำหนักเบาหรือหนักเกินไป
+At the gym|ที่ยิม
+At home|ที่บ้าน
+New for you, so this is your lightest.|ท่าใหม่สำหรับคุณ จึงเลือกอันที่เบาที่สุด
+Your log suggests # kg in each hand.|บันทึกของคุณแนะนำข้างละ # kg
+Your log suggests # kg.|บันทึกของคุณแนะนำ # kg
+Yours are lighter, so do more reps.|ของคุณเบากว่า จึงควรทำจำนวนครั้งมากขึ้น
+Stop when you could do only # more.|หยุดเมื่อทำต่อได้อีกแค่ # ครั้ง
+Yours are much lighter, so lower over # seconds and pause for # where it is hardest.|ของคุณเบากว่ามาก จึงควรลดลงช้า ๆ # วินาทีและค้างในช่วงที่หนักที่สุด # วินาที
+Yours are heavier, so do fewer reps.|ของคุณหนักกว่า จึงควรทำจำนวนครั้งน้อยลง
+Yours are much heavier, so swap this one, or do a few careful reps.|ของคุณหนักกว่ามาก ควรเปลี่ยนท่า หรือทำน้อยครั้งอย่างระวัง
+each side in turn|ทำทีละข้าง
+held in both hands|ถือด้วยสองมือ
+one in each hand|ถือข้างละอัน
+one kettlebell|kettlebell หนึ่งอัน
+two kettlebells|kettlebell สองอัน
+Swap to Split Squat|เปลี่ยนเป็น Split Squat
