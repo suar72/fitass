@@ -442,17 +442,13 @@ The back leaned less than when looking down.|หลังเอนน้อย�
 Looking down bent the back about #° further and the hips about #° further.|การก้มมองทำให้หลังงอเพิ่มประมาณ #° และสะโพกงอเพิ่มประมาณ #°
 The lean was the same as when looking ahead, so there is no need to bend your neck back.|ตัวเอนเท่ากับตอนมองไปข้างหน้า จึงไม่จำเป็นต้องแหงนคอ
 Tested in # men with light weights.|ทดสอบในผู้ชาย # คนด้วยน้ำหนักเบา
-Tested on the back squat in # men with light weights, which is also what is drawn.|ทดสอบกับ Back Squat ในผู้ชาย # คนด้วยน้ำหนักเบา และภาพก็เป็นท่านี้
 Look at the floor a step or two ahead, chin drawn in slightly.|มองพื้นข้างหน้าหนึ่งถึงสองก้าว เก็บคางเล็กน้อย
 In # people, a drawn-in chin kept the lower back less rounded.|ใน # คน การเก็บคางช่วยให้หลังส่วนล่างงอน้อยลง
 Three lifters found it harder than a straight neck.|ผู้ฝึกสามคนรู้สึกหนักกว่าคอตรง
 That is too few people to settle it.|จำนวนคนน้อยเกินไปที่จะสรุปได้
-Tested on lifts from the floor.|ทดสอบกับการยกจากพื้น
-The picture shows a deadlift.|ภาพแสดงท่า Deadlift
 Rest the back of your head on the bench and look at one spot on the ceiling.|วางท้ายทอยบนม้านั่งและมองจุดเดียวบนเพดาน
 Watching the weight come down lifts your head, so your neck works for nothing.|การมองตามน้ำหนักลงทำให้ศีรษะยกขึ้น คอจึงทำงานโดยเปล่าประโยชน์
 The bench in the picture is drawn a little short.|ม้านั่งในภาพวาดสั้นไปเล็กน้อย
-The picture shows a flat bench press, with the bench drawn a little short.|ภาพแสดงท่า Bench Press แบบราบ โดยม้านั่งวาดสั้นไปเล็กน้อย
 Draw your chin back so the bar can go straight up past your face.|เก็บคางเพื่อให้บาร์ขึ้นตรงผ่านใบหน้าได้
 Once the bar is past your forehead, bring your head forward between your arms.|เมื่อบาร์พ้นหน้าผาก ให้นำศีรษะมาข้างหน้าระหว่างแขน
 With a small nod of the chin, the front of the neck worked at about #% instead of #%.|เมื่อเก็บคางเล็กน้อย คอด้านหน้าทำงานประมาณ #% แทนที่จะเป็น #%
@@ -461,12 +457,13 @@ Your hands only hold the head.|มือมีหน้าที่ประค�
 Leave about a fist of space under your chin.|เว้นช่องใต้คางประมาณหนึ่งกำปั้น
 Lift with your abs.|ยกด้วยหน้าท้อง
 If the chin goes first, the neck does the work.|หากคางนำไปก่อน คอจะเป็นฝ่ายทำงาน
-Tested on a curl-up.|ทดสอบกับท่า curl-up
-The picture shows a crunch.|ภาพแสดงท่า Crunch
 Look at the floor just in front of you.|มองพื้นตรงหน้า
 This felt easiest.|ท่านี้รู้สึกเบาที่สุด
 The abs were more active with the chin on the chest, but it also felt harder.|หน้าท้องทำงานมากขึ้นเมื่อคางแนบหน้าอก แต่ก็รู้สึกหนักกว่า
 You do not need it.|ไม่จำเป็นต้องทำ
 The abs worked the same as with a straight neck.|หน้าท้องทำงานเท่ากับตอนคอตรง
-Tested on the plank, which is also what is drawn.|ทดสอบกับท่า Plank และภาพก็เป็นท่านี้
 Hands light, elbows wide, chin slightly in.|มือแตะเบา ๆ กางข้อศอก เก็บคางเล็กน้อย
+Tested on the back squat, in # men with light weights.|ทดสอบกับ Back Squat ในผู้ชาย # คนด้วยน้ำหนักเบา
+Tested on lifts from the floor, not on this exercise.|ทดสอบกับการยกจากพื้น ไม่ใช่ท่านี้
+Tested on a curl-up, not on this exercise.|ทดสอบกับท่า curl-up ไม่ใช่ท่านี้
+Tested on the plank, not on this exercise.|ทดสอบกับท่า Plank ไม่ใช่ท่านี้

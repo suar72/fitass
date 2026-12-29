@@ -10,12 +10,20 @@ a = 'skin.pose(fr, form);'
 assert src.count(a) == 1 and src.count('cur.skin.pose(f, form);') == 1
 src = src.replace(a, a + ' W.HEAD && W.HEAD(skin);').replace('cur.skin.pose(f, form);', 'cur.skin.pose(f, form); W.HEAD && W.HEAD(cur.skin);')
 # seen from the side, close to the upper body; gives where the neck and the top of the head are in the picture
-src = src.replace("    settle() {", '''    side(at: number, tall: number, dx: number, dy: number) {
-      const f = Math.floor(at * (cur.skin.frames - 1)); sweep = 9; clock = f; shown = -1; cur.skin.pose(f, form); W.HEAD(cur.skin)
-      const ax = W.AX, s = ax[0] > 0 ? 1 : -1, F = new Vector3(ax[0] * s, .04, ax[2] * s).normalize(), r = new Vector3().crossVectors(up, F).normalize(), t = new Vector3().crossVectors(F, r)
-      const n = new Vector3(...(W.NECK[0] as [number, number, number])), c = n.clone().addScaledVector(r, dx).addScaledVector(t, dy); yaw = 0; cam = { c: [c.x, c.y, c.z], f: [F.x, F.y, F.z], h: tall, w: tall * 4 / 3 }; draw()
-      const at2 = (p: number[]) => { const d = new Vector3(...(p as [number, number, number])).sub(c); return [Math.round(220 + d.dot(r) / tall * 330), Math.round(165 - d.dot(t) / tall * 330)] }
-      return { eye: at2(W.EYE), look: at2(W.EYE.map((v: number, k: number) => v + W.LOOK[k] * .26)) }
+src = src.replace("    settle() {", '''    side(at: number | null, want: any, low: number, all: any[], front: number) {
+      const go = (f: number) => { cur.skin.pose(f, form); W.HEAD(cur.skin) }
+      W.DEG = 0; let f = Math.floor((at || 0) * (cur.skin.frames - 1))
+      if (at === null) { let y = 9; for (let i = 0; i < cur.skin.frames; i++) { go(i); if (W.NECK[0][1] < y - 1e-4) { y = W.NECK[0][1]; f = i } } }
+      go(f); const rel = W.REL, pitch = W.PITCH, ahead = new Vector3(W.LOOK[0], 0, W.LOOK[2]).normalize(), deg = (w: any) => w.turn !== undefined ? w.turn : w.rel !== undefined ? rel - w.rel : w.level - pitch
+      const ax = W.AX, s = ax[0] > 0 ? 1 : -1, F = new Vector3(ax[0] * s, 0, ax[2] * s).normalize().multiplyScalar(Math.cos(front)).addScaledVector(ahead, Math.sin(front)).setY(.04 + front * .12).normalize(), r = new Vector3().crossVectors(up, F).normalize(), t = new Vector3().crossVectors(F, r)
+      const P = cur.skin.points, R = cur.skin.rest; let a = 9, b = -9, c = 9, d = -9
+      const see = (p: number[], m = 0) => { const x = p[0] * r.x + p[1] * r.y + p[2] * r.z, y = p[0] * t.x + p[1] * t.y + p[2] * t.z; a = Math.min(a, x - m); b = Math.max(b, x + m); c = Math.min(c, y - m); d = Math.max(d, y + m) }
+      // the same frame for every choice of an exercise, so only the head moves when you switch
+      const end = () => W.EYE.map((v: number, k: number) => v + W.LOOK[k] * .26)
+      for (const w of all) { W.DEG = deg(w); go(f); for (let i = 0; i < P.length / 3; i++) if (R[3 * i + 1] > low) see([P[3 * i], P[3 * i + 1], P[3 * i + 2]]); see(end(), .03) }
+      W.DEG = deg(want); sweep = 9; clock = f; shown = -1; go(f); const tip = end(), tall = Math.max(d - c, (b - a) * .75) * 1.08, C = r.clone().multiplyScalar((a + b) / 2).addScaledVector(t, (c + d) / 2); yaw = 0; cam = { c: [C.x, C.y, C.z], f: [F.x, F.y, F.z], h: tall, w: tall * 4 / 3 }; draw()
+      const at2 = (p: number[]) => { const q = new Vector3(...(p as [number, number, number])).sub(C); return [Math.round(220 + q.dot(r) / tall * 330), Math.round(165 - q.dot(t) / tall * 330)] }
+      return { eye: at2(W.EYE), look: at2(tip), frame: f, deg: Math.round(W.DEG), rel: Math.round(W.REL), tall: +tall.toFixed(2) }
     },
     settle() {''', 1)
 tmp = ROOT / 'tools/player/_heads.ts'
@@ -25,15 +33,17 @@ try:
 finally:
     tmp.unlink()
 
-# picture: exercise, moment (0 to 1), degrees (+ is chin up), turn of the view, how close
-S = {'sq_ok': ('barbell-squat', .5, 26), 'sq_down': ('barbell-squat', .5, -30), 'sq_up': ('barbell-squat', .5, 42),
-     'dl_ok': ('barbell-deadlift', 0, 0), 'dl_down': ('barbell-deadlift', 0, -34), 'dl_up': ('barbell-deadlift', 0, 44),
-     'bp_ok': ('barbell-bench-press', .5, 6), 'bp_lift': ('barbell-bench-press', .5, -38),
-     'op_back': ('barbell-overhead-press', .25, 16), 'op_thru': ('barbell-overhead-press', .5, 0),
-     'cr_ok': ('crunches', .5, 0), 'cr_pull': ('crunches', .5, -34), 'cr_up': ('crunches', .5, 24),
-     'pl_ok': ('front-plank-on-elbows', .5, 0), 'pl_down': ('front-plank-on-elbows', .5, -26), 'pl_up': ('front-plank-on-elbows', .5, 40)}
-# how much of the body is seen, in metres, and where the neck sits in the picture
-VIEW = {'sq': (1.05, .12, -.18), 'dl': (1.05, .10, -.16), 'bp': (.95, -.12, .0), 'op': (1.0, 0, 0), 'cr': (.95, -.22, -.05), 'pl': (.95, .22, -.02)}
+# every exercise with its own movement and equipment: family, moment (0 to 1, or None for the lowest point of the neck)
+G = json.loads((ROOT / 'data/guide.json').read_text())['ex']
+FAM = {'sq': 'squat frontsq goblet bwsquat sumosq', 'dl': 'deadlift sumodl rdl dbrdl bbrow dbrow kbrow tbar rear kick hinge1', 'bp': 'bench incline dbbench ezskull', 'op': 'military', 'cr': 'crunch situp bicycle', 'pl': 'plank pushup'}
+AT = {'sq': None, 'dl': None, 'bp': .5, 'cr': .5, 'pl': 0}
+# where the eyes look: `rel` is the angle between the line of sight and the back (90 is straight out from the chest), `level` the angle with the horizon, `turn` a plain turn of the head
+WANT = {'sq': {'ok': {'level': -4}, 'down': {'level': -58}, 'up': {'level': 24}}, 'dl': {'ok': {'rel': 90}, 'down': {'rel': 124}, 'up': {'rel': 50}}, 'bp': {'ok': {'rel': 101}, 'lift': {'rel': 134}},
+        'cr': {'ok': {'rel': 122}, 'pull': {'rel': 150}, 'up': {'rel': 98}}, 'pl': {'ok': {'rel': 96}, 'down': {'rel': 122}, 'up': {'rel': 52}}, 'op': {'back': {'turn': 16}, 'thru': {'turn': 0}}}
+# how far down the body the picture goes, in metres above the ground when standing
+LOW = {'sq': .30, 'dl': .55, 'bp': .80, 'op': .95, 'cr': .35, 'pl': .80}
+FRONT = {'sumosq': .75}          # turned towards the front, in radians, where the weight hides behind a leg
+S = {f'{k}_{w}': (G[k]['id'], {'back': .25, 'thru': .5}.get(w, AT.get(f)), want, .02 if k in FRONT else LOW[f], [x for y, x in WANT[f].items() if f != 'op' or y == w], FRONT.get(k, 0)) for f, ks in FAM.items() for k in ks.split() for w, want in WANT[f].items()}
 HOOK = """
 window.DEG=0;
 window.HEAD=skin=>{const R=skin.rest,P=skin.points,N=skin.normals,n=P.length/3,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -43,7 +53,7 @@ window.HEAD=skin=>{const R=skin.rest,P=skin.points,N=skin.normals,n=P.length/3,s
   // chin up is a turn about the axis from ear to ear, whichever way the body faces
   const L=[0,0,0],Q=[0,0,0];let a=0,b=0;for(let i=0;i<n;i++)if(R[3*i+1]>1.62&&R[3*i+1]<1.74){const s=R[3*i];if(s>.05){for(let k=0;k<3;k++)L[k]+=P[3*i+k];a++}else if(s<-.05){for(let k=0;k<3;k++)Q[k]+=P[3*i+k];b++}}
   let ax=L.map((v,k)=>v/a-Q[k]/b);const l=Math.hypot(...ax);ax=ax.map(v=>v/l);window.AX=ax;
-  const face=()=>{let e=-1,z=-9,o=-1,y=9;for(let i=0;i<n;i++)if(Math.abs(R[3*i])<.03&&Math.abs(R[3*i+1]-1.725)<.02){if(R[3*i+2]>z){z=R[3*i+2];e=i}if(R[3*i+2]<y){y=R[3*i+2];o=i}}const g=k=>P[3*e+k],h=k=>P[3*o+k],v=[0,1,2].map(k=>g(k)-h(k)),l=Math.hypot(...v);window.EYE=[0,1,2].map(g);window.LOOK=v.map(q=>q/l)};
+  const face=()=>{let e=-1,z=-9,o=-1,y=9;for(let i=0;i<n;i++)if(Math.abs(R[3*i])<.03&&Math.abs(R[3*i+1]-1.725)<.02){if(R[3*i+2]>z){z=R[3*i+2];e=i}if(R[3*i+2]<y){y=R[3*i+2];o=i}}const g=k=>P[3*e+k],h=k=>P[3*o+k],v=[0,1,2].map(k=>g(k)-h(k)),l=Math.hypot(...v);window.EYE=[0,1,2].map(g);window.LOOK=v.map(q=>q/l);const W=mid(1.22,1.30),up=[0,1,2].map(k=>B[k]-W[k]),u=Math.hypot(...up),U=up.map(q=>q/u),K=window.LOOK,dot=U[0]*K[0]+U[1]*K[1]+U[2]*K[2];window.REL=Math.acos(dot)*180/Math.PI;window.PITCH=Math.asin(K[1])*180/Math.PI};
   if(!window.DEG){face();return}const T=-window.DEG*Math.PI/180;
   const rot=(v,t)=>{const c=Math.cos(t),s=Math.sin(t),d=v[0]*ax[0]+v[1]*ax[1]+v[2]*ax[2],x=[ax[1]*v[2]-ax[2]*v[1],ax[2]*v[0]-ax[0]*v[2],ax[0]*v[1]-ax[1]*v[0]];return v.map((q,k)=>q*c+x[k]*s+ax[k]*d*(1-c))};
   for(let i=0;i<n;i++){const y=R[3*i+1];if(y<1.50||Math.abs(R[3*i])>.13)continue;const w=ss(1.51,1.64,y)*(1-ss(.09,.13,Math.abs(R[3*i]))*(y<1.6?1:0));if(!w)continue;
@@ -64,10 +74,10 @@ with sync_playwright() as p:
     for r in (ROOT / 'public/moves').glob('eq-*.js'): g.add_script_tag(url=f'/moves/{r.name}')
     g.add_script_tag(content=js)
     g.evaluate("window.PL=MovePlayer(h)")
-    for name, (mv, at, deg) in S.items():
-        if only and name not in only: continue
+    for name, (mv, at, want, low, every, front) in S.items():
+        if only and name.split('_')[0] not in only: continue
         if not g.evaluate("k=>!!MOVES[k]", mv): g.add_script_tag(url=f'/moves/{mv}.js')
-        out = g.evaluate("""async([mv,at,deg,v])=>{DEG=deg;PL.load(mv);PL.play(false);await new Promise(r=>setTimeout(r,250));return PL.side(at,...v)}""", [mv, at, deg, VIEW[name[:2]]])
+        out = g.evaluate("""async([mv,at,want,low,every,front])=>{PL.load(mv);PL.play(false);await new Promise(r=>setTimeout(r,250));return PL.side(at,want,low,every,front)}""", [mv, at, want, low, every, front]); print(name, out['frame'], out['deg'], out['rel'], out['tall'])
         g.wait_for_timeout(200)
         im = Image.open(io.BytesIO(g.screenshot(omit_background=True)))
         im.save(ROOT / f'public/moves/pos-head_{name}.webp', quality=80, method=6)
