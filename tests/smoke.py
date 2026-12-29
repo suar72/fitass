@@ -196,6 +196,10 @@ with sync_playwright() as p:
     assert got == [True, 0, 50, 99, True], f'the marks are wrong: {got}'
     assert page.evaluate("[!!stepsOf('Band Pull Apart'),!!stepsOf('Skull Crusher'),stepsOf('Bench Press'),stepsOf('zzz')]") == [True, True, None, None], 'written steps'
 
+    # the bench grip follows the shoulder width and stays under 1.5 times
+    grip = page.evaluate("""()=>{const was=W.sh,k=cardKey,out=[];for(const [c,sh] of [['bench',undefined],['bench',40],['bench',28],['bench',50],['bench',999],['deadlift',50]]){cardKey=c;W.sh=sh;const m=gripSvg(EX[c].g).match(/index fingers about (\\d+) cm/);out.push(+m[1])}cardKey=k;if(was)W.sh=was;else delete W.sh;return out}""")
+    assert grip == [52, 56, 39, 70, 52, 46], f'grip widths are wrong: {grip}'
+
     # two devices of one person share a store
     shelf = {}
     MOCK = """window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{doc:p=>({set:async d=>dbSave(p,JSON.stringify(d)),onSnapshot:f=>{window.PULL=async()=>{const j=await dbLoad(p);f({exists:!!j,data:()=>JSON.parse(j),metadata:{fromCache:false}})};PULL()}})}:null}"""

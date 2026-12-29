@@ -1,7 +1,7 @@
 /* ---- the same settings on every device ---- */
 /* Home weights, own workouts, edited lists and the plan are kept in the page's private store: one document for each person, which nobody else can read. localStorage stays the first copy,
    so everything works offline and in a view without the store. Each setting carries the time of its last change, and the newest one wins */
-const SYNC=['kit','own','kg','db','plan','days','mode','ed','cu','tr'],Sync=(()=>{
+const SYNC=['kit','own','kg','db','plan','days','mode','ed','cu','tr','sh'],Sync=(()=>{
   const K='fitass-sync-v1',S=Object.assign({at:{},was:{}},store.get(K)||{}),now=k=>JSON.stringify(W[k]===undefined?null:W[k]),START={plan:'"ul"',days:'0',mode:'"up"'},empty=(k,j)=>/^(null|\{\}|\[\]|""|\{"dumbbell":\{\}\}|\{"kettlebell":\{\}\}|\{"dumbbell":\{\},"kettlebell":\{\}\})$/.test(j)||START[k]===j;
   let doc=null,ready=false,busy=false,again=false,timer=0,state='off';const keep=()=>store.set(K,S);
   /* set before the first sync: 1 is older than any real change, so it never beats one */

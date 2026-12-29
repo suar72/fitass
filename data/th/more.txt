@@ -391,3 +391,19 @@ Turning the toes out #° or #° did not change which muscles worked.|หัน�
 Pick what suits your knees and hips.|เลือกแบบที่เหมาะกับเข่าและสะโพกของคุณ
 Height changes the work more than width does.|ความสูงมีผลมากกว่าความกว้าง
 Grip width and shoulder blades matter more than elbow angle.|ความกว้างของการจับและสะบักสำคัญกว่ามุมข้อศอก
+Both hands on the dull, rough part, the same distance from the shiny centre.|วางมือทั้งสองบนส่วนด้านที่หยาบ ห่างจากส่วนเงาตรงกลางเท่ากัน
+Same as the flat bench: both hands on the rough part, the same distance from the shiny centre.|เหมือนม้านั่งราบ: วางมือทั้งสองบนส่วนหยาบ ห่างจากส่วนเงาตรงกลางเท่ากัน
+Index fingers about a thumb's width out from the shiny centre.|นิ้วชี้ห่างจากส่วนเงาตรงกลางประมาณหนึ่งความกว้างนิ้วโป้ง
+Forearms should be upright, so move out if they lean in.|ปลายแขนควรตั้งตรง หากเอียงเข้าด้านในให้ขยับมือออก
+The arms should just clear the legs.|แขนควรพ้นขาพอดี
+The index fingers land about a thumb's width onto the rough part.|นิ้วชี้วางบนส่วนหยาบ เข้าไปประมาณหนึ่งความกว้างนิ้วโป้ง
+Your shoulder width|ความกว้างไหล่ของคุณ
+From bone to bone, across the top|วัดจากกระดูกถึงกระดูก ผ่านด้านบน
+Narrower|แคบลง
+Wider|กว้างขึ้น
+That is about # cm onto the rough part on each side, if the shiny centre is # cm wide.|เท่ากับเข้าไปบนส่วนหยาบข้างละประมาณ # cm หากส่วนเงาตรงกลางกว้าง # cm
+This is right at the edge of the shiny centre, if that is # cm wide.|ตรงขอบส่วนเงาตรงกลางพอดี หากส่วนเงากว้าง # cm
+Bars differ, so measure yours once.|บาร์แต่ละอันไม่เท่ากัน จึงควรวัดของคุณสักครั้ง
+This is # times your shoulder width.|เท่ากับ # เท่าของความกว้างไหล่
+Stay under # cm, which is # times.|อย่าให้เกิน # cm ซึ่งเท่ากับ # เท่า
+A thumb's width out from the shiny centre is a narrower grip: fine too, with more work for the triceps.|หากห่างจากส่วนเงาเพียงหนึ่งความกว้างนิ้วโป้งจะเป็นการจับที่แคบกว่า: ใช้ได้เช่นกัน และ triceps จะทำงานมากขึ้น
