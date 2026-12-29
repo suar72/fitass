@@ -6,13 +6,21 @@ const loaded={},script=u=>loaded[u]||(loaded[u]=new Promise((ok,no)=>{const s=do
 const PLAIN={'Front Delts':'front of the shoulders','Side Delts':'side of the shoulders','Rear Delts':'back of the shoulders','Quads':'front of the thighs','Hamstrings':'back of the thighs','Core':'abs','Abductors':'outer hips','Adductors':'inner thighs'},low1=s=>s.charAt(0).toLowerCase()+s.slice(1);
 /* past sets of an exercise, newest first. Shoulder Press and a few others are logged under one name for dumbbells and machine: machine stacks here go 18, 23, 29, 36…, dumbbells are lighter or in steps of 2.5 */
 const stacky=k=>k>=17&&Math.abs(k/2.5-Math.round(k/2.5))>.01;
+const EZ_TOO={ezcurl:['bicep curl','curl'],ezrev:['reverse bicep curl','reverse curl'],ezprea:['preacher curl'],ezskull:['skull crusher','skullcrusher'],ezup:['upright row']};
+/* is this line of the log this exercise? With the equipment named there is nothing to guess */
+function isLog(key,name){const e=EX[key],q=kitOf(name),f=flat(name),own=e.log.map(flat).includes(f);if(!q)return own;
+  if(/^ez/.test(q))return own&&e.k==='e'||!!EZ_TOO[key]&&EZ_TOO[key].includes(f);if(!own||/smith/.test(q))return false;
+  return /^bar/.test(q)?e.k==='b':/machine|cable/.test(q)?/[mp]/.test(e.k)||e.k==='w'&&!STAND.has(key):/^(d|k)/.test(q)?/^d/.test(e.k):e.k==='w'}
+/* more than 30 in one go is the sum of a circuit, not a set */
+const SUM=30,median=A=>{const v=[...A].sort((a,b)=>a-b);return v[v.length-1>>1]};
+/* every session with this exercise. `sets` is the log as it is, `n` how many sets can be used to judge strength */
 function past(key){
-  const e=EX[key],N=e.log.map(flat),out=[];
-  for(let i=wo.length-1;i>=0&&out.length<12;i--){const s=[];
-    for(const x of lines(wo[i]))if(N.includes(flat(x.n)))for(const t of x.sets){const [a,b]=t.split('×'),r=parseInt(a)||0,kg=e.k==='w'?0:parseFloat(b)||0;if(r<1||e.f==='stack'&&!stacky(kg)||e.f==='free'&&(!kg||stacky(kg)))continue;s.push({r,kg})}
-    if(!s.length)continue;
+  const e=EX[key],out=[];
+  for(let i=wo.length-1;i>=0&&out.length<12;i--){const s=[],all=[];
+    for(const x of lines(wo[i]))if(isLog(key,x.n))for(const t of x.sets){const [a,b]=t.split('×'),r=parseInt(a)||0,kg=e.k==='w'?0:parseFloat(b)||0;if(!kitOf(x.n)&&(e.f==='stack'&&!stacky(kg)||e.f==='free'&&(!kg||stacky(kg))||key==='squat'&&!kg&&flat(x.n)==='squat'))continue;all.push({r,kg});if(r>0&&r<=SUM)s.push({r,kg})}
+    if(!all.length)continue;if(!s.length){out.push({date:wo[i].date,sets:all,n:0});continue}
     const h=s.filter(x=>x.r>=8).sort((a,b)=>b.kg-a.kg||b.r-a.r),top=h[1]||h[0]||s.slice().sort((a,b)=>b.kg-a.kg)[0],at=s.filter(x=>x.kg===top.kg);
-    out.push({date:wo[i].date,sets:s,kg:top.kg,r:Math.min(...at.map(x=>x.r)),n:s.length})}
+    out.push({date:wo[i].date,sets:all,kg:top.kg,r:median(at.map(x=>x.r)),n:s.length})}
   return out;
 }
 const num=k=>+(+k).toFixed(1),STEP={b:2.5,e:2.5,d1:2.5,d2:5,p:5,m:5};
@@ -22,10 +30,10 @@ const half=e=>e.k==='d2'&&W.db!=='each'?2:1,step=e=>e.k==='d2'&&W.db==='each'?2.
 let stack=[];
 function stackSteps(){const s=new Set();for(const w of wo)for(const x of lines(w)){const g=Object.values(EX).find(e=>e.k==='m'&&e.log.map(flat).includes(flat(x.n)));if(g)for(const t of x.sets){const k=parseFloat(t.split('×')[1]);if(stacky(k))s.add(k)}}stack=[...s].sort((a,b)=>a-b)}
 const upFrom=(e,kg)=>e.k==='m'?(stack.find(x=>x>kg+.4&&x>=kg*1.06)||num(kg+7)):num(kg+step(e)),downFrom=(e,kg)=>e.k==='m'?([...stack].reverse().find(x=>x<kg-.4&&x<=kg*.95)||Math.max(0,num(kg-5))):Math.max(0,num(kg-step(e)));
-/* what to lift next: the best repeated weight of the last six weeks, then one small step on */
+/* what to lift next: the best repeated weight of the last two sessions, if they are within six weeks, then one small step on */
 function target(key,mode){
-  const e=EX[key],P=past(key),l=P[0];if(!l)return {none:true,kg:null,r:e.k==='w'?10:12,why:e.k==='w'?'New for you. Stop while you could still do 2 or 3 more.':'New for you. Pick a weight you could lift about 15 times.'};
-  const now=nowNo(),near=P.filter(p=>now-dayNo(p.date)<=42),best=(near.length?near:[l]).reduce((a,b)=>b.kg>a.kg||b.kg===a.kg&&b.r>a.r?b:a),old=!near.length,o={last:l,best,kg:e.k==='w'?null:best.kg,r:Math.min(best.r,20),old};
+  const e=EX[key],P=past(key).filter(p=>p.n),l=P[0];if(!l)return {none:true,kg:null,r:e.k==='w'?10:12,why:e.k==='w'?'New for you. Stop while you could still do 2 or 3 more.':'New for you. Pick a weight you could lift about 15 times.'};
+  const now=nowNo(),near=P.slice(0,2).filter(p=>now-dayNo(p.date)<=42),best=(near.length?near:[l]).reduce((a,b)=>b.kg>a.kg||b.kg===a.kg&&b.r>a.r?b:a),old=!near.length,o={last:l,best,kg:e.k==='w'?null:best.kg,r:Math.min(best.r,20),old};
   if(old&&e.k!=='w'&&best.kg){o.kg=num(best.kg*.9);if(e.k==='m')o.kg=[...stack].reverse().find(x=>x<=best.kg*.93)||o.kg;else o.kg=Math.max(step(e),Math.floor(best.kg*.9/(e.k==='d2'?step(e):2.5))*(e.k==='d2'?step(e):2.5));o.r=12;o.why=`Last done ${shortDate(l.date)}, so start a little lighter than ${wtOf(e,best.kg)}.`;return o}
   if(mode==='same'||old){o.why=o.kg?'Same as your best recent sets.':'Same as last time.';return o}
   if(e.k==='w'||!o.kg){o.r=Math.min(30,o.r+1);o.why='One more rep per set than last time.';return o}
@@ -144,7 +152,7 @@ function cardBody(){
   if(cardTab==='how'){const bar=['bench','incline','military','bbrow','squat','deadlift','sumodl','rdl','pulldown'].includes(cardKey),n=['Set up','Hands',bar?'Bar path':'Path','Movement'];
     b.innerHTML=`<dl class="how">${n.map((t,i)=>`<dt>${t}</dt><dd>${e.c[i]}</dd>`).join('')}</dl>${placesHtml(e)}<dl class="how"><dt>Works</dt><dd>${e.mu.map(m=>PLAIN[m]||m.toLowerCase()).join(', ')}</dd><dt>Motion</dt><dd class="mut">${e.cap?(cardKey==='pushup'?'From OpenGym3D, based on a motion-capture animation library.':'Hips, legs and torso recorded from a real person (OpenGym3D, Carnegie Mellon motion capture). Arms by TalktoFit.')+' The mistakes are modelled.':'Modelled by TalktoFit, not recorded from a person.'}</dd><dt>Evidence</dt><dd class="mut">${e.s||LIB.gen}${e.h?'<br><br>'+gripWhy(e):''}${feetWhy()}${posWhy()}</dd></dl>`;bindFeet();bindPos();const gb=$('gripbox'),sw=()=>gb&&gb.querySelectorAll('[data-mix]').forEach(x=>x.onclick=()=>{gb.innerHTML=gripSvg(e.g,!!x.dataset.mix);sw();gb.querySelector(`[data-mix="${x.dataset.mix}"]`).focus()});sw()}
   else if(cardTab==='mis')b.innerHTML=`<div class="mis">${e.mis.map(m=>`<button data-w="${m[0]}" aria-pressed="${wrongId===m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div>`,b.querySelectorAll('.mis button').forEach(x=>x.onclick=()=>showForm(wrongId===x.dataset.w?'':x.dataset.w,true));
-  else{const P=past(cardKey).slice(0,6);b.innerHTML=P.length?`<table class="plog"><tbody>${P.map(p=>`<tr><td>${shortDate(p.date)}</td><td>${p.sets.map(s=>s.r+(s.kg?'×'+num(s.kg):'')).join('  ')}</td></tr>`).join('')}</tbody></table><p class="mut">Working sets as reps × kg.${e.k==='d2'?(W.db==='each'?' The weight is for each dumbbell.':' Dumbbell weights are both hands together.'):''}${e.f?' Dumbbell and machine sets share a name in your log, so they are told apart by their weights.':''}${e.k==='w'?' Weight is left out, because your log mixes body weight and assistance.':''}</p>`:'<p class="mut">No sets with reps in your log yet.</p>'}
+  else{const P=past(cardKey).slice(0,6);b.innerHTML=P.length?`<table class="plog"><tbody>${P.map(p=>`<tr><td>${shortDate(p.date)}</td><td>${p.sets.map(s=>s.r>SUM?`<span>${s.r} in all${s.kg?', '+num(s.kg)+' kg':''}</span>`:`<span>${s.r||'–'}${s.kg?'×'+num(s.kg):e.k==='w'?'':'×–'}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table><p class="mut">Working sets as reps × kg.${P.some(p=>p.sets.some(s=>!s.r||!s.kg&&e.k!=='w'))?' A dash was not logged.':''}${P.some(p=>p.sets.some(s=>s.r>SUM))?' More than 30 reps is the sum of a circuit and does not count towards the suggested weight.':''}${e.k==='d2'?(W.db==='each'?' The weight is for each dumbbell.':' Dumbbell weights are both hands together.'):''}${e.f?' Dumbbell and machine sets share a name in your log, so they are told apart by their weights.':''}${e.k==='w'?' Weight is left out, because your log mixes body weight and assistance.':''}</p>`:'<p class="mut">No sets with reps in your log yet.</p>'}
 }
 function showForm(id,wrong){
   wrongId=id;const bar=$('formbar');bar.hidden=!id;if(player&&cardKey)player.form(id||null,wrong);
@@ -184,7 +192,7 @@ const PL=[['ul','Upper, lower'],['ppl','Push, pull, legs'],['full','Full body']]
 const pic=(k,c='')=>{const i=ORDER.indexOf(k);return `<span class="pic ${c}" aria-hidden="true"${i<0?'':` style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/(Math.ceil(ORDER.length/8)-1)*100}%"`}></span>`};
 /* a session's kind, from where its sets went */
 function kindName(w){const s=split(w),v=MK.map((k,i)=>s.main[i]+s.help[i]*.5),[c,b,sh,a,l,o]=v,t=c+b+sh+a+l+o||1;if(l/t>.6)return 'legs';if(o/t>.6)return 'core';if(l/t>.2&&(c+b+sh)/t>.3)return 'full';const L=lines(w).map(x=>x.n),pl=L.filter(n=>/row|pull|rear delt|reverse fly|curl/i.test(n)&&!/leg curl/i.test(n)).length,ps=L.filter(n=>/press|fly$|dip|tricep|raise/i.test(n)&&!/leg (press|raise)|rear|reverse/i.test(n)).length;return ps>=3*Math.max(1,pl)?'push':pl>=3*Math.max(1,ps)?'pull':'upper'}
-const keyOf=n=>{const f=flat(n);return Object.keys(EX).filter(k=>EX[k].log.map(flat).includes(f))};
+const keyOf=n=>Object.keys(EX).filter(k=>isLog(k,n));
 const days=()=>W.days||Math.max(2,Math.min(4,wo.length?weekGoal().strength:3));
 const seqOf=()=>W.plan==='ppl'?['push','pull','legs']:W.plan==='full'?['full']:days()===3?['upper','lower','full']:['upper','lower'];
 const lastStrong=()=>{for(let i=wo.length-1;i>=0;i--)if(isStr(wo[i])&&lines(wo[i]).length)return wo[i];return null};

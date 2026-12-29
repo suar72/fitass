@@ -472,3 +472,8 @@ Your logged weights for a pair of dumbbells mean|น้ำหนักที่�
 The weight is for each dumbbell.|น้ำหนักคือของ dumbbell แต่ละอัน
 Weight of one dumbbell in kg|น้ำหนัก dumbbell หนึ่งอันเป็น kg
 Dumbbell weights|น้ำหนัก dumbbell
+A dash was not logged.|เครื่องหมาย – คือไม่ได้บันทึก
+More than # reps is the sum of a circuit and does not count towards the suggested weight.|เกิน # ครั้งคือยอดรวมของ circuit และไม่นำมาคิดน้ำหนักที่แนะนำ
+# in all, # kg|รวม # ครั้ง, # kg
+# in all|รวม # ครั้ง
+# in all, body weight|รวม # ครั้ง, น้ำหนักตัว

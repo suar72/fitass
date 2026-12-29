@@ -84,6 +84,10 @@ with sync_playwright() as p:
     page.evaluate("choose(null)"); page.evaluate("t=>showTab(t)", back2); page.wait_for_timeout(500)
     two = page.evaluate("(()=>{const d=W.db,k={...W.kg};W.kg={};delete W.db;const a=wt(EX.standpress,15),n=upFrom(EX.standpress,15);setDb('each');const b=wt(EX.standpress,15),m=upFrom(EX.standpress,15),o=wt(EX.goblet,15);W.db=d;W.kg=k;keepW();return [a,n,b,m,o]})()")
     assert two == ['two 7.5 kg', 20, 'two 15 kg', 17.5, 'one 15 kg'], f'one dumbbell and two should not look the same: {two}'
+    read = page.evaluate("""()=>{const keep=wo,day=n=>dayStr(Math.floor(nowNo())-n),W1=(n,log)=>({date:day(n),time:'10:00',type:'Strength',kind:'Strength',min:40,log});
+      wo=[W1(30,'Bench Press: 12×40.0kg · 12×40.0kg'),W1(20,'Bench Press: 12×20.0kg · 5×20.0kg · 12×20.0kg'),W1(10,'Bench Press: 12×bw · 0×10.0kg'),W1(5,'Bench Press: 80×60.0kg\\nBicep Curl (EZ Bar): 12×12.5kg\\nSquat (Smith Machine): 12×30.0kg\\nShoulder Press (Machine): 12×25.0kg')];
+      const t=target('bench'),r=[past('bench').map(p=>p.sets.length+':'+p.n).join(),t.best.kg,t.best.r,past('ezcurl').length,past('curl').length,past('squat').length,past('mpress').length,past('dbpress').length,muscleOf('Bicep Curl (EZ Bar)')];wo=keep;return r}""")
+    assert read == ['1:0,2:1,3:3,2:2', 20, 12, 1, 0, 0, 1, 0, 'arms'], f'the log is read wrongly: {read}'
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
     assert rows * 8 >= page.evaluate("Object.keys(EX).length"), 'an exercise has no picture'
     page.wait_for_function("document.querySelectorAll('#gal canvas').length===7",timeout=40000)

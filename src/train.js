@@ -63,7 +63,10 @@ function weekChart(P){
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minutes trained each week since ${fmtDate(S[0].date)}. ${P.map(p=>`${shortDate(p.from)} to ${p.open?'now':shortDate(p.to)}: ${n1(p.per)} workouts a week, ${nf(p.strMin)} minutes of strength and ${nf(p.hardMin)} of hard cardio${p.open?'':', fat '+sign(p.fat,1)+' kg'}`).join('. ')}.">${g}</svg>`;
 }
 /* sets by muscle, with help: each working set counts in full for the main muscle and in part for those that assist */
-const SHARES=/*SHARES*/{},MK=MUSCLES.map(m=>m[0]),flat=n=>n.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const SHARES=/*SHARES*/{},MK=MUSCLES.map(m=>m[0]),
+  /* some logs add the equipment in brackets, as in "Bicep Curl (EZ Bar)": the name goes one way, the equipment the other */
+  KIT_RE=/\s*\((ez[ -]?bar|barbell|bar|smith machine|machine|cable|dumbbells?|db|kettlebells?|kb|bodyweight|body weight)\)\s*$/i,kitOf=n=>{const m=String(n).match(KIT_RE);return m?m[1].toLowerCase():''},
+  flat=n=>n.replace(KIT_RE,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const lines=w=>String(w.log||'').split('\n').map(l=>{const i=l.indexOf(': ');return i<0?null:{n:l.slice(0,i),sets:l.slice(i+2).split(' · ').filter(s=>/×/.test(s)&&!/\((warmup|cooldown)\)/.test(s))}}).filter(Boolean);
 function shareOf(n){const c=SHARES[flat(n)],g=muscleOf(n);if(c)return MK.map((k,i)=>c[i]==='A'?1:+c[i]/10);return MK.map(k=>k===g?1:0)}
 function split(w){const main=MK.map(()=>0),help=MK.map(()=>0),L=lines(w);

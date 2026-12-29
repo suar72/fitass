@@ -88,7 +88,7 @@ function calendar(){if(!GP)return;
 /* the sets of one exercise in plain words. A set saved without a count has 0 reps in the log, which means unknown, not none */
 function setsText({n,sets}){
   const S=sets.map(t=>({r:parseInt(t)||0,kg:parseFloat(t.split('×')[1])||0,drop:/drop/.test(t)})),A=S.filter(s=>s.r),Z=S.filter(s=>!s.r),un=/plank|stretch|hold/i.test(n)?'time':'reps',kgs=[...new Set(Z.map(s=>s.kg).filter(Boolean))].map(num).join(', '),many=(k,w)=>`${k} ${w}${k===1?'':'s'}`;
-  const a=!A.length?'':A.every(s=>!s.kg)?`${A.map(s=>s.r).join(', ')} rep${A.length===1&&A[0].r===1?'':'s'}, body weight`:A.map(s=>`${s.r} × ${s.kg?num(s.kg)+' kg':'body weight'}${s.drop?' (drop set)':''}`).join(', ');
+  const a=!A.length?'':A.every(s=>!s.kg)?`${A.map(s=>s.r).join(', ')} rep${A.length===1&&A[0].r===1?'':'s'}, body weight`:A.map(s=>s.r>SUM?`${s.r} in all, ${s.kg?num(s.kg)+' kg':'body weight'}`:`${s.r} × ${s.kg?num(s.kg)+' kg':'body weight'}${s.drop?' (drop set)':''}`).join(', ');
   return a+(Z.length?`${a?', and ':''}${many(Z.length,a?'more set':'set')}${kgs?` at ${kgs} kg`:a?'':', body weight'}, ${un} not logged`:'');
 }
 /* the row that leads to the muscle map: always about now */
@@ -103,9 +103,9 @@ const epley=(kg,r)=>kg*(1+Math.min(r,20)/30);
 /* a weight that swings more than threefold was noted in different ways (one side, both sides, with or without the bar), so no trend is shown */
 let mixed=[];
 function lifts(){const from=logEnd()-182,L=[];mixed=[];
-  for(const k in EX){const e=EX[k];if(e.k==='w'||k==='standpress')continue;const N=e.log.map(flat),S=[];
+  for(const k in EX){const e=EX[k];if(e.k==='w'||k==='standpress')continue;const S=[];
     for(const w of wo){if(stamp(w.date)<from)continue;let best=null;
-      for(const x of lines(w))if(N.includes(flat(x.n)))for(const t of x.sets){const [a,b]=t.split('×'),r=parseInt(a)||0,kg=parseFloat(b)||0;if(r<1||r>30||!kg||e.f==='stack'&&!stacky(kg)||!'mp'.includes(e.k)&&stacky(kg))continue;const v=epley(kg,r);if(!best||v>best.v)best={v,kg,r}}
+      for(const x of lines(w))if(isLog(k,x.n))for(const t of x.sets){const [a,b]=t.split('×'),r=parseInt(a)||0,kg=parseFloat(b)||0;if(r<1||r>SUM||!kg||!kitOf(x.n)&&(e.f==='stack'&&!stacky(kg)||!'mp'.includes(e.k)&&stacky(kg)))continue;const v=epley(kg,r);if(!best||v>best.v)best={v,kg,r}}
       if(best)S.push({date:w.date,...best})}
     if(S.length<4)continue;const G=S.map(s=>s.kg);if(Math.max(...G)>3*Math.min(...G)){mixed.push(e.n||e.name);continue}const n=S.length>5?3:2,mx=A=>{const v=A.map(s=>s.v).sort((x,y)=>x-y),i=v.length>>1;return v.length%2?v[i]:(v[i-1]+v[i])/2},a=mx(S.slice(0,n)),b=mx(S.slice(-n)),top=S.reduce((p,s)=>s.v>=p.v?s:p);L.push({k,n:e.n||e.name,S,d:(b/a-1)*100,top})}
   return L.sort((a,b)=>b.d-a.d)}
