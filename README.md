@@ -59,7 +59,11 @@ The page reads and writes Google Sheets through the connector of a Claude artifa
 
 ## Credits
 
-See `public/moves/LICENSES.txt` and "About and credits" in the app. Keep both when you change or share this.
+See `public/moves/LICENSES.txt` and "About and credits" in the app. Keep both when you change or share this. `data/names.json` is made by `tools/names.py` from the [MoveKit Exercise Database](https://github.com/movekit-dev/exercise-database) (CC BY 4.0, metadata only, never its previews).
+
+## Sync
+
+Home weights, own workouts and the plan are kept on the device and in the private part of the artifact's store (`db` and `user` capabilities, `src/sync.js`). Without them, the page works from the device alone.
 
 ## Thai
 

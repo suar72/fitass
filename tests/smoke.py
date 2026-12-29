@@ -104,6 +104,13 @@ with sync_playwright() as p:
       const none=ORDER.filter(k=>['machine','home'].some(t=>!at(t,k).length)),lost=ORDER.filter(k=>moveOf(k)<0),b=at('machine','bench'),h=at('home','pushup');W.t=t0;W.pick=p0;picking=q0;
       return [none,lost,new Set(b.map(x=>kitClass(x.k))).size,b.slice(0,3).every(x=>x.same),h.some(x=>x.far)]}""")
     assert swap[2:] == [3, True, True] and not swap[0] and swap[1] == ['thruster'], f'swaps are wrong: {swap}'
+    names = page.evaluate("()=>[shareOf('Overhead Squat').join(),shareOf('Arm Circles').join(),shareOf('Hanging Knee Raise').join(),likeName('nordic curl').L[0],likeName('zzz')]")
+    assert names == ['0,0.4,0.4,0,1,0.4', '0,0,0,0,0,0', '0,0,0,0,0,1', 'legcurl', None], f'the longer list of names is read wrongly: {names}'
+    flatline = page.evaluate("""()=>{const keep=wo,t0=W.t,w0=W.tr;W.t='machine';W.tr={};const day=i=>dayStr(Math.floor(nowNo())-i),mk=A=>A.map(([d,s])=>({date:day(d),time:'10:00',type:'Strength',kind:'Strength',min:40,log:'Bench Press (Barbell): '+s+' · '+s}));
+      const see=A=>{wo=mk(A);const s=stuck('bench');return s?s.w:null},flat=[[42,'10×20kg'],[35,'10×20kg'],[28,'10×20kg'],[21,'10×20kg'],[14,'10×20kg'],[3,'10×20kg']],up=flat.map(([d],i)=>[d,`10×${10+i*2.5}kg`]);
+      const r=[see(flat),see(up),see(flat.slice(2)),see(flat.map(([d,s])=>[d+30,s]))];see(flat);W.tr={bench:{m:'reps',at:day(3)}};const a=shownW('bench','');W.tr={bench:{m:'easy',at:day(3)}};const b=shownW('bench','');W.tr={bench:{m:'easy',at:day(9)}};const c=shownW('bench','');wo=keep;W.t=t0;W.tr=w0;
+      return [...r,a.r+'×'+a.kg,b.r+'×'+b.kg,!!c.tr]}""")
+    assert flatline == [3, None, None, None, '7×22.5', '8×15', False], f'a stalled lift is judged wrongly: {flatline}'
     bar=page.evaluate("""()=>[setsText({n:'Bench Press',sets:['12×bw','10×5kg']}),setsText({n:'Squat',sets:['12×bw']}),wtOf(EX.bench,0),wtOf(EX.bench,5),[['Back Squat'],[]].map(A=>otherSquat('squat',{n:'Squat'},A.map(n=>({n})))).join()]""")
     assert bar == ['12\xa0×\xa0bar only, 10\xa0×\xa05\xa0kg','12 reps, body weight','the bar alone','5 kg','true,false'], f'plates only is read wrongly: {bar}'
     rows = page.evaluate("new Promise(r=>{const i=new Image;i.onload=()=>r(i.height/176);i.src='moves/thumbs.webp'})")
@@ -157,6 +164,25 @@ with sync_playwright() as p:
     assert page.evaluate(SAID) == english, 'English should come back as it was'
     assert not page.evaluate("/[ก-๙]/.test([...document.querySelectorAll('section,nav,dialog')].map(e=>e.innerHTML).join('').replace('ไทย',''))"), 'Thai was left behind'
     print('sync line:', page.evaluate("[...document.querySelectorAll('.sync')].map(e=>e.textContent).join('|')"))
+    assert not errors, errors
+
+    # two devices of one person share a store
+    shelf = {}
+    MOCK = """window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{doc:p=>({set:async d=>dbSave(p,JSON.stringify(d)),onSnapshot:f=>{window.PULL=async()=>{const j=await dbLoad(p);f({exists:!!j,data:()=>JSON.parse(j),metadata:{fromCache:false}})};PULL()}})}:null}"""
+    def device(kg):
+        d = browser.new_context().new_page()
+        d.on('pageerror', lambda e: errors.append('sync: ' + str(e)))
+        d.expose_function('dbSave', lambda k, v: shelf.__setitem__(k, v)); d.expose_function('dbLoad', lambda k: shelf.get(k, ''))
+        d.add_init_script(MOCK + """;if(!localStorage.getItem('evolt-plan-v1'))localStorage.setItem('evolt-plan-v1',JSON.stringify({kit:{dumbbell:{%s:2}},own:[{id:'%s',n:'x',L:[]}]}))""" % (kg, kg))
+        d.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+        d.goto(f'http://127.0.0.1:{server.server_port}/index.html'); d.wait_for_timeout(1200); return d
+    one, two = device(5), device(10)
+    pull = lambda d: (d.wait_for_timeout(1000), d.evaluate('PULL()'), d.wait_for_timeout(200), d.evaluate("[Object.keys(W.kit.dumbbell).join(),W.own.length,W.days]"))[3]
+    assert pull(one) == ['5,10', 2, 0] and pull(two) == ['5,10', 2, 0], 'two devices should join what each had'
+    two.evaluate("delete W.kit.dumbbell['5'];W.days=4;keepW()")
+    two.wait_for_timeout(1000)
+    assert pull(one) == ['10', 2, 4], 'a change should reach the other device'
+    assert list(shelf) == ['data/users/u1/settings'], 'settings belong in the private part of the store'
     assert not errors, errors
     browser.close()
 print('Smoke test passed.')

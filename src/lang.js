@@ -39,6 +39,7 @@ const Lang=(()=>{
     [/^(\d+ [A-Z][a-z]+ \d{4}): (.+)$/,(m,a,b)=>`${local(a)}: ${b}`],
     [/^(.+?), index fingers about ([\d.]+) cm apart\.$/,(m,a,b)=>look(a)&&`${look(a)} นิ้วชี้ห่างกันประมาณ ${b} cm`],
     [/^(?:Feet|Foot) seen from above: (.+)$/,(m,a)=>`เท้ามองจากด้านบน: ${list(a)}`],
+    [/^Your best (.+) was (.+) on (.+?)\.$/,(m,a,b,c)=>`${a} ที่ดีที่สุดของคุณคือ ${b.replace('bar only','บาร์เปล่า')} เมื่อ ${local(c)}`],[/^No animation for (“.+”) yet\. It trains the (.+)\. The closest are:$/,(m,a,b)=>`ยังไม่มีภาพเคลื่อนไหวของ ${a} ท่านี้ฝึก${muscles(b)} ท่าที่ใกล้เคียงที่สุดคือ:`],
     [/^(.+) trains the (.+)\.$/,(m,a,b)=>`${a} ฝึก${muscles(b)}`],[/^Another way to train the (.+)$/,(m,a)=>`อีกวิธีในการฝึก${muscles(a)}`],[/^Also trains the (.+)$/,(m,a)=>`ได้ฝึก${muscles(a)}`],
     [/^(\d+) exercises?, about (\d+) min(?:, (.+))?$/,(m,a,b,c)=>`${a} ท่า ประมาณ ${b} นาที${c?', '+(KIT[c]||c):''}`],
     [/^Next workout: (.+)$/,(m,a)=>`Workout ถัดไป: ${cap(a)}`],

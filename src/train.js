@@ -68,7 +68,18 @@ const SHARES=/*SHARES*/{},MK=MUSCLES.map(m=>m[0]),
   KIT_RE=/\s*\((ez[ -]?bar|barbell|bar|smith machine|machine|cable|dumbbells?|db|kettlebells?|kb|bodyweight|body weight)\)\s*$/i,kitOf=n=>{const m=String(n).match(KIT_RE);return m?m[1].toLowerCase():''},
   flat=n=>n.replace(KIT_RE,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const lines=w=>String(w.log||'').split('\n').map(l=>{const i=l.indexOf(': ');return i<0?null:{n:l.slice(0,i),sets:l.slice(i+2).split(' · ').filter(s=>/×/.test(s)&&!/\((warmup|cooldown)\)/.test(s))}}).filter(Boolean);
-function shareOf(n){const c=SHARES[flat(n)],g=muscleOf(n);if(c)return MK.map((k,i)=>c[i]==='A'?1:+c[i]/10);return MK.map(k=>k===g?1:0)}
+/* 3,000 more names, from MoveKit (CC BY 4.0): {"main muscles|helping muscles|x for no sets":"name,name"}. See tools/names.py */
+const NAMES=/*NAMES*/{},NM_M=['chest','shoulders','arms','back','back','arms','arms','legs','legs','legs','legs','legs','core','','back','legs'];
+let nameIdx=null;const nameSeen={},plainName=n=>n.replace(KIT_RE,'').toLowerCase().replace(/'/g,'').replace(/-/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(w=>w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w);
+/* {main,help,none} for a name: the same words, or two or more words that all stand in a name with at most two more */
+function nameOf(n){
+  const q=plainName(n).join(' ');if(q in nameSeen)return nameSeen[q];if(!nameIdx){nameIdx=new Map();for(const [v,L] of Object.entries(NAMES))for(const x of L.split(','))nameIdx.set(x,v)}
+  const tries=[q,q.replace(/^one arm /,'single arm '),q.replace(/^(one|single) (arm|leg) /,'')];let hit='';for(const t of tries)if(hit=nameIdx.get(t))break;
+  if(!hit)for(const t of tries){const T=t.split(' ');if(T.length<2)continue;let few=3;for(const [x,v] of nameIdx){const X=x.split(' '),d=X.length-T.length;if(d>=0&&d<few&&T.every(w=>X.includes(w))){few=d;hit=v}}if(hit)break}
+  const p=hit&&hit.split('|');return nameSeen[q]=p?{main:p[0],help:p[1],none:p[2]==='x'}:null}
+const letter=c=>c.charCodeAt(0)-97;
+function shareOf(n){const c=SHARES[flat(n)],g=muscleOf(n);if(c)return MK.map((k,i)=>c[i]==='A'?1:+c[i]/10);if(DRILL.test(n))return MK.map(()=>0);
+  const m=nameOf(n);if(m&&!m.none){const on=s=>new Set([...s].map(c=>NM_M[letter(c)])),A=on(m.main),B=A.size===1&&A.has('core')?new Set():on(m.help);return MK.map(k=>A.has(k)?1:B.has(k)?.4:0)}return MK.map(k=>k===g?1:0)}
 function split(w){const main=MK.map(()=>0),help=MK.map(()=>0),L=lines(w);
   if(!L.length)MK.forEach((k,i)=>main[i]=w[k]||0);else L.forEach(x=>shareOf(x.n).forEach((s,i)=>{if(s>.95)main[i]+=x.sets.length;else help[i]+=s*x.sets.length}));return {main,help}}
 function muscles(){

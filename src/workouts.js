@@ -3,10 +3,12 @@ const WCOLS=['Date','Time','Type','Kind','Minutes','Active energy (kcal)','Dista
 const WKEYS=['date','time','type','kind','min','kcal','km','strain','chest','back','shoulders','arms','legs','core','plan','log'];
 const MUSCLES=[['chest','Chest'],['back','Back'],['shoulders','Shoulders'],['arms','Arms'],['legs','Legs'],['core','Core']];
 const kindOf=t=>/strength/i.test(t)?'Strength':/hiit|kickbox|boxing|mixed cardio|jump rope/i.test(t)?'Hard cardio':/core/i.test(t)?'Core':/yoga|pilates|stretch|mobility/i.test(t)?'Mobility':'Easy cardio';
+/* warm-up drills and cardio, which are no sets for a muscle */
+const DRILL=/stretch|arm circles|mobility|elliptical|torso rotation|body up|downward|high knees|punch/i;
 /* the main muscle group of an exercise; null for warm-up drills and moves with no clear group */
 function muscleOf(n){
   if(/close grip bench/i.test(n))return 'arms';if(/upright row/i.test(n))return 'shoulders';
-  for(const [r,g] of [[/stretch|arm circles|mobility|elliptical|torso rotation|body up|downward|high knees|punch/i,null],
+  for(const [r,g] of [[DRILL,null],
     [/crunch|plank|sit up|leg raise|russian|side bend|dead bug|hollow|arch hold|knee raise|wood chop|pallof|bird dog/i,'core'],
     [/squat|leg press|lunge|thigh|hip |glute|calf|leg ext|leg curl|butt|deadlift|lateral walk/i,'legs'],[/chest|bench press|pec deck|push up|incline fly/i,'chest'],
     [/row|pull up|pulldown|back ext|pull apart|chin up/i,'back'],[/shoulder|face pull|lateral raise|front raise|rear delt|arnold|military|reverse fly/i,'shoulders'],[/curl|tricep|skull/i,'arms']])if(r.test(n))return g;

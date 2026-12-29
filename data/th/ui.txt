@@ -514,7 +514,6 @@ Add your dumbbells and kettlebells, and the workout fits them.|เพิ่ม d
 What you have at home and how many of each. Home workouts then use only these.|น้ำหนักที่มีที่บ้านและจำนวนของแต่ละอัน workout ที่บ้านจะใช้เฉพาะที่มีนี้
 Add|เพิ่ม
 Type a weight in kg, such as #.|พิมพ์น้ำหนักเป็น kg เช่น #
-Kept on this device only.|เก็บไว้ในเครื่องนี้เท่านั้น
 If a weight is too light or too heavy|ถ้าน้ำหนักเบาหรือหนักเกินไป
 At the gym|ที่ยิม
 At home|ที่บ้าน
@@ -540,3 +539,28 @@ Search for any exercise above.|ค้นหาท่าอื่นได้ด�
 # × #, bar only|# × #, บาร์เปล่า
 # × #, bar only, rest # min|# × #, บาร์เปล่า, พัก # นาที
 # × #, bar only, rest # s|# × #, บาร์เปล่า, พัก # วินาที
+No new best for # weeks.|ไม่มีสถิติใหม่มา # สัปดาห์
+What to try|ลองทำอะไรดี
+Use the usual|ใช้แบบเดิม
+No new best lately|ช่วงนี้ไม่มีสถิติใหม่
+No new best lately:|ช่วงนี้ไม่มีสถิติใหม่:
+This is normal, and short sleep or eating less can cause it too.|เรื่องนี้เป็นเรื่องปกติ และอาจเกิดจากนอนน้อยหรือกินน้อยลงได้
+Try one of these:|ลองข้อใดข้อหนึ่ง:
+Change the reps|เปลี่ยนจำนวนครั้ง
+Best first choice|ควรลองข้อนี้ก่อน
+Swap the exercise|เปลี่ยนท่า
+A similar one for a few weeks|ใช้ท่าที่คล้ายกันสักสองสามสัปดาห์
+If you are bored of it or it feels wrong|หากเบื่อหรือรู้สึกว่าท่านี้ไม่เหมาะ
+One lighter session|ซ้อมเบาหนึ่งครั้ง
+Only if you feel worn out|เฉพาะเมื่อรู้สึกล้าสะสม
+A lighter session on purpose.|ตั้งใจซ้อมเบาในครั้งนี้
+Do # sets, and stop while you could still do # or more.|ทำ # เซ็ต และหยุดเมื่อยังทำต่อได้อีก # ครั้งขึ้นไป
+Lighter with more reps than usual, for a change.|เบากว่าเดิมแต่ทำมากครั้งขึ้น เพื่อเปลี่ยนบรรยากาศ
+Heavier with fewer reps than usual, for a change.|หนักกว่าเดิมแต่ทำน้อยครั้งลง เพื่อเปลี่ยนบรรยากาศ
+Warm up first.|วอร์มอัปก่อน
+What studies say|งานวิจัยว่าอย่างไร
+With several at once, check your sleep and food first, and take an easy day if you feel worn out.|เมื่อเป็นหลายท่าพร้อมกัน ให้ดูการนอนและอาหารก่อน และพักด้วยวันเบา ๆ หากรู้สึกล้า
+Kept on this device.|เก็บไว้ในเครื่องนี้
+Saved to your account, so your other devices have it too.|บันทึกในบัญชีของคุณแล้ว อุปกรณ์อื่นจึงเห็นเหมือนกัน
+Saved on this device.|บันทึกในเครื่องนี้แล้ว
+It will reach your other devices when you are online.|จะไปถึงอุปกรณ์อื่นเมื่อคุณออนไลน์
