@@ -100,3 +100,9 @@ SOFTWARE.
 Push-up source: Quaternius Universal Animation Library via Mesh2Motion, CC0 1.0 Universal.
 Squat source: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
+
+human-muscle-rig (every muscle in 3D: anatomy.js)
+
+human-muscle-rig (c) 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Adapted from BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/).
+Changed for this page: right side only (the page mirrors it), fewer triangles, face left out, shading added.

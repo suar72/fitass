@@ -564,3 +564,61 @@ Kept on this device.|เก็บไว้ในเครื่องนี้
 Saved to your account, so your other devices have it too.|บันทึกในบัญชีของคุณแล้ว อุปกรณ์อื่นจึงเห็นเหมือนกัน
 Saved on this device.|บันทึกในเครื่องนี้แล้ว
 It will reach your other devices when you are online.|จะไปถึงอุปกรณ์อื่นเมื่อคุณออนไลน์
+Every muscle|กล้ามเนื้อทุกมัด
+Every muscle in 3D|กล้ามเนื้อทุกมัดแบบ 3 มิติ
+Turn it, zoom in and see the deep ones|หมุน ซูม และดูกล้ามเนื้อมัดลึกได้
+Surface|ชั้นตื้น
+Deep|ชั้นลึก
+Tap a muscle.|แตะกล้ามเนื้อ
+Drag to turn, pinch to zoom.|ลากเพื่อหมุน จีบนิ้วเพื่อซูม
+Zoom in|ซูมเข้า
+Zoom out|ซูมออก
+Exercises for it|ท่าที่ฝึกมัดนี้
+Main muscle|กล้ามเนื้อหลัก
+Main muscle.|กล้ามเนื้อหลัก
+Helps|ช่วยเสริม
+Helps.|ช่วยเสริม
+Sets are not counted for this one.|ไม่ได้นับเซ็ตของกล้ามเนื้อมัดนี้
+Recovering.|กำลังฟื้นตัว
+Worked.|เพิ่งฝึก
+Ready.|พร้อมฝึก
+Chest|อก
+Chest:|อก:
+Front shoulders|ไหล่ด้านหน้า
+Front shoulders:|ไหล่ด้านหน้า:
+Side shoulders|ไหล่ด้านข้าง
+Side shoulders:|ไหล่ด้านข้าง:
+Rear shoulders|ไหล่ด้านหลัง
+Rear shoulders:|ไหล่ด้านหลัง:
+Forearms|ปลายแขน
+Forearms:|ปลายแขน:
+Upper back|หลังส่วนบน
+Upper back:|หลังส่วนบน:
+Lats|ปีก
+Lats:|ปีก:
+Lower back|หลังส่วนล่าง
+Lower back:|หลังส่วนล่าง:
+Abs|หน้าท้อง
+Abs:|หน้าท้อง:
+Obliques|ท้องด้านข้าง
+Obliques:|ท้องด้านข้าง:
+Glutes|ก้น
+Glutes:|ก้น:
+Quads|ต้นขาด้านหน้า
+Quads:|ต้นขาด้านหน้า:
+Hamstrings|ต้นขาด้านหลัง
+Hamstrings:|ต้นขาด้านหลัง:
+Inner thighs|ต้นขาด้านใน
+Inner thighs:|ต้นขาด้านใน:
+Calves|น่อง
+Calves:|น่อง:
+# sets in # days.|# เซ็ตใน # วัน
+# set in # days.|# เซ็ตใน # วัน
+sets in # days|เซ็ตใน # วัน
+# sets or more|# เซ็ตขึ้นไป
+Last four weeks|สี่สัปดาห์ที่ผ่านมา
+No sets in the four weeks before.|ไม่มีเซ็ตในสี่สัปดาห์ก่อนหน้า
+Likely ready # morning.|น่าจะพร้อมเช้า#
+Likely ready # afternoon.|น่าจะพร้อมบ่าย#
+Likely ready # evening.|น่าจะพร้อมเย็น#
+Likely ready # night.|น่าจะพร้อมคืน#

@@ -166,6 +166,22 @@ with sync_playwright() as p:
     print('sync line:', page.evaluate("[...document.querySelectorAll('.sync')].map(e=>e.textContent).join('|')"))
     assert not errors, errors
 
+    # every muscle in 3D
+    page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());showTab('progress')")
+    page.wait_for_timeout(500)
+    page.evaluate("$('goready').click()"); page.wait_for_timeout(500)
+    page.evaluate("$('goanat').click()"); page.wait_for_function("AN&&!$('anwait').textContent", timeout=20000)
+    page.wait_for_timeout(300)
+    assert page.evaluate("PARTS.filter((p,j)=>!AN.names.some(x=>x[3]==='m'&&partOf(x[0])===j)).map(p=>p[0])") == [], 'every counted muscle should be on the 3D figure'
+    box = page.evaluate("(()=>{const r=document.querySelector('#anfig canvas').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")
+    chest = page.evaluate("([x,y,w,h])=>AN.at(x+w*.45,y+h*.26)", box)
+    assert chest and chest.startswith('pectoralis_major'), f'the chest should be under the finger, not {chest}'
+    page.mouse.click(box[0] + box[2] * .45, box[1] + box[3] * .26); page.wait_for_timeout(200)
+    assert page.evaluate("anSel") == chest and page.evaluate("document.querySelectorAll('#aninfo .wx').length") > 1, 'a tap should show the muscle and its exercises'
+    page.evaluate("document.querySelector('#anlay [data-k=deep]').click()")
+    assert page.evaluate("[anSel,AN.at(%f,%f)]" % (box[0] + box[2] * .45, box[1] + box[3] * .26))[1] != chest, 'the deep view should take the chest off'
+    page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+
     # two devices of one person share a store
     shelf = {}
     MOCK = """window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{doc:p=>({set:async d=>dbSave(p,JSON.stringify(d)),onSnapshot:f=>{window.PULL=async()=>{const j=await dbLoad(p);f({exists:!!j,data:()=>JSON.parse(j),metadata:{fromCache:false}})};PULL()}})}:null}"""

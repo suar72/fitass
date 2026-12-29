@@ -66,6 +66,27 @@ function mapCard(){
   $('plist').innerHTML=show.map(x=>`<button class="wx" data-j="${x.j}"><span><b>${x.n}</b><small>${x.last?`${setTxt(x.last.v)} ${agoText(x.last.t,at)}`:'Not worked in four weeks'}</small></span><span class="end">${pmode==='rec'?`<em class="pst" style="--c:${RC[x.s]}">${x.s==='ready'?'Ready':`${wday(x.ready,'short')} ${part(x.ready)}`}</em>`:`${+x.wk.toFixed(1)}<small> sets</small>`}</span></button>`).join('')+`<button class="more">${pall?'Show fewer':`All ${PARTS.length} muscles`}</button>`;
   $('plist').querySelectorAll('.wx').forEach(b=>b.onclick=()=>muscleInfo(+b.dataset.j));$('plist').querySelector('.more').onclick=()=>{pall=!pall;mapCard()};
 }
+/* ---- every muscle in 3D. The structures of the model and the parts of PARTS whose sets they are counted with ---- */
+const ANAT=[[/^pectoralis/,'Chest'],[/^deltoid_a/,'Front shoulders'],[/^deltoid_l/,'Side shoulders'],[/^deltoid_p/,'Rear shoulders'],[/^(biceps_brachii|brachialis$)/,'Biceps'],[/^triceps/,'Triceps'],[/^(brachioradialis|pronator|supinator|palmaris|(flexor|extensor)_carpi|flexor_digitorum_(super|prof)|flexor_pollicis|extensor_digitorum$|thumb_ext)/,'Forearms'],
+  [/^(trapezius|rhomboids|teres_major)/,'Upper back'],[/^latissimus/,'Lats'],[/^(erector_spinae|deep_spinal)/,'Lower back'],[/^rectus_abdominis/,'Abs'],[/^(external|internal)_oblique/,'Obliques'],[/^(gluteus|tensor_fasciae)/,'Glutes'],[/^(vastus|rectus_femoris)/,'Quads'],[/^(biceps_femoris|semitend|semimemb)/,'Hamstrings'],[/^(adductor_(longus|brevis|magnus)|gracilis|pectineus)/,'Inner thighs'],[/^(gastrocnemius|soleus)/,'Calves']];
+const partOf=b=>{const m=ANAT.find(([r])=>r.test(b));return m?PARTS.findIndex(p=>p[0]===m[1]):-1};
+let AN=null,anDeep=false,anSel=null;
+/* exercises that lead with this part, the ones in the log first, then those where it helps */
+function movesFor(j){const M=PARTS[j][2],L=Object.keys(EX).filter(k=>EX[k].mu.some(m=>M.includes(m))),lead=k=>M.includes(EX[k].mu[0]),seen=k=>{const p=past(k);return p[0]?p[0].date:''};
+  return L.map(k=>({k,lead:lead(k),at:seen(k)})).sort((a,b)=>b.lead-a.lead||(a.at<b.at?1:a.at>b.at?-1:0)).slice(0,4)}
+function anInfo(){
+  const el=$('aninfo'),x=AN&&AN.names.find(n=>n[0]===anSel);if(!x){el.innerHTML='<p class="mut" style="margin:0">Tap a muscle. Drag to turn, pinch to zoom.</p>';return}
+  const j=x[3]==='m'?partOf(x[0]):-1,s=j<0?null:pstate[j],L=s?movesFor(j):[];
+  el.innerHTML=`<h3 data-en>${esc(x[1])}</h3>${x[2]&&x[2]!==x[1]?`<p class="la" lang="la">${esc(x[2])}</p>`:''}`+(s?`<p class="st"><b>${s.n}:</b> ${setTxt(s.wk)} in 7 days. ${RN[s.s]}.${s.s==='ready'?'':` Likely ready ${wday(s.ready)} ${part(s.ready)}.`}</p><h4>Exercises for it</h4><div class="rows">${L.map(m=>`<button class="wx" data-k="${m.k}">${pic(m.k)}<span><b>${EX[m.k].n}</b><small>${m.lead?'Main muscle':'Helps'}${m.at?`. Last done ${shortDate(m.at)}`:''}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>`).join('')}</div><button class="lnk" id="anlog">Last four weeks</button>`
+    :x[3]==='m'?'<p class="st mut">Sets are not counted for this one.</p>':'');
+  el.querySelectorAll('.wx').forEach(b=>b.onclick=()=>openEx({k:b.dataset.k},null));if(s)$('anlog').onclick=()=>muscleInfo(j)}
+function anDraw(){
+  segs('anlay',[['top','Surface'],['deep','Deep']],anDeep?'deep':'top',k=>{anDeep=k==='deep';const x=AN&&AN.names.find(n=>n[0]===anSel);if(anDeep&&x&&x[4])anSel=null;anDraw()});
+  $('ankey').innerHTML=pmode==='rec'?['ready','rest','worked'].map(k=>`<span><i style="background:${RC[k]}"></i>${RN[k]}</span>`).join(''):'<span class="ramp"><em>0</em><i></i><em>10 sets or more</em></span>';
+  if(AN){AN.colours(b=>{const j=partOf(b);return j<0?null:toHex(colOf(pstate[j]))});AN.deep(anDeep);AN.select(anSel)}anInfo()}
+const toHex=c=>!c||c[0]==='#'?c:'#'+c.match(/\d+/g).map(v=>(+v).toString(16).padStart(2,'0')).join('');
+async function openAnat(){show($('danat'));anSel=null;$('danatb').scrollTop=0;anDraw();if(AN)return;$('anwait').textContent='Loading the figure';
+  try{await script('anatomy.js');await script('anatomy3d.js');if(!AN)AN=Anatomy3D($('anfig'),k=>{anSel=k===anSel?null:k;AN.select(anSel);anInfo()});$('anwait').textContent='';anDraw()}catch(e){$('anwait').textContent='The figure could not load.'}}
 /* calendar */
 const KC=w=>isStr(w)?'#5cdcc2':isHard(w)?'#f7ad72':'#54747f';
 const colours=d=>[...new Set([...d].sort((a,b)=>(isStr(b)-isStr(a))||(isHard(b)-isHard(a))).map(KC))].slice(0,2);
@@ -156,4 +177,4 @@ async function savePic(){const b=$('ssave');b.disabled=true;const hold='Press an
   }catch(e){$('snote').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'Not saved yet. Wait a moment and try again.':`Not saved here. ${hold}`}b.disabled=false}
 function progress(){const on=wo.length>0;$('pempty').hidden=on;['pcard','pbody'].forEach(i=>$(i).hidden=!on);if(!on)return;gallery();calendar();readyRow();strength()}
 {const go=n=>{const t=Math.floor(nowNo()),d=(pday==null?t:pday)+n;pday=d>=t?null:d;mapCard()};$('pprevd').onclick=()=>go(-1);$('pnextd').onclick=()=>go(1);
- $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('pshare').onclick=()=>openShare(facing());$('pread').onclick=readIt;$('goready').onclick=()=>openReady(null);$('golift').onclick=()=>show($('dlift'));$('gal').addEventListener('scroll',readOut,{passive:true});$('gprev').onclick=()=>{gi++;gallery()};$('gnext').onclick=()=>{gi--;gallery()};$('ssave').onclick=savePic}
+ $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('goanat').onclick=openAnat;$('anz').querySelectorAll('button').forEach(b=>b.onclick=()=>AN&&AN.zoom(+b.dataset.z));$('pshare').onclick=()=>openShare(facing());$('pread').onclick=readIt;$('goready').onclick=()=>openReady(null);$('golift').onclick=()=>show($('dlift'));$('gal').addEventListener('scroll',readOut,{passive:true});$('gprev').onclick=()=>{gi++;gallery()};$('gnext').onclick=()=>{gi--;gallery()};$('ssave').onclick=savePic}
