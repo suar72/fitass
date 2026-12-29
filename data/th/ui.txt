@@ -283,10 +283,6 @@ sets × reps|เซ็ต × ครั้ง
 body weight|น้ำหนักตัว
 choose a weight|เลือกน้ำหนัก
 one dumbbell|dumbbell หนึ่งอัน
-plus the bar|ไม่รวมบาร์
-Your barbell weights mean|น้ำหนัก barbell ที่บันทึกคือ
-Your logged barbell weights mean|น้ำหนัก barbell ที่บันทึกไว้คือ
-Plates only|เฉพาะแผ่นน้ำหนัก
 Bar included|รวมบาร์แล้ว
 Suggested weights|น้ำหนักที่แนะนำ
 Improve|พัฒนา
@@ -482,3 +478,10 @@ The kg is the machine setting or the added weight, without your body weight.|kg 
 Your log has only timed sets.|บันทึกของคุณมีแต่เซ็ตแบบจับเวลา
 Your longest recent hold was # s.|ช่วงหลังค้างได้นานที่สุด # วินาที
 warm-up only|อบอุ่นร่างกายเท่านั้น
+of plates,|น้ำหนักแผ่น
+plus the bar|ไม่รวมบาร์
+just the bar|บาร์เปล่า
+bar only|บาร์เปล่า
+The kg is the plates only, without the bar.|kg คือน้ำหนักแผ่นเท่านั้น ไม่รวมบาร์
+You did # reps with the bar alone on # #.|คุณทำได้ # ครั้งด้วยบาร์เปล่า เมื่อ # #
+You did # reps with the bar alone.|คุณทำได้ # ครั้งด้วยบาร์เปล่า

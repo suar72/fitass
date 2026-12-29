@@ -67,4 +67,4 @@ The Thai is in `data/th/*.txt`, one `English|Thai` a line, with `#` for each num
 
 ## Workout log in the sheet
 
-The `Workouts` tab has one row a workout. The `Sets` tab has one row a set: Date, Time, Workout, Set, Exercise, Equipment, Kind, Reps, Seconds, Weight (kg), Body weight (kg), As exported. Where a workout has rows in `Sets`, they are used in place of its `Exercises` cell.
+The `Workouts` tab has one row a workout. The `Sets` tab has one row a set: Date, Time, Workout, Set, Exercise, Equipment, Kind, Reps, Seconds, Weight (kg), Body weight (kg), As exported. Barbell weights are the plates only, and 0 is the bar alone. Where a workout has rows in `Sets`, they are used in place of its `Exercises` cell.
