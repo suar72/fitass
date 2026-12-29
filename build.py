@@ -36,6 +36,7 @@ parts = {
     '/*LANG*/': read('src/lang.js').replace('/*TH*/{}', thai()),
     '/*TRAIN*/': read('src/train.js') + read('src/workout.js') + read('src/progress.js') + read('src/art.js') + read('src/terrain.js') + read('src/scapes.js') + read('src/stretch.js') + read('src/sync.js'),
     '/*SHARES*/{}': read('data/shares.json'),
+    '/*HEADS*/{}': read('data/heads.json').strip(),
     '/*RANKS*/{}': read('data/ranks.json').strip(),
     '/*STEPS*/{}': json.dumps({l.split('|')[0]: l.split('|')[1:] for l in read('data/steps.txt').splitlines()}, separators=(',', ':'), ensure_ascii=False),
     '/*NAMES*/{}': read('data/names.json'),

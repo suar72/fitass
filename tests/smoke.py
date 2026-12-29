@@ -200,6 +200,12 @@ with sync_playwright() as p:
     grip = page.evaluate("""()=>{const was=W.sh,k=cardKey,out=[];for(const [c,sh] of [['bench',undefined],['bench',40],['bench',28],['bench',50],['bench',999],['deadlift',50]]){cardKey=c;W.sh=sh;const m=gripSvg(EX[c].g).match(/index fingers about (\\d+) cm/);out.push(+m[1])}cardKey=k;if(was)W.sh=was;else delete W.sh;return out}""")
     assert grip == [52, 56, 39, 70, 52, 46], f'grip widths are wrong: {grip}'
 
+    # head positions: a picture and a line of sight for each choice
+    import pathlib as _p
+    heads = page.evaluate("Object.values(POS).flat().filter(t=>t.t==='Head and eyes').flatMap(t=>t.S.map(x=>[x[0],!!OV[x[0]],!!KINDS[x[4]],t.src.every(k=>!!SRC[k])]))")
+    assert len(heads) > 20 and all(all(h[1:]) for h in heads), 'a head position is not complete'
+    assert all((_p.Path(__file__).resolve().parent.parent / f'public/moves/pos-{h[0]}.webp').exists() for h in heads), 'a picture of a head position is missing'
+
     # two devices of one person share a store
     shelf = {}
     MOCK = """window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{doc:p=>({set:async d=>dbSave(p,JSON.stringify(d)),onSnapshot:f=>{window.PULL=async()=>{const j=await dbLoad(p);f({exists:!!j,data:()=>JSON.parse(j),metadata:{fromCache:false}})};PULL()}})}:null}"""

@@ -53,6 +53,8 @@ Every commit is then checked, and stopped if it holds anything from `private/`, 
 
 The muscles in `public/anatomy.js` (Progress, Muscles, Every muscle in 3D) are [human-muscle-rig](https://github.com/robin38n/human-muscle-rig) by Robin Neubauer, CC BY 4.0, adapted from BodyParts3D, © The Database Center for Life Science, CC BY 4.0. `python3 tools/anatomy/make.py RELEASE REPOSITORY` makes it and `public/stretches.js` (the poses of the stretches; the forward fold and the calf stretch are put together from its parts).
 
+The pictures of head positions (`public/moves/pos-head_*.webp`, `data/heads.json`) are drawn by `tools/heads.py` with the exercise figure.
+
 Strength next to people who compete: `data/ranks.json`, worked out by `tools/ranks.py` from the results of [OpenPowerlifting](https://www.openpowerlifting.org), public domain. Steps in `data/steps.txt` and `src/stretch.js` are in our own words, after [free-exercise-db](https://github.com/yuhonas/free-exercise-db), Unlicense.
 
 The 3D body in `public/bodyfit.js` is the exercise model, brought to the figures of the example person by `python3 tools/body/make.py` (needs numpy and scipy). It takes the shape of a real scan only in the browser.
