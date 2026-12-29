@@ -477,3 +477,8 @@ More than # reps is the sum of a circuit and does not count towards the suggeste
 # in all, # kg|รวม # ครั้ง, # kg
 # in all|รวม # ครั้ง
 # in all, body weight|รวม # ครั้ง, น้ำหนักตัว
+Timed sets are in seconds.|เซ็ตแบบจับเวลาแสดงเป็นวินาที
+The kg is the machine setting or the added weight, without your body weight.|kg คือค่าที่ตั้งบนเครื่องหรือน้ำหนักที่เพิ่ม ไม่รวมน้ำหนักตัว
+Your log has only timed sets.|บันทึกของคุณมีแต่เซ็ตแบบจับเวลา
+Your longest recent hold was # s.|ช่วงหลังค้างได้นานที่สุด # วินาที
+warm-up only|อบอุ่นร่างกายเท่านั้น

@@ -95,11 +95,12 @@ function goalBlock(){
   $('gogo').onclick=()=>{showTab('workout');$('scroll').scrollTop=0};$('gowhy').onclick=()=>info('Why this goal',goalWhy);
 }
 async function syncW(){
-  let p=(await mcp.callTool(GS,'get_values',{spreadsheetId:SHEET_ID,range:'Workouts!A1:P5000'},{cache:{refresh:true}})).payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}
-  const v=p&&(p.values||(p.content&&p.content.values)||(p.valueRange&&p.valueRange.values));
+  const read=async range=>{let p=(await mcp.callTool(GS,'get_values',{spreadsheetId:SHEET_ID,range},{cache:{refresh:true}})).payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}return p&&(p.values||(p.content&&p.content.values)||(p.valueRange&&p.valueRange.values))};
+  /* a sheet without a Sets tab still works from the Exercises column */
+  const [v,sv]=await Promise.all([read('Workouts!A1:P5000'),read('Sets!A1:K').catch(()=>null)]);
   if(!Array.isArray(v)||!v.length)throw {code:'bad_reply'};
   const r=rowsToWorkouts(v);if(!r){note('err sheet','The Workouts tab is missing its Date, Time, Type or Minutes column.');return}
-  wHead=v[0].length<WCOLS.length?[...v[0],...WCOLS.slice(v[0].length)]:v[0];wbase=r;store.set('evolt-workouts-v1',wbase);mergeW();
+  wHead=v[0].length<WCOLS.length?[...v[0],...WCOLS.slice(v[0].length)]:v[0];wbase=withSets(r,sv);store.set('evolt-workouts-v1',wbase);mergeW();
 }
 async function saveW(){
   if(!wpend.length)return;

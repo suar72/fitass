@@ -64,3 +64,7 @@ See `public/moves/LICENSES.txt` and "About and credits" in the app. Keep both wh
 ## Thai
 
 The Thai is in `data/th/*.txt`, one `English|Thai` a line, with `#` for each number, month or day. Text with no line there stays in English. Names of workouts and exercises, the tab bar and notes on studies are English on purpose. `src/lang.js` swaps the text and keeps words the browser would break wrongly in one piece. `tools/thai_breaks.py` checks the line breaks with [OpenThai2.0-LATTE-WordSeg-Lite](https://huggingface.co/iapp/OpenThai2.0-LATTE-WordSeg-Lite) by iApp Technology (CC BY-SA 4.0). The model is used for checking only and is not shipped.
+
+## Workout log in the sheet
+
+The `Workouts` tab has one row a workout. The `Sets` tab has one row a set: Date, Time, Workout, Set, Exercise, Equipment, Kind, Reps, Seconds, Weight (kg), Body weight (kg), As exported. Where a workout has rows in `Sets`, they are used in place of its `Exercises` cell.

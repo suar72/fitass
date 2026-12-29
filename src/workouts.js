@@ -37,4 +37,19 @@ function rowsToWorkouts(v){
   return v.slice(1).map(r=>{const w={};WKEYS.forEach((k,i)=>{const s=at[i]<0||r[at[i]]==null?'':String(r[at[i]]).trim();w[k]=num.has(k)?(s===''?0:parseFloat(s.replace(/,/g,''))||0):s});
     w.time=w.time.slice(0,5).replace(/:$/,'').padStart(5,'0');w.kind=w.kind||kindOf(w.type);return w}).filter(w=>/^\d{4}-\d{2}-\d{2}$/.test(w.date)).sort((a,b)=>wId(a)<wId(b)?-1:1);
 }
-if(typeof module!=='undefined')module.exports={WCOLS,parseWorkouts,wRow,rowsToWorkouts};
+/* The Sets tab: one row a set. Written as the log text the rest of the page reads: 12×20kg, 23s×10kg for a timed set, 12×bw, and 12×bw+58kg
+   for body weight with a machine or added weight. It replaces the Exercises cell of the same workout */
+function setsToLogs(v){
+  const head=(v[0]||[]).map(h=>String(h).trim().toLowerCase()),at=n=>head.findIndex(h=>h.startsWith(n)),c={d:at('date'),t:at('time'),w:at('workout'),i:head.indexOf('set'),e:at('exercise'),q:at('equipment'),k:at('kind'),r:at('reps'),s:at('seconds'),kg:at('weight'),bw:at('body weight')};
+  if([c.d,c.t,c.e,c.r].some(i=>i<0))return null;
+  const g=(r,i)=>i<0||r[i]==null?'':String(r[i]).trim(),M=new Map(),TAGS={'warm-up':' (warmup)','cool-down':' (cooldown)','drop set':' (drop_set)'};
+  v.slice(1).map((r,i)=>[r,parseFloat(g(r,c.i))||i]).sort((a,b)=>a[1]-b[1]).forEach(([r])=>{const n=g(r,c.e);if(!n||!/^\d{4}-\d\d-\d\d$/.test(g(r,c.d)))return;
+    const id=g(r,c.d)+' '+g(r,c.t).slice(0,5).replace(/:$/,'').padStart(5,'0')+' '+g(r,c.w),q=g(r,c.q),name=n+(q?` (${q})`:''),reps=parseInt(g(r,c.r)),kg=parseFloat(g(r,c.kg).replace(',','.')),body=g(r,c.bw)!=='';
+    if(!M.has(id))M.set(id,new Map());const L=M.get(id);if(!L.has(name))L.set(name,[]);
+    L.get(name).push(`${reps>=0?reps:(parseInt(g(r,c.s))||0)+'s'}×${body?'bw'+(kg?`+${kg}kg`:''):kg?kg+'kg':'bw'}${TAGS[g(r,c.k).toLowerCase()]||''}`)});
+  return new Map([...M].map(([id,L])=>[id,[...L].map(([n,s])=>n+': '+s.join(' · ')).join('\n')]));
+}
+const withSets=(W,v)=>{const M=v&&setsToLogs(v);if(M)for(const w of W){const l=M.get(wId(w));if(l)w.log=l}return W};
+/* one set of the log text. r reps, s seconds, kg the weight, bw body weight */
+const setOf=t=>{const [a,b='']=t.split('×'),timed=/^\d+s$/.test(a);return {r:timed?0:parseInt(a)||0,s:timed?parseInt(a):0,timed,bw:/^bw/.test(b),kg:parseFloat(b.replace(/^bw\+?/,''))||0,drop:/drop/.test(t)}};
+if(typeof module!=='undefined')module.exports={WCOLS,setsToLogs,withSets,setOf,wId,parseWorkouts,wRow,rowsToWorkouts};
