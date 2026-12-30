@@ -597,3 +597,51 @@ Torso lean:|การเอนลำตัว:
 Arm position:|ตำแหน่งแขน:
 Knees:|เข่า:
 Feet:|เท้า:
+Lie on a flat bench with your feet on the floor.|นอนบนม้านั่งราบ วางเท้าบนพื้น
+Set the backrest to about #°.|ปรับพนักพิงประมาณ #°
+Lower with your elbows a little below shoulder height, not straight out to the sides.|ลดน้ำหนักลงโดยให้ศอกต่ำกว่าไหล่เล็กน้อย ไม่กางออกด้านข้างตรง ๆ
+Point your elbows back and out, not straight out to the sides.|ชี้ศอกเฉียงไปด้านหลัง ไม่กางออกด้านข้างตรง ๆ
+Draw your chin back as the bar passes your face.|เก็บคางตอนบาร์ผ่านหน้า
+Bring your head forward again once the bar is above it.|ดันศีรษะกลับมาข้างหน้าเมื่อบาร์อยู่เหนือศีรษะ
+Look at the floor a step or two ahead, with your chin drawn in slightly.|มองพื้นข้างหน้าหนึ่งถึงสองก้าว เก็บคางเล็กน้อย
+Look straight ahead|มองตรงไปข้างหน้า
+Keep your neck in line with your back.|ให้คออยู่ในแนวเดียวกับหลัง
+Do not look down.|อย่ามองลง
+Chin slightly in|เก็บคางเล็กน้อย
+Make a small nod with your chin and hold it there.|ก้มคางเล็กน้อยแล้วค้างไว้
+Head on the bench|ศีรษะอยู่บนม้านั่ง
+Look at one spot on the ceiling and keep your head down.|มองจุดเดียวบนเพดานและวางศีรษะไว้
+Slightly in front|เยื้องหน้าเล็กน้อย
+Point your elbows about #° in front of your body.|ชี้ศอกไปข้างหน้าลำตัวประมาณ #°
+Keep your forearms upright.|ให้ปลายแขนตั้งตรง
+Raise your arms about #° in front of your body, not straight out to the sides.|ยกแขนเยื้องไปข้างหน้าลำตัวประมาณ #° ไม่กางออกด้านข้างตรง ๆ
+Push your hips back and lean forward about halfway.|ดันสะโพกไปด้านหลังและเอนตัวไปข้างหน้าประมาณครึ่งทาง
+Keep your back flat.|รักษาหลังให้ตรง
+Close to your body|ใกล้ลำตัว
+Pull your elbows back close to your sides.|ดึงศอกไปด้านหลังให้ชิดลำตัว
+Sit down until your thighs are level with the floor.|ย่อลงจนต้นขาขนานกับพื้น
+Keep your heels down.|ให้ส้นเท้าติดพื้น
+Step about as far as your leg is long, from hip to ankle.|ก้าวยาวประมาณความยาวขา จากสะโพกถึงข้อเท้า
+Keep your chest up as you lower.|ยกอกไว้ตอนย่อลง
+Lean forward|เอนไปข้างหน้า
+Lean your chest forward as you lower.|เอนอกไปข้างหน้าตอนลดตัวลง
+Keep a straight line from head to heels.|ให้ศีรษะถึงส้นเท้าเป็นเส้นตรง
+Put your hands about shoulder width apart, or slightly wider.|วางมือกว้างประมาณไหล่หรือกว้างกว่าเล็กน้อย
+# times shoulder width|# เท่าของความกว้างไหล่
+Hold the bar a little wider than your shoulders on each side.|จับบาร์กว้างกว่าไหล่เล็กน้อยทั้งสองข้าง
+Put your heels close to your hips, so your knees bend sharply.|วางส้นเท้าใกล้สะโพกเพื่อให้เข่างอมาก
+Place your feet so your shins are upright when your hips are up.|วางเท้าให้หน้าแข้งตั้งตรงเมื่อยกสะโพกขึ้น
+Keep your legs straight.|เหยียดขาให้ตรง
+Keep your heels on the floor and your back long.|วางส้นเท้าบนพื้นและยืดหลังให้ยาว
+Stand with your feet about shoulder width apart, toes slightly out.|ยืนเท้ากว้างประมาณไหล่ ปลายเท้าเฉียงออกเล็กน้อย
+Stand wide, about # times shoulder width, with your toes turned out.|ยืนเท้ากว้างประมาณ # เท่าของไหล่ ปลายเท้าเฉียงออก
+Stand with your feet about hip width apart and your hands outside your legs.|ยืนเท้ากว้างประมาณสะโพก จับบาร์ด้านนอกขา
+Stand wide with your toes turned out and your hands inside your legs.|ยืนเท้ากว้าง ปลายเท้าเฉียงออก จับบาร์ด้านในขา
+Put your whole foot flat in the middle of the plate, hip to shoulder width apart.|วางเท้าเต็มฝ่าเท้ากลางแผ่น กว้างระหว่างสะโพกถึงไหล่
+Point your toes straight ahead.|ชี้ปลายเท้าตรงไปข้างหน้า
+Turn as you press|หมุนขณะดัน
+# options|# แบบ
+Details|รายละเอียด
+Overhand, thumb around|คว่ำมือ กำนิ้วโป้งรอบ
+Underhand, thumb around|หงายมือ กำนิ้วโป้งรอบ
+Palms in, thumb around|ฝ่ามือหันเข้าหากัน กำนิ้วโป้งรอบ

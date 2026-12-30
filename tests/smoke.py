@@ -216,6 +216,17 @@ with sync_playwright() as p:
     assert set(poses) <= drawn and len(poses) > 60, f'drawn but not shown: {set(poses) - drawn}'
     assert page.evaluate("POS.pushup.map(t=>t.t)") == ['Head and eyes', 'Easier or harder', 'Hand width', 'Elbow angle'], 'push-up positions'
 
+    # each position tile says what to do before it is opened, opens one at a time, and every instruction is used
+    cards = page.evaluate("""()=>{const used=new Set(),bad=[];for(const k in EX){cardKey=k;const d=document.createElement('div');d.innerHTML=placesHtml(EX[k]);(POS[k]||[]).forEach(T=>{const s=T.S.find(x=>x[0]===T.at)||T.S[0];used.add(T.t+'|'+s[1])});d.querySelectorAll('.ptile').forEach(c=>{const v=c.querySelector('b').textContent.trim();if(!v||v.length>60||!c.nextElementSibling.hidden||!c.querySelector('.pcpic img,.pcpic svg'))bad.push(k+': '+v)})}return [bad,Object.keys(HOW).filter(q=>!used.has(q))]}""")
+    assert cards == [[], []], f'position tiles: {cards}'
+    page.evaluate("showTab('workout');openEx({k:'pushup'},null)")
+    page.wait_for_timeout(500)
+    tiles = page.locator('.ptile')
+    tiles.nth(0).click(); tiles.nth(1).click()
+    assert page.evaluate("[document.querySelectorAll('.ppanel:not([hidden])').length,document.querySelectorAll('.ptile')[1].getAttribute('aria-expanded')]") == [1, 'true'], 'one tile open at a time'
+    page.evaluate("$('dex').close()")
+    page.wait_for_timeout(300)
+
     # no animation bends a wrist further than a real one goes
     bad = subprocess.run(['node', 'tools/wrists.js', '--check'], capture_output=True, text=True, cwd=_p.Path(__file__).resolve().parent.parent)
     assert not bad.returncode and not bad.stdout.strip(), f'wrists: {bad.stdout}{bad.stderr[-300:]}'
