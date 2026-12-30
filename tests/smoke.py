@@ -218,6 +218,7 @@ with sync_playwright() as p:
 
     # each position tile says what to do before it is opened, opens one at a time, and every instruction is used
     cards = page.evaluate("""()=>{const used=new Set(),bad=[];for(const k in EX){cardKey=k;const d=document.createElement('div');d.innerHTML=placesHtml(EX[k]);(POS[k]||[]).forEach(T=>{const s=T.S.find(x=>x[0]===T.at)||T.S[0];used.add(T.t+'|'+s[1]);if(!ZOOM[s[0]])bad.push('no zoom '+s[0])});d.querySelectorAll('.ptile').forEach(c=>{const v=c.querySelector('b').textContent.trim();if(!v||v.length>60||!c.nextElementSibling.hidden||!c.querySelector('.pcpic img,.pcpic svg'))bad.push(k+': '+v)})}return [bad,Object.keys(HOW).filter(q=>!used.has(q))]}""")
+    assert page.evaluate("['deadlift','sumodl'].every(k=>{cardKey=k;const d=document.createElement('div');d.innerHTML=placesHtml(EX[k]);return d.querySelector('.ptile small').textContent==='Hips at the start'})"), 'deadlifts start with the hips'
     assert cards == [[], []], f'position tiles: {cards}'
     page.evaluate("showTab('workout');openEx({k:'pushup'},null)")
     page.wait_for_timeout(500)

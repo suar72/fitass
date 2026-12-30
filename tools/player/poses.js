@@ -72,7 +72,35 @@ const under = a => B => {
   for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1, S = B.S(s), LU = B.len(B.sub(B.E(s), S)), LF = B.len(B.sub(B.W(s), B.E(s))), out = B.add(B.mul(ll, sg * Math.cos(a * deg)), ff, Math.sin(a * deg)), E = B.add(S, B.unit(B.add(out, B.UP, -.35)), LU); B.arm(s, E, B.add(E, B.UP, LF), B.spin(B.UP, sg * a)); if (B.twist(s) < -10 || B.twist(s) > 150) B.untwist(s, 80) }
   const S = B.S('R'), E = B.E('R'); if (a) mark('angle', [S, B.add(S, ll, .3), E], a + '°'); else mark('line', [B.E('L'), E])
 };
+/* a lift with the hands and feet where they are: the trunk this many degrees above level, the shoulders this far in front of the hands, the hands this much lower */
+const hold = (t, ahead = 0, down = 0, show) => B => {
+  const l = B.axes().l, f = B.unit(B.flat(B.axes().d, B.UP)), sides = ['L', 'R'], W = {}, A = {}, b0 = B.barAt(); for (const s of sides) { W[s] = B.add(B.W(s), B.UP, -down); A[s] = B.A(s) }
+  const up = B.sub(B.mid(B.S), B.mid(B.H)), now = Math.atan2(up[1], B.dot(up, f)) / deg, sg = B.app(B.spin(l, 5), up)[1] > up[1] ? 1 : -1, a = t === null ? 0 : sg * (t - now), S0 = B.mid(B.S), w = B.mid(s => W[s]);
+  const LA = .515, side = Math.abs(B.dot(B.sub(B.S('R'), B.S('L')), l)) / 2 - Math.abs(B.dot(B.sub(W.R, W.L), l)) / 2, z = ahead === null ? B.dot(B.sub(S0, w), f) : ahead, to = B.add(B.add(w, f, z), B.UP, Math.sqrt(LA * LA - side * side - z * z)); to[0] = S0[0];
+  B.whole(B.spin(l, a), S0, to); B.bar(B.add(b0, B.UP, -down)); const back = B.spin(l, -a);
+  for (const s of sides) { B.leg(s, A[s], null, back); const p = B.add(B.mul(f, -1), l, (s === 'R' ? 1 : -1) * .5); B.reach(s, W[s], p, back); B.settle(s) }
+  const H = B.H('R'), S = B.S('R'), K = B.K('R'), An = B.A('R'), m = (p, q, k) => B.add(p, B.unit(B.sub(q, p)), k);
+  if (show === 'knee') mark('angle', [K, m(K, H, .24), m(K, An, .24)]); else if (show === 'bar') mark('line', [B.add(K, f, -.35), B.add(K, f, .45)]); else mark('angle', [H, B.add(H, f, .4), m(H, S, .4)]);
+};
+/* both arms turned forwards or back at the shoulders in one piece, with what they hold */
+const swing = (a, show) => B => { const { l, f, d } = B.axes(), S = B.mid(B.S), v = B.sub(B.mid(B.E), S), sg = B.dot(B.app(B.spin(l, 5), v), f) > B.dot(v, f) ? 1 : -1, T = B.spin(l, sg * a), b = B.barAt(); for (const s of ['L', 'R']) B.go(B.ARM(s), T, S); B.bar(B.add(S, B.app(T, B.sub(b, S)))); const P = B.S('R'), E = B.E('R'); if (a === 0 || a === 12) mark('line', [P, E]); else mark('angle', [P, B.add(P, B.unit(show === 'up' ? B.UP : B.mul(d, -1)), .3), E]) };
+/* the upper arm along the trunk (0) or hanging this far below it, forearm straight down */
+const upper = a => B => { const { d, l } = B.axes(), dn = B.mul(B.UP, -1); for (const s of ['L', 'R']) { const S = B.S(s), LU = B.len(B.sub(B.E(s), S)), LF = B.len(B.sub(B.W(s), B.E(s))), E = B.add(S, B.unit(B.add(B.add(B.mul(d, -Math.cos(a * deg)), dn, Math.sin(a * deg)), l, (s === 'R' ? 1 : -1) * .06)), LU); B.arm(s, E, B.add(E, dn, LF)); B.settle(s) } const S = B.S('R'), E = B.E('R'); if (a) mark('angle', [S, B.add(S, d, -.32), E]); else mark('line', [S, E]) };
 window.POSES = {
+  deadlift_hips: { ex: 'deadlift', f: ['low', 'W'], from: [1, .06, .12], S: { mid: hold(20, .06), low: hold(52, -.08), high: hold(0, .16) } },
+  sumodl_hips: { ex: 'sumodl', f: ['low', 'W'], from: [1, .06, .3], S: { mid: hold(38, .04), low: hold(66, -.08), high: hold(12, .13) } },
+  rdl_knees: { ex: 'rdl', f: ['low', 'W'], from: [1, .06, .12], S: { soft: hold(17, .05, .04, 'knee'), straight: hold(2, .1, .04, 'knee'), bent: hold(48, 0, .04, 'knee') } },
+  rdl_low: { ex: 'rdl', f: ['low', 'W'], from: [1, .06, .12], S: { knee: hold(15, .05, .06, 'bar'), floor: hold(-6, .1, .24, 'bar') } },
+  dbrdl_knees: { ex: 'dbrdl', f: ['low', 'W'], from: [1, .06, .12], S: { soft: hold(17, .05, 0, 'knee'), straight: hold(2, .1, 0, 'knee'), bent: hold(48, 0, 0, 'knee') } },
+  rear_torso: { ex: 'rear', f: ['low', 'W'], from: [1, .1, .3], S: { level: lean(80), half: lean(45) } },
+  kick_arm: { ex: 'kick', f: ['low', 'W'], from: [1, .08, .2], S: { level: upper(0), drop: upper(45) } },
+  ezskull_arm: { ex: 'ezskull', f: ['low', 'W'], from: [1, .1, .2], pad: 1.25, S: { up: swing(12, 'up'), back: swing(-18, 'up') } },
+  curl_elbow: { ex: 'curl', f: [.8, 'W'], from: [1, .08, .35], low: .7, S: { side: swing(0), fwd: swing(40) } },
+  hammer_elbow: { ex: 'hammer', f: [.8, 'W'], from: [1, .08, .35], low: .7, S: { side: swing(0), fwd: swing(40) } },
+  ezcurl_elbow: { ex: 'ezcurl', f: [.8, 'W'], from: [1, .08, .35], low: .7, S: { side: swing(0), fwd: swing(40) } },
+  ezrev_elbow: { ex: 'ezrev', f: [.8, 'W'], from: [1, .08, .35], low: .7, S: { side: swing(0), fwd: swing(40) } },
+  split_torso: { ex: 'split', f: ['low', 'H'], from: [1, .08, .18], S: { up: lean(0), fwd: lean(30) } },
+  thruster_depth: { ex: 'thruster', f: ['low', 'H'], from: [1, .1, .3], S: { half: sit(38), par: sit(0), deep: sit(-22) } },
   front_high: { ex: 'front', f: ['high', 'W'], from: [1, .06, .1], low: .7, S: { level: lift(0, 'front'), above: lift(35, 'front') } },
   lateral_high: { ex: 'lateral', f: ['high', 'W'], from: [0, .05, 1], low: .7, S: { level: lift(0, 'side'), above: lift(35, 'side') } },
   lateral_plane: { ex: 'lateral', f: ['high', 'W'], from: [0, 1, -.02], low: .9, pad: 1.22, S: { fwd: lift(0, 'side', 30), side: lift(0, 'side') } },
