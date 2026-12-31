@@ -110,3 +110,5 @@ The stretches (stretches.js) use its poses and clips, sampled, with the weights 
 
 OpenPowerlifting (strength next to people who compete): this page uses data from the OpenPowerlifting project, https://www.openpowerlifting.org. Public domain.
 free-exercise-db (steps of stretches and exercises, in our own words): https://github.com/yuhonas/free-exercise-db. Public domain (Unlicense).
+
+Hands of the exercise figure and of the grip pictures, and the foot: shape from Anny, https://github.com/naver/anny, NAVER LABS Europe, Apache License 2.0, built on MakeHuman, CC0. Posed around a bar and joined to the wrists of the TalktoFit figure for this page.

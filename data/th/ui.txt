@@ -636,3 +636,5 @@ Under the surface: the rotator cuff, rhomboids, spine muscles, gluteus medius, s
 Close to the bone: psoas, deepest abdominal muscle, gluteus minimus, the small muscles along the spine.|ชิดกระดูก: psoas, กล้ามเนื้อท้องชั้นลึกสุด, gluteus minimus และกล้ามเนื้อมัดเล็กตามแนวกระดูกสันหลัง
 All muscles are off.|เอากล้ามเนื้อออกทั้งหมดแล้ว
 Tap a bone for its name.|แตะกระดูกเพื่อดูชื่อ
+Thumb around the rope|นิ้วโป้งกำรอบเชือก
+Fingers go over one side and the thumb comes round the other, so it locks the rope in.|นิ้วทั้งสี่กำจากด้านหนึ่ง นิ้วโป้งอ้อมจากอีกด้าน จึงล็อกเชือกไว้

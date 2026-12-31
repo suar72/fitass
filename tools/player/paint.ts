@@ -10,7 +10,10 @@ export function paintMuscles(skin: Skin, opacity: number[], selected = 0) {
   const weights = new Float32Array(count)
   const share = new Float32Array(count)
   let start = 0
-  skin.clip.header.counts.forEach((size, group) => {
+  const counts = skin.clip.header.counts.slice()
+  // the first group is all skin that is not a muscle of this exercise, hands included, however many triangles those have
+  counts[0] = skin.indices.length - counts.slice(1).reduce((a, b) => a + b, 0)
+  counts.forEach((size, group) => {
     const visible = group > 0 && (selected === 0 || selected === group)
     const t = Math.min(1, Math.max(0, (visible ? (opacity[group - 1] ?? 0) : 0) / 0.8))
     // The shader fades with smoothstep. This is its inverse.

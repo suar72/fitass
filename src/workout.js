@@ -65,9 +65,15 @@ function gripSvg(g,mix){
 }
 /* how to hold it: which way the palms face, and where the thumb goes */
 const HOLD={pron:['Overhand','Pronated grip'],sup:['Underhand','Supinated grip'],neu:['Palms in','Neutral grip']};
+/* what the hand holds, so the pictures show that and not something else */
+const TOOL={kbrow:'kb',row:'v',tbar:'v',pulldown:'lat',pullup:'plain',apull:'plain',cdip:'dip',mdip:'dip',pushdown:'rope',facepull:'rope',chestpress:'mh',mincline:'mh',mpress:'mh',pecdeck:'mh',mrear:'mh',preacher:'mh'},
+ handOf=(t,e)=>{const x=TOOL[cardKey]||(/^d/.test(e.k)?'db':e.k==='e'?'ez':'');return `moves/hand-${t}${x&&!(t==='neu'&&x==='db')?'-'+x:''}.webp`};
+/* the part of each picture that a tile shows: middle across and down, and width, as shares of the picture */
+const HZ={pron:[.5,.46,1],sup:[.5,.46,1],neu:[.5,.43,1],'pron-db':[.5,.42,1],'sup-db':[.5,.42,1],'pron-ez':[.5,.47,.95],'sup-ez':[.5,.5,.95],'pron-mh':[.47,.43,1.08],'sup-mh':[.53,.45,1.1],'neu-mh':[.5,.44,1.14],'pron-lat':[.5,.5,.88],'pron-plain':[.5,.47,1],'neu-v':[.5,.44,1.14],'neu-kb':[.5,.51,1.3],'neu-dip':[.5,.42,1.02],'neu-rope':[.44,.5,1.24]},
+ handTile=src=>{const [x,y,w]=HZ[src.slice(11,-5)]||[.5,.5,1.33],s=1/w;return `<img class="hand" src="${src}" alt="" width="132" height="132" style="width:${(s*100).toFixed(1)}%;left:${((.5-s*x)*100).toFixed(1)}%;top:${((.375-s*y)/.75*100).toFixed(1)}%">`};
 function holdHtml(e){
-  if(!e.h)return '';const [t,txt,,,press]=e.h,thing=/[be]/.test(e.k)||/pulldown|pullup|apull/.test(cardKey)?'bar':'handle',
-    row=(im,b,n,p,c='')=>`<div class="hrow ${c}"><img src="moves/hand-${im}.webp" alt="" width="132" height="132" loading="lazy"><div><b>${b}</b><i>${n}</i><span>${p}</span></div></div>`;
+  if(!e.h)return '';const [t,txt,,,press]=e.h,thing=TOOL[cardKey]==='rope'?'rope':/[be]/.test(e.k)&&cardKey!=='tbar'||/pulldown|pullup|apull|cdip/.test(cardKey)?'bar':'handle',
+    row=(im,b,n,p,c='')=>`<div class="hrow ${c}"><img src="${handOf(im,e)}" alt="" width="132" height="132" loading="lazy"><div><b>${b}</b><i>${n}</i><span>${p}</span></div></div>`;
   const palms=t==='turn'?row('sup','Start: palms face you','Supinated grip','Dumbbells in front of the shoulders.')+row('pron','Finish: palms face forward','Pronated grip','Turn the hands as you press.'):row(t,HOLD[t][0],HOLD[t][1],txt);
   return `<div class="hold">${palms}${row('closed',`Thumb around the ${thing}`,'Closed grip',`Fingers go over one side and the thumb comes round the other, so it locks the ${thing} in.`)}${press?row('open','Avoid: thumb beside the fingers','Open grip, also called false or thumbless',`Nothing stops the ${thing} rolling off the hand towards your ${/military|dbpress|standpress|arnold|mpress/.test(cardKey)?'head':'face or chest'}.`,'no'):''}</div>`;
 }
@@ -244,7 +250,7 @@ function placesHtml(e){
   (POS[cardKey]||[]).forEach((T,i)=>{const s=T.S.find(x=>x[0]===T.at)||T.S[0],h=HOW[T.t+'|'+s[1]]||[s[1]||s[2],''];
     R.push([T.o!=null?T.o:/setup|Bench|Torso/.test(T.t)?0:/Elbow|direction/.test(T.t)?3:/Head/.test(T.t)?3.5:4,tile('pos'+i,T.t,h[0],h[1],zoomed(ZOOM[s[0]]||[220,165,1.2],`<img src="moves/pos-${s[0]}.webp" alt="" width="440" height="330"><svg viewBox="0 0 440 330" aria-hidden="true">${OV[s[0]]||''}</svg>`),all(T.S.length),posHtml(i))])});
   const F=FEET[cardKey];if(F){const s=F.S.find(x=>x[0]===F.at)||F.S[0];R.push([1,tile('feetbox','Feet',s[1],FHOW[cardKey==='legpress'?cardKey:/^(db|m|bar)calf$/.test(cardKey)?'calf':s[0]]||'',zoomed(F.plate?[220,150,1.5]:[220,F.one?120:155,F.one?1.7:Math.max(1,Math.min(1.6,175/(s[2][0]*1.65+48)))],feetSvg(F,s)),all(F.S.length),feetHtml(F.at))])}
-  if(e.h){const [t]=e.h,turn=t==='turn';R.push([2,tile('handbox','Hands and grip',turn?'Turn as you press':HOLD[t][0]+', thumb around','',`<img class="hand" src="moves/hand-${turn?'pron':t}.webp" alt="" width="132" height="132">`,'Details',holdHtml(e)+(e.g?`<div id="gripbox">${gripSvg(e.g)}</div>`:''))])}
+  if(e.h){const [t]=e.h,turn=t==='turn';R.push([2,tile('handbox','Hands and grip',turn?'Turn as you press':HOLD[t][0]+', thumb around','',handTile(handOf(turn?'pron':t,e)),'Details',holdHtml(e)+(e.g?`<div id="gripbox">${gripSvg(e.g)}</div>`:''))])}
   return R.length?`<h3 class="ph">Get the position right</h3><div class="places">${R.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}</div>`:'';
 }
 /* one tile open at a time */
