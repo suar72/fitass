@@ -88,7 +88,27 @@ const swing = (a, show) => B => { const { l, f, d } = B.axes(), S = B.mid(B.S), 
 const upper = a => B => { const { d, l } = B.axes(), dn = B.mul(B.UP, -1); for (const s of ['L', 'R']) { const S = B.S(s), LU = B.len(B.sub(B.E(s), S)), LF = B.len(B.sub(B.W(s), B.E(s))), E = B.add(S, B.unit(B.add(B.add(B.mul(d, -Math.cos(a * deg)), dn, Math.sin(a * deg)), l, (s === 'R' ? 1 : -1) * .06)), LU); B.arm(s, E, B.add(E, dn, LF)); B.settle(s) } const S = B.S('R'), E = B.E('R'); if (a) mark('angle', [S, B.add(S, d, -.32), E]); else mark('line', [S, E]) };
 /* the way the bar goes in the whole movement, with a dot where it is now */
 const track = (mode, look) => B => { const b = B.skin.paths.get(mode).bar, P = [B.barAt()]; for (let i = 0; i < b.length; i += 3) P.push([b[i], b[i + 1], b[i + 2]]); mark('path', P, look) };
+/* elbows of an overhead extension: close beside the head, or turned out. The hands stay */
+const flare = a => B => { for (const s of ['L', 'R']) if (a) { const x = Math.abs(B.E(s)[0]), was = B.skin.now.slice(); B.swivel(s, a); if (Math.abs(B.E(s)[0]) < x) { B.skin.now.set(was); B.swivel(s, -a) } let best = 1e9, k = 0; const keep = B.skin.now.slice(); for (const t of [-32, -24, -16, 16, 24, 32]) { B.tilt(s, t); const w = Math.abs(B.wrist(s)[0]); if (w < best) { best = w; k = t } B.skin.now.set(keep) } B.tilt(s, k) } const top = s => [B.E(s)[0], B.E(s)[1], B.E(s)[2]]; mark('span', [top('L'), top('R')], '') };
+/* dead bug: the leg that reaches away, back above the hip (0) or lowered with a bent knee until the heel is near the floor (1) */
+const reachLeg = low => B => { const out = Math.abs(B.sub(B.A('L'), B.H('L'))[2]) > Math.abs(B.sub(B.A('R'), B.H('R'))[2]) ? 'L' : 'R', s = out, o = s === 'L' ? 'R' : 'L', m = p => [-p[0], p[1], p[2]]; B.leg(s, m(B.A(o)), B.sub(m(B.K(o)), B.H(s)));
+  if (low) { const l = [1, 0, 0], H = B.H(s), A = B.A(s), sg = B.app(B.spin(l, 5), B.sub(A, H))[1] < A[1] - H[1] ? 1 : -1; let a = 0; for (; a < 110; a++) if (B.app(B.spin(l, sg * a), B.sub(A, H))[1] + H[1] < .1) break; B.go(B.LEG(s), B.spin(l, sg * a), H) } };
+/* hands this many shoulder widths apart on a hanging bar */
+const hands = k => B => { const S = B.mid(B.S), half = .2 * k, L = .512, dx = Math.abs(half - Math.abs(B.S('R')[0] - S[0])), y0 = B.mid(B.W)[1], z = B.mid(B.W)[2] - S[2], y = S[1] - Math.sqrt(L * L - dx * dx - z * z), up = y - y0, b = B.barAt();
+  for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1; B.reach(s, [S[0] + sg * half, y, B.W(s)[2]], [sg * .6, 0, -1]); B.settle(s) } B.bar(B.add(b, B.UP, up)); const g = ['L', 'R'].map(s => B.add(B.grip(s), B.UP, -.14)); mark('span', g, k === .5 ? '½×' : k + '×') };
 window.POSES = {
+  ezup_width: { ex: 'ezup', f: ['low', 'W'], from: [0, .04, 1], low: .5, S: { narrow: hands(.5), shoulder: hands(1), wide: hands(2) } },
+  ohext_elbow: { ex: 'ohext', f: ['low', 'W'], from: [0, .12, 1], low: .8, S: { in: flare(0), out: flare(45) } },
+  ohstand_elbow: { ex: 'ohstand', f: ['low', 'W'], from: [0, .12, 1], low: .8, S: { in: flare(0), out: flare(45) } },
+  deadbug_level: { ex: 'deadbug', f: 42, from: [1, .16, .2], S: { arm: reachLeg(0), bent: reachLeg(1), full: () => {} } },
+  revcrunch_knees: { ex: 'revcrunch', f: ['high', 'KH'], from: [1, .16, .2], S: { bent: () => {}, straight: B => { for (const s of ['L', 'R']) { const K = B.K(s), v = B.sub(B.A(s), K), t = B.unit(B.sub(K, B.H(s))), ax = B.cross(v, t); B.go(['shin' + s, 'foot' + s], B.spin(ax, Math.atan2(B.len(ax), B.dot(v, t)) / deg - 8), K) } } } },
+  cossack_depth: { ex: 'cossack', f: ['low', 'H'], F: { half: [.45, 'H'], deep: ['low', 'H'] }, from: [.15, .08, 1], S: { half: () => {}, deep: () => {} } },
+  mcalf_knee: { ex: 'mcalf', f: ['high', 'KH'], from: [1, .08, .2], S: { bent: B => { const K = B.K('R'), m = q => B.add(K, B.unit(B.sub(q, K)), .24); mark('angle', [K, m(B.H('R')), m(B.A('R'))]) } } },
+  barcalf_knee: { ex: 'barcalf', f: ['high', 'H'], from: [1, .06, .15], S: { straight: B => mark('line', [B.H('R'), B.A('R')]) } },
+  inner_set: { ex: 'inner', f: 0, from: [.1, .3, 1], S: { ok: B => mark('span', [B.K('L'), B.K('R')], '') } },
+  outer_set: { ex: 'outer', f: 40, from: [1, .1, .35], S: { ok: B => mark('line', [B.H('R'), B.S('R')]) } },
+  mcrunch_set: { ex: 'mcrunch', f: 0, from: [1, .04, .02], S: { ok: B => { mark('ring', [[.12, .665, -.315]]) } } },
+  backext_set: { ex: 'backext', f: 0, from: [1, .06, .1], S: { ok: B => { mark('ring', [B.H('R')]); mark('line', [B.H('R'), B.S('R')]) } } },
   squat_path: { ex: 'squat', f: ['low', 'H'], from: [1, .03, .06], form: { swing: { lean: 1 } }, S: { line: track('good', 'good'), swing: track('lean', 'bad') } },
   deadlift_path: { ex: 'deadlift', f: ['high', 'W'], from: [1, .03, .06], form: { swing: { over: 1 } }, S: { line: track('good', 'good'), swing: track('over', 'bad') } },
   sumodl_path: { ex: 'sumodl', f: ['high', 'W'], from: [1, .03, .06], form: { swing: { over: 1 } }, S: { line: track('good', 'good'), swing: track('over', 'bad') } },

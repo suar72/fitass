@@ -11,6 +11,9 @@ const ARMS = { 'barbell-overhead-press': 'up', 'dumbbell-seated-overhead-press':
   'parallel-bar-dips': 'body', 'machine-dips': 'machine', 'selectorized-overhead-press-machine': 'machine', 'machine-chest-press': 'machine', 'incline-machine-chest-press': 'machine' };
 /* dumbbells that finish over the shoulders, not over the head: how far apart the hands are at the top, metres. Closer than this the upper arms stand upright beside the head */
 const WIDE = { 'dumbbell-seated-overhead-press': .5, 'standing-dumbbell-overhead-press': .5, 'arnold-press': .5, 'dumbbell-thruster': .5 };
+/* rows and pulls that start with arms that are not yet straight, and how far straight they should be */
+const PULL = { 'wide-grip-lat-pulldown': 160, 'landmine-t-bar-rows': 163, 'kettlebell-row': 163, 'cable-rope-face-pulls': 163 };
+const EVEN = ['dumbbell-row-bilateral'], SLOW = { 'zottman-curl': 2.2 };   // both arms alike; the turn of the hands takes this much longer
 const CALM = ['pull-ups', 'machine-assisted-pull-up'];
 /* what is measured, and how far it may go */
 const SHORT = { 'machine-leg-press': ['knee', 88, { knees: 88, half: 118 }], 'ez-bar-upright-row': ['elbow over shoulder, cm', -1] };
@@ -78,11 +81,36 @@ function shorter(id, [what, most], c) {
   for (let i = 1; i < n; i++) if (i <= top) where[i] = Math.max(where[i], where[i - 1]); replay(c, where, 2);
   const now = [...Array(n)].map((_, i) => f(c.at(r, t, i))); console.log(id, what, b.toFixed(0), '->', Math.max(...now).toFixed(0)); return true
 }
-for (const id of [...Object.keys(ARMS), ...Object.keys(SHORT), ...CALM]) {
+/* the arms go on to nearly straight at the far end of a pull. The weight goes with the hands; for the rope the body stands a little further back instead */
+function pull(id, to, c) {
+  const { K, n, q } = c, e = K.map(elbow), lo = Math.min(...e), hi = Math.max(...e), W = K.map(B => ({ L: B.W('L'), R: B.W('R') })), pole = K.map(B => ({ L: B.sub(B.E('L'), B.S('L')), R: B.sub(B.E('R'), B.S('R')) })), I = [1, 0, 0, 0, 1, 0, 0, 0, 1], PV = [0, .06, -.871];
+  const go = (i, s, d) => { const w = W[i][s]; if (id === 'wide-grip-lat-pulldown') return K[i].add(w, [0, d, 0]); if (id === 'landmine-t-bar-rows') return K[i].add(K[i].app(K[i].spin([1, 0, 0], d * 60), K[i].sub(w, PV)), PV); if (id === 'cable-rope-face-pulls') return K[i].add(w, [0, 0, d]); return K[i].add(w, [0, -d, 0]) };
+  const bend = (i, d) => { const B = K[i], L = s => { const a = B.len(pole[i][s]), b = B.len(B.sub(W[i][s], B.E(s))), v = B.len(B.sub(go(i, s, d), B.S(s))); return Math.acos(Math.max(-1, (a * a + b * b - v * v) / (2 * a * b))) / deg }; return (L('L') + L('R')) / 2 };
+  let D = K.map((_, i) => { const p = (e[i] - lo) / (hi - lo), want = e[i] + (to - hi) * p * p; let a = 0, b = .12; for (let k = 0; k < 30; k++) { const m = (a + b) / 2; if (bend(i, m) < want) a = m; else b = m } return a });
+  if (id === 'cable-rope-face-pulls') { const far = Math.max(...D); D = D.map(() => far) }
+  K.forEach((B, i) => { const d = D[i], T = { L: go(i, 'L', d), R: go(i, 'R', d) };
+    if (id === 'cable-rope-face-pulls') { B.whole(I, [0, 0, 0], [0, 0, -d]); for (const s of SIDES) B.reach(s, W[i][s], pole[i][s]); return }
+    const H = id === 'landmine-t-bar-rows' ? B.spin([1, 0, 0], d * 60) : undefined; for (const s of SIDES) B.reach(s, T[s], pole[i][s], H);
+    if (id === 'wide-grip-lat-pulldown') { const P = q.Parts, R = q.Rigid, np = P.length / n; P[np * i + 1] += d; P[np * i + np - 2] -= d; R[14 * i + 1] -= d; R[14 * i + 8] += d }
+    if (id === 'landmine-t-bar-rows') { const np = q.Parts.length / n; for (let k = 0; k < np; k += 3) { const a = np * i + k, p = B.add(B.app(H, B.sub([...q.Parts.subarray(a, a + 3)], PV)), PV); q.Parts.set(p, a) } } });
+  store(c, K); console.log(id, `elbow ${hi.toFixed(0)} -> ${Math.max(...K.map(elbow)).toFixed(0)}, ${(Math.max(...D) * 100).toFixed(1)} cm`);
+}
+/* the right arm as the mirror image of the left */
+function even(id, c) { const { r, t, J, N, n } = c, f = [-1, 1, 1]; J.forEach((name, j) => { if (!/^(upper|fore\d|grip)L$/.test(name)) return; const k = J.indexOf(name.slice(0, -1) + 'R'); for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) { for (let b = 0; b < 3; b++) r[9 * (N * i + k) + 3 * a + b] = f[a] * f[b] * r[9 * (N * i + j) + 3 * a + b]; t[3 * (N * i + k) + a] = f[a] * t[3 * (N * i + j) + a] } }); console.log(id, 'both arms alike') }
+/* the clip lingers while the hands turn */
+function slow(id, times, c, M) {
+  const { r, N, n, J } = c, j = J.indexOf('fore2L'), up = J.indexOf('fore0L'), v = [0]; for (let i = 1; i < n; i++) { const g = k => { let s = 0; for (let a = 0; a < 9; a++) s += r[9 * (N * i + k) + a] * r[9 * (N * (i - 1) + k) + a]; return Math.acos(Math.min(1, (s - 1) / 2)) / deg }; v.push(Math.max(0, g(j) - g(up))) }
+  const d = unpack(M.q.depth), most = Math.max(...v), at = x => { const y = x * (n - 1), k = Math.min(n - 2, Math.floor(y)); return v[k] + (y - k) * (v[k + 1] - v[k]) }, cost = [0]; for (let i = 1; i < d.length; i++) cost.push(cost[i - 1] + 1 + (times - 1) * Math.min(1, at((d[i] + d[i - 1]) / 2) / (most * .5)));
+  const L = Math.round(cost[cost.length - 1]) + 1, out = []; for (let f = 0, k = 0; f < L; f++) { const x = f / (L - 1) * cost[cost.length - 1]; while (k < d.length - 2 && cost[k + 1] < x) k++; out.push(d[k] + (x - cost[k]) / (cost[k + 1] - cost[k]) * (d[k + 1] - d[k])) } M.q.depth = pack(out); console.log(id, 'frames', d.length, '->', L);
+}
+const MORE = [...Object.keys(PULL), ...EVEN, ...Object.keys(SLOW)];
+for (const id of [...MORE, ...Object.keys(ARMS), ...Object.keys(SHORT), ...CALM]) {
   if (only.length && !only.includes(id)) continue; const file = path.join(DIR, id + '.js'), text = fs.readFileSync(file, 'utf8'); eval(text); const M = window.MOVES[id], c = load(M, 'good');
+  if (CHECK && MORE.includes(id)) { const j = jerk(c), v = PULL[id] ? Math.max(...c.K.map(elbow)) : EVEN.includes(id) ? Math.max(...c.K.map(B => Math.abs(angle(B, B.S('L'), B.E('L'), B.W('L')) - angle(B, B.S('R'), B.E('R'), B.W('R'))))) : 0, w = Math.max(...c.K.map(B => Math.max(B.strain('L'), B.strain('R')))), ok = M.form && j[0] < 12 && (PULL[id] ? v > PULL[id] - 2 : v < 2); console.log(ok ? 'ok ' : 'BAD', id, v.toFixed(0), 'jump', j[0].toFixed(1), j[1], j[2], 'wrist', w.toFixed(0)); if (!ok) process.exitCode = 1; continue }
   if (CHECK) { const j = jerk(c), v = ARMS[id] || CALM.includes(id) ? Math.max(...c.K.map(elbow)) : Math.max(...c.K.map(READ[SHORT[id][0]])), w = Math.max(...c.K.map(B => Math.max(B.strain('L'), B.strain('R')))), apart = K => Math.abs(K.grip('L')[0] - K.grip('R')[0]), high = c.K.reduce((a, B) => B.mid(B.W)[1] > a.mid(a.W)[1] ? B : a), ok = !(WIDE[id] && apart(high) < WIDE[id] - .02) && (CALM.includes(id) ? j[0] < 10 : ARMS[id] ? v > STRAIGHT - 4 : v <= (SHORT[id][0] === 'knee' ? -SHORT[id][1] : SHORT[id][1]) + 2) && j[0] < 12; console.log(ok ? 'ok ' : 'BAD', id, v.toFixed(0), 'jump', j[0].toFixed(1), j[1], j[2], 'wrist', w.toFixed(0)); if (!ok) process.exitCode = 1; continue }
   if (M.form) continue;
-  if (ARMS[id]) arms(id, ARMS[id], c); else if (CALM.includes(id)) calm(id, c); else shorter(id, SHORT[id], c);
+  if (PULL[id]) pull(id, PULL[id], c); else if (EVEN.includes(id)) even(id, c); else if (SLOW[id]) slow(id, SLOW[id], c, M);
+  else if (ARMS[id]) arms(id, ARMS[id], c); else if (CALM.includes(id)) calm(id, c); else shorter(id, SHORT[id], c);
   // mistakes that must keep their distance from the right way
   for (const [p, most] of Object.entries(SHORT[id] && SHORT[id][2] || {})) { const o = load(M, p); shorter(id, [SHORT[id][0], most], o); M.m[p] = [pack(o.r), pack(o.t), M.m[p][2]]; for (const k in o.q) M.q[p + k] = pack(o.q[k]) }
   M.m.good = [pack(c.r), pack(c.t), M.m.good[2]]; for (const k in c.q) M.q['good' + k] = pack(c.q[k]); M.form = 1;

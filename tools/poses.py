@@ -42,6 +42,7 @@ def overlay(marks):
             d = (e - s + math.pi) % (2 * math.pi) - math.pi; R = min(math.dist((ox, oy), q) for q in ends) * .62; mid = s + d / 2; tx, ty = ox + math.cos(mid) * (R + 24), oy + math.sin(mid) * (R + 24) + 5
             out.append(f'<path d="M{a[0]:.0f} {a[1]:.0f}L{ox:.0f} {oy:.0f}L{b[0]:.0f} {b[1]:.0f}" stroke="#9bf3da"/><path d="M{ox + R * math.cos(s):.1f} {oy + R * math.sin(s):.1f}A{R:.0f} {R:.0f} 0 0 {int(d > 0)} {ox + R * math.cos(e):.1f} {oy + R * math.sin(e):.1f}" stroke="#9bf3da" stroke-width="2.5"/>' + (f'<text x="{tx:.0f}" y="{ty:.0f}" text-anchor="middle">{m["t"]}</text>' if m.get('t') else ''))
         elif k == 'line': out.append(f'<path d="M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in p) + '" stroke="#9bf3da" stroke-dasharray="5 5"/>')
+        elif k == 'ring': out.append(f'<circle cx="{p[0][0]:.1f}" cy="{p[0][1]:.1f}" r="13" stroke="#9bf3da" stroke-width="2.5"/>')
         elif k == 'path':
             c = '#5cdcc2' if m['t'] == 'good' else '#ff8f7d'; line = 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in p[1:]); x, y = p[0]
             out.append(f'<path d="{line}" stroke="#0c161a" stroke-width="11" stroke-linejoin="round"/><path d="{line}" stroke="{c}" stroke-width="5" stroke-linejoin="round"/><circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{c}" stroke="#0c161a" stroke-width="3"/>')
@@ -76,7 +77,7 @@ with sync_playwright() as p:
         if not g.evaluate('k=>!!MOVES[k]', mv): g.add_script_tag(url=f'/moves/{mv}.js')
         g.evaluate('async mv=>{window.EDIT=null;PL.load(mv);PL.play(false);await new Promise(r=>setTimeout(r,250))}', mv)
         for n in names:
-            o = g.evaluate('([r,n])=>{const P=POSES[r],A=Object.entries(P.S).map(([k,run])=>({f:P.f,run,form:(P.form||{})[k]})),q=PL.shot({...P,run:P.S[n],form:(P.form||{})[n],S:0},A);window.EDIT=null;return q}', [row, n]); g.wait_for_timeout(150)
+            o = g.evaluate('([r,n])=>{const P=POSES[r],A=Object.entries(P.S).map(([k,run])=>({f:(P.F||{})[k]||P.f,run,form:(P.form||{})[k]})),q=PL.shot({...P,f:(P.F||{})[n]||P.f,run:P.S[n],form:(P.form||{})[n],S:0},A);window.EDIT=null;return q}', [row, n]); g.wait_for_timeout(150)
             Image.open(io.BytesIO(g.screenshot(omit_background=True))).save(ROOT / f'public/moves/pos-{row}_{n}.webp', quality=80, method=6)
             print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m", 'wrists', o['wrist'], 'twist', o['twist'])
             assert all(-12 <= t <= 110 for t in o['twist']) and all(abs(w[0]) <= 32 for w in o['wrist']), f'{row}_{n}: the forearm or wrist is bent further than a real one goes'
