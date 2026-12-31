@@ -34,6 +34,7 @@ const Lang=(()=>{
   const KIT={machines:'เครื่อง','free weights':'free weights',home:'ที่บ้าน','no equipment':'ไม่ใช้อุปกรณ์','EZ bar and machines':'EZ bar และเครื่อง','EZ bar and free weights':'EZ bar และ free weights'};
   const SEG='(?:Torso|Left arm|Right arm|Left leg|Right leg)';
   const PIC='Aurora|Trails|Bloom|Peaks|Island|Canyon|Light';
+  const when=(d,h)=>`${{morning:'เช้า',afternoon:'บ่าย',evening:'เย็น',night:'คืน'}[h]}${local(d)}`,parts=s=>s.split(/, | and /).map(x=>look(x.charAt(0).toUpperCase()+x.slice(1))||x).join(', ').replace(/, ([^,]*)$/,' และ $1');
   const PAT=[
     [new RegExp(`^(${PIC}), (.+)$`),(m,a,b)=>`${a}, ${b==='My year'?'ปีของฉัน':local(b)}`],
     [/^(\d+ [A-Z][a-z]+ \d{4}): (.+)$/,(m,a,b)=>`${local(a)}: ${b}`],
@@ -42,6 +43,10 @@ const Lang=(()=>{
     [/^Your best (.+) was (.+) on (.+?)\.$/,(m,a,b,c)=>`${a} ที่ดีที่สุดของคุณคือ ${b.replace('bar only','บาร์เปล่า')} เมื่อ ${local(c)}`],[/^No animation for (“.+”) yet\. It trains the (.+)\. The closest are:$/,(m,a,b)=>`ยังไม่มีภาพเคลื่อนไหวของ ${a} ท่านี้ฝึก${muscles(b)} ท่าที่ใกล้เคียงที่สุดคือ:`],
     [/^(.+) trains the (.+)\.$/,(m,a,b)=>`${a} ฝึก${muscles(b)}`],[/^Another way to train the (.+)$/,(m,a)=>`อีกวิธีในการฝึก${muscles(a)}`],[/^Also trains the (.+)$/,(m,a)=>`ได้ฝึก${muscles(a)}`],
     [/^(\d+) exercises?, about (\d+) min(?:, (.+))?$/,(m,a,b,c)=>`${a} ท่า ประมาณ ${b} นาที${c?', '+(KIT[c]||c):''}`],
+    [/^(\S+) (morning|afternoon|evening|night)$/,(m,d,h)=>when(d,h)],
+    [/^Ready by then: (\d+) more muscles\.$/,(m,n)=>`พร้อมเพิ่มอีก ${n} ส่วนภายในเวลานั้น`],[/^Ready by then: (.+)\.$/,(m,a)=>`พร้อมเพิ่มภายในเวลานั้น: ${parts(a)}`],
+    [/^(\d+) of its main muscles likely ready (\S+) (morning|afternoon|evening|night)\.$/,(m,n,d,h)=>`กล้ามเนื้อหลัก ${n} ส่วนน่าจะพร้อม${when(d,h)}`],
+    [/^(?!All |Likely )(.+) likely ready (?:by )?(\S+) (morning|afternoon|evening|night)\.$/,(m,a,d,h)=>`${parts(a)} น่าจะพร้อม${when(d,h)}`],
     [/^Next workout: (.+)$/,(m,a)=>`Workout ถัดไป: ${cap(a)}`],
     [/^Swap (.+) for$/,(m,a)=>`เปลี่ยน ${a} เป็น`],[/^Remove (.+)$/,(m,a)=>`นำ ${a} ออก`],[/^Move (.+?)\.?$/,(m,a)=>`ย้าย ${a}`],
     [/^(.+), animated\.$/,(m,a)=>`ภาพเคลื่อนไหว ${a}`],
@@ -72,7 +77,7 @@ const Lang=(()=>{
     const m=raw.match(/^(\s*)([\s\S]*?)(\s*)$/),t=m[2].replace(/\s+/g,' ');let v=raw;
     if(/[A-Za-z]/.test(t)){const w=one(t);if(w!=null)v=m[1]+w+m[3];else{const p=t.split(/(?<=[.!?]) (?=[A-Z0-9−+])/).map(one);if(p.length>1&&p.every(x=>x!=null))v=m[1]+p.join(' ')+m[3]}}
     if(v!==raw)v=hold(v);if(memo.size>4000)memo.clear();memo.set(raw,v);return v};
-  const OUT='script,style,.evi ul,#dabout .db,[data-en],#wtitle,nav.tabs,#title',ATTR=['aria-label','placeholder'];
+  const OUT='script,style,.evi ul,#dabout .db,[data-en],#wtitle,nav.tabs,#title',ATTR=['aria-label','placeholder','aria-valuetext'];
   const texts=new Map(),attrs=new Map();
   let on=false,mo=null;
   const doText=n=>{const r=texts.get(n);if(r&&r.th===n.data)return;const p=n.parentElement;if(!p||p.closest(OUT))return;const en=n.data,th=tr(en);if(th!==en){texts.set(n,{en,th});n.data=th}else texts.delete(n)};

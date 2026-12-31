@@ -566,7 +566,6 @@ Saved on this device.|บันทึกในเครื่องนี้แ�
 It will reach your other devices when you are online.|จะไปถึงอุปกรณ์อื่นเมื่อคุณออนไลน์
 Every muscle|กล้ามเนื้อทุกมัด
 Every muscle in 3D|กล้ามเนื้อทุกมัดแบบ 3 มิติ
-Turn it, zoom in and see the deep ones|หมุน ซูม และดูกล้ามเนื้อมัดลึกได้
 Surface|ชั้นตื้น
 Deep|ชั้นลึก
 Tap a muscle.|แตะกล้ามเนื้อ
@@ -622,3 +621,18 @@ Likely ready # morning.|น่าจะพร้อมเช้า#
 Likely ready # afternoon.|น่าจะพร้อมบ่าย#
 Likely ready # evening.|น่าจะพร้อมเย็น#
 Likely ready # night.|น่าจะพร้อมคืน#
+Bones|กระดูก
+Now|ตอนนี้
+Layers|ชั้นกล้ามเนื้อ
+Look ahead|ดูล่วงหน้า
+Every muscle is ready|กล้ามเนื้อพร้อมทุกส่วน
+No change by then.|ยังไม่เปลี่ยนแปลงภายในเวลานั้น
+Drag to look ahead.|ลากเพื่อดูล่วงหน้า
+It assumes you do not train before then.|คิดจากการที่คุณยังไม่ฝึกเพิ่มก่อนเวลานั้น
+Its main muscles are ready now.|กล้ามเนื้อหลักพร้อมแล้ว
+Lift the layers off, from the surface to the bones|เปิดดูทีละชั้น ตั้งแต่ชั้นตื้นถึงกระดูก
+The muscles you can see and feel under the skin.|กล้ามเนื้อที่มองเห็นและคลำได้ใต้ผิวหนัง
+Under the surface: the rotator cuff, rhomboids, spine muscles, gluteus medius, soleus.|ใต้ชั้นตื้น: rotator cuff, rhomboids, กล้ามเนื้อหลัง, gluteus medius และ soleus
+Close to the bone: psoas, deepest abdominal muscle, gluteus minimus, the small muscles along the spine.|ชิดกระดูก: psoas, กล้ามเนื้อท้องชั้นลึกสุด, gluteus minimus และกล้ามเนื้อมัดเล็กตามแนวกระดูกสันหลัง
+All muscles are off.|เอากล้ามเนื้อออกทั้งหมดแล้ว
+Tap a bone for its name.|แตะกระดูกเพื่อดูชื่อ

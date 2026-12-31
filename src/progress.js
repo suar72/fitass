@@ -10,7 +10,8 @@ const MORE=[[/arm circles|stretch|mobility|elliptical|punch|high knees|downward|
 const muOf={},musOf=n=>{const f=flat(n);if(f in muOf)return muOf[f];const k=keyOf(n)[0];if(k)return muOf[f]=EX[k].mu;const m=MORE.find(([r])=>r.test(f));return muOf[f]=m&&m[1]?m[1].split(','):[]};
 const lightOf=(n)=>{const mu=musOf(n);return PARTS.map(p=>Math.max(0,...p[2].map(m=>{const i=mu.indexOf(m);return i<0?0:i?.5:1})))};
 const RC={worked:'#ff8f7d',rest:'#f7b877',ready:'#5cdcc2'},RN={worked:'Worked',rest:'Recovering',ready:'Ready'};
-let pmode='rec',pday=null,pall=false,sall=false,pstate=[],atlas=null;
+/* pah: hours ahead of now on the recovery slider */
+let pmode='rec',pday=null,pah=0,pall=false,sall=false,pstate=[],atlas=null;
 const img=()=>atlas||(atlas=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{atlas=null;no()};i.src='moves/map.webp'}));
 /* every session a muscle had in the days before `at` */
 function hits(at,days){const out=PARTS.map(()=>[]);
@@ -22,8 +23,10 @@ function hits(at,days){const out=PARTS.map(()=>[]);
 const restH=v=>v<2?24:v>=10?72:48;
 function stateAt(at){const H=hits(at,28);return PARTS.map((p,j)=>{const h=H[j],ready=Math.max(0,...h.map(x=>x.t+restH(x.v)/24)),last=h[0],wk=h.filter(x=>x.t>at-7).reduce((s,x)=>s+x.v,0);
   return {j,n:p[0],h,last,ready,wk,s:!last||ready<=at?'ready':at-last.t<1?'worked':'rest'}})}
-const atNow=()=>pday==null?nowNo():pday+.99999,lowr=s=>s.charAt(0).toLowerCase()+s.slice(1),listOf=A=>A.length<2?A.join(''):A.slice(0,-1).join(', ')+' and '+A[A.length-1];
+const atNow=()=>pday==null?nowNo()+pah/24:pday+.99999,lowr=s=>s.charAt(0).toLowerCase()+s.slice(1),listOf=A=>A.length<2?A.join(''):A.slice(0,-1).join(', ')+' and '+A[A.length-1];
 const wday=(t,l)=>fmtDate(dayStr(Math.floor(t)),{weekday:l||'long',day:undefined,month:undefined,year:undefined}),part=t=>{const h=(t%1)*24;return h<5?'night':h<12?'morning':h<17?'afternoon':'evening'};
+/* the hours after midnight belong to the night before */
+const whn=(t,l)=>`${wday(t%1<5/24?t-1:t,l)} ${part(t)}`;
 const agoText=(t,at)=>{const d=Math.floor(at)-Math.floor(t);return d<1?(pday==null?'today':'that day'):d===1?(pday==null?'yesterday':'the day before'):`${d} days ${pday==null?'ago':'before'}`};
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),blend=(a,b,t)=>{const x=hex(a),y=hex(b);return `rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join()})`};
 const setCol=v=>v<=0?null:blend('#2f6f69','#74f0d4',Math.min(1,v/10));
@@ -47,45 +50,65 @@ async function tapMap(e){const cv=$('pfig');if(!cv.geo)return;const r=cv.getBoun
   PARTS.forEach((p,j)=>p[1].forEach(m=>{const q=MAP.at[m+'|'+(s?'back':'front')];if(!q)return;const u=x-q[4],v=y-q[5];if(u<0||v<0||u>=q[2]||v>=q[3])return;g.clearRect(0,0,1,1);const a0=Math.max(0,u-7),b0=Math.max(0,v-7);g.drawImage(A,q[0]+a0,q[1]+b0,Math.min(14,q[2]-a0),Math.min(14,q[3]-b0),0,0,1,1);const a=g.getImageData(0,0,1,1).data[3];if(a>ba){ba=a;best=j}}));
   if(ba>40)muscleInfo(best)}
 const setTxt=v=>`${+v.toFixed(1)} set${v===1?'':'s'}`;
-function muscleInfo(j){const x=pstate[j],at=atNow(),day=pday==null?'':` on ${shortDate(dayStr(pday))}`;
-  const top=!x.last?'No sets in the four weeks before.':x.s==='ready'?`Ready${day}. Last worked ${agoText(x.last.t,at)}.`:`Likely ready ${wday(x.ready)} ${part(x.ready)}.`;
+function muscleInfo(j){const at=pday==null?nowNo():atNow(),x=stateAt(at)[j],day=pday==null?'':` on ${shortDate(dayStr(pday))}`;
+  const top=!x.last?'No sets in the four weeks before.':x.s==='ready'?`Ready${day}. Last worked ${agoText(x.last.t,at)}.`:`Likely ready ${whn(x.ready)}.`;
   info(x.n,`<p class="big">${+x.wk.toFixed(1)} <small>sets in 7 days</small></p><p>${top}</p>${x.h.length?`<h3>Last four weeks</h3><ul class="plain">${x.h.slice(0,8).map(h=>`<li><b>${fmtDate(h.date,{weekday:'short',year:undefined})}, ${setTxt(h.v)}</b><span>${h.ex.map(([n,s,v])=>`${esc(n)} ×${s}${v<1?' (helps)':''}`).join(', ')}</span></li>`).join('')}</ul>`:''}`)}
 function headline(){const at=atNow(),day=pday==null?'':`, ${shortDate(dayStr(pday))}`;
   if(pmode==='rec'){const c=k=>pstate.filter(x=>x.s===k),off=[...c('worked'),...c('rest')].sort((a,b)=>a.ready-b.ready),n=c('ready').length;
     const lastT=Math.max(0,...off.map(x=>x.ready));
-    return {h:off.length?`${n} of ${PARTS.length} muscles ready`:'Every muscle is ready',s:off.length?`${off.length>3?'All':listOf(off.map((x,i)=>i?lowr(x.n):x.n))} likely ready by ${wday(lastT)} ${part(lastT)}.`:pstate.some(x=>x.last)?'No muscle has needed rest for the last day or more.':'No sets in the last four weeks.',c}}
+    if(pah){const b=stateAt(nowNo()),N=pstate.filter(x=>x.s==='ready'&&b[x.j].s!=='ready');return {h:off.length?`${n} of ${PARTS.length} muscles ready`:'Every muscle is ready',s:N.length?`Ready by then: ${N.length>3?`${N.length} more muscles`:listOf(N.map((x,i)=>i?lowr(x.n):x.n))}.`:'No change by then.',c}}
+    return {h:off.length?`${n} of ${PARTS.length} muscles ready`:'Every muscle is ready',s:off.length?`${off.length>3?'All':listOf(off.map((x,i)=>i?lowr(x.n):x.n))} likely ready by ${whn(lastT)}.`:pstate.some(x=>x.last)?'No muscle has needed rest for the last day or more.':'No sets in the last four weeks.',c}}
   const t=wo.filter(w=>{const q=stamp(w.date,w.time);return q<=at&&q>at-7}).reduce((s,w)=>s+lines(w).reduce((a,l)=>a+(musOf(l.n).length?l.sets.length:0),0),0),z=pstate.filter(x=>!x.wk);
   return {h:`${t} set${t===1?'':'s'} in 7 days`,s:t?(z.length?`Nothing yet for ${z.length>3?`${z.length} muscles`:listOf(z.map(x=>lowr(x.n)))}.`:'Every muscle had some work.'):'Nothing logged with sets in this week.'}}
+/* the slider runs from now until the last muscle is likely ready. A mark shows where each one gets there */
+let pend=0;
+function timeline(){const el=$('ptime'),now=nowNo(),L=pmode==='rec'&&pday==null?stateAt(now).filter(x=>x.s!=='ready'):[];el.hidden=!L.length;planRow();if(!L.length){pah=0;return}
+  pend=Math.min(78,Math.max(24,3+Math.ceil((Math.max(...L.map(x=>x.ready))-now)*24)));const r=$('prng');r.max=pend;if(pah>pend)pah=pend;r.value=pah;r.style.setProperty('--p',pah/pend);
+  const at=t=>((t-now)*24/pend).toFixed(4),D=[];for(let d=Math.floor(now)+1;(d-now)*24<pend;d++)D.push(d);
+  $('ptick').innerHTML=[...new Set(L.map(x=>at(x.ready)))].map(p=>`<i style="--p:${p}"></i>`).join('');
+  $('pdays').innerHTML='<span style="--p:0">Now</span>'+D.filter(d=>+at(d)>.13&&+at(d)<.93).map(d=>`<span style="--p:${at(d)}">${wday(d,'short')}</span>`).join('');
+  $('prng').setAttribute('aria-valuetext',pah?`${whn(atNow())}`:'Now')}
+/* when the main muscles of the next workout are likely ready */
+function planRow(){const b=$('pplan'),C=nextC,on=pmode==='rec'&&pday==null&&C&&C.L.length;b.hidden=!on;if(!on)return;
+  const now=stateAt(nowNo()),J=[...new Set(C.L.map(x=>PARTS.findIndex(p=>p[2].includes(EX[x.k].mu[0]))).filter(j=>j>=0))],W=J.map(j=>now[j]).filter(x=>x.s!=='ready').sort((a,b)=>b.ready-a.ready),t=W[0]&&W[0].ready;
+  b.innerHTML=`<span><b>Next workout: ${low1(C.title)}</b><small>${!t?'Its main muscles are ready now.':`${W.length>2?`${W.length} of its main muscles`:listOf(W.map((x,i)=>i?lowr(x.n):x.n))} likely ready ${whn(t)}.`}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`}
 function mapCard(){
+  timeline();
   const at=atNow();pstate=stateAt(at);const H=headline(),today=Math.floor(nowNo()),d=pday==null?today:pday;
-  segs('pmode',[['rec','Recovery'],['sets','Sets']],pmode,k=>{pmode=k;mapCard()});
-  $('phead').textContent=H.h;$('psub').textContent=H.s;$('pdate').textContent=d===today?'Today':d===today-1?'Yesterday':fmtDate(dayStr(d),{weekday:'short',year:undefined});$('pnextd').disabled=d>=today;$('pprevd').disabled=d<=Math.floor(stamp(wo[0].date));
+  segs('pmode',[['rec','Recovery'],['sets','Sets']],pmode,k=>{pmode=k;pah=0;mapCard()});
+  $('phead').textContent=H.h;$('psub').textContent=H.s;$('pdate').textContent=pah?`${whn(at)}`:d===today?'Today':d===today-1?'Yesterday':fmtDate(dayStr(d),{weekday:'short',year:undefined});$('pnextd').disabled=d>=today;$('pprevd').disabled=d<=Math.floor(stamp(wo[0].date));
   $('pkey').innerHTML=pmode==='rec'?['ready','rest','worked'].map(k=>`<span><i style="background:${RC[k]}"></i>${RN[k]} <b>${H.c(k).length}</b></span>`).join(''):'<span class="ramp"><em>0</em><i></i><em>10 sets or more</em></span>';
   $('pfig').setAttribute('aria-label',`Front and back of the body. ${H.h}. ${H.s}`);drawMap();
   const O={worked:0,rest:1,ready:2},L=[...pstate].sort((a,b)=>pmode==='rec'?O[a.s]-O[b.s]||b.ready-a.ready||b.wk-a.wk:b.wk-a.wk),show=pall?L:L.slice(0,5);
-  $('plist').innerHTML=show.map(x=>`<button class="wx" data-j="${x.j}"><span><b>${x.n}</b><small>${x.last?`${setTxt(x.last.v)} ${agoText(x.last.t,at)}`:'Not worked in four weeks'}</small></span><span class="end">${pmode==='rec'?`<em class="pst" style="--c:${RC[x.s]}">${x.s==='ready'?'Ready':`${wday(x.ready,'short')} ${part(x.ready)}`}</em>`:`${+x.wk.toFixed(1)}<small> sets</small>`}</span></button>`).join('')+`<button class="more">${pall?'Show fewer':`All ${PARTS.length} muscles`}</button>`;
+  $('plist').innerHTML=show.map(x=>`<button class="wx" data-j="${x.j}"><span><b>${x.n}</b><small>${x.last?`${setTxt(x.last.v)} ${agoText(x.last.t,pah?nowNo():at)}`:'Not worked in four weeks'}</small></span><span class="end">${pmode==='rec'?`<em class="pst" style="--c:${RC[x.s]}">${x.s==='ready'?'Ready':`${whn(x.ready,'short')}`}</em>`:`${+x.wk.toFixed(1)}<small> sets</small>`}</span></button>`).join('')+`<button class="more">${pall?'Show fewer':`All ${PARTS.length} muscles`}</button>`;
   $('plist').querySelectorAll('.wx').forEach(b=>b.onclick=()=>muscleInfo(+b.dataset.j));$('plist').querySelector('.more').onclick=()=>{pall=!pall;mapCard()};
 }
 /* ---- every muscle in 3D. The structures of the model and the parts of PARTS whose sets they are counted with ---- */
 const ANAT=[[/^pectoralis/,'Chest'],[/^deltoid_a/,'Front shoulders'],[/^deltoid_l/,'Side shoulders'],[/^deltoid_p/,'Rear shoulders'],[/^(biceps_brachii|brachialis$)/,'Biceps'],[/^triceps/,'Triceps'],[/^(brachioradialis|pronator|supinator|palmaris|(flexor|extensor)_carpi|flexor_digitorum_(super|prof)|flexor_pollicis|extensor_digitorum$|thumb_ext)/,'Forearms'],
   [/^(trapezius|rhomboids|teres_major)/,'Upper back'],[/^latissimus/,'Lats'],[/^(erector_spinae|deep_spinal)/,'Lower back'],[/^rectus_abdominis/,'Abs'],[/^(external|internal)_oblique/,'Obliques'],[/^(gluteus|tensor_fasciae)/,'Glutes'],[/^(vastus|rectus_femoris)/,'Quads'],[/^(biceps_femoris|semitend|semimemb)/,'Hamstrings'],[/^(adductor_(longus|brevis|magnus)|gracilis|pectineus)/,'Inner thighs'],[/^(gastrocnemius|soleus)/,'Calves']];
 const partOf=b=>{const m=ANAT.find(([r])=>r.test(b));return m?PARTS.findIndex(p=>p[0]===m[1]):-1};
-let AN=null,anDeep=false,anSel=null;
+/* the layers of the 3D figure: name, what is in it */
+const LAY=[['Surface','The muscles you can see and feel under the skin.'],['Middle','Under the surface: the rotator cuff, rhomboids, spine muscles, gluteus medius, soleus.'],['Deep','Close to the bone: psoas, deepest abdominal muscle, gluteus minimus, the small muscles along the spine.'],['Bones','All muscles are off. Tap a bone for its name.']];
+let AN=null,anT=0,anSel=null,anGo=0;
+function peel(t,go){if(!go)anGo++;anT=t;const r=$('anrng');r.value=t;r.style.setProperty('--p',t/3);const n=Math.min(3,Math.floor(t+.45));r.setAttribute('aria-valuetext',LAY[n][0]);$('anlay').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+  if(AN){AN.layer(t);if(anSel&&AN.gone(anSel)){anSel=null;AN.select(null)}}if(!anSel)anInfo()}
+/* a tap on a name takes the layers off one after the other */
+function peelTo(t){const me=++anGo,a=anT,ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:520*Math.abs(t-a),t0=performance.now();const step=now=>{if(me!==anGo)return;const u=ms?Math.min(1,Math.max(0,now-t0)/ms):1,e=u<.5?2*u*u:1-(2-2*u)**2/2;peel(+(a+(t-a)*e).toFixed(3),1);if(u<1)requestAnimationFrame(step)};ms?requestAnimationFrame(step):step(t0)}
 /* exercises that lead with this part, the ones in the log first, then those where it helps */
 function movesFor(j){const M=PARTS[j][2],L=Object.keys(EX).filter(k=>EX[k].mu.some(m=>M.includes(m))),lead=k=>M.includes(EX[k].mu[0]),seen=k=>{const p=past(k);return p[0]?p[0].date:''};
   return L.map(k=>({k,lead:lead(k),at:seen(k)})).sort((a,b)=>b.lead-a.lead||(a.at<b.at?1:a.at>b.at?-1:0)).slice(0,4)}
 function anInfo(){
-  const el=$('aninfo'),x=AN&&AN.names.find(n=>n[0]===anSel);if(!x){el.innerHTML='<p class="mut" style="margin:0">Tap a muscle. Drag to turn, pinch to zoom.</p>';return}
+  const el=$('aninfo'),x=AN&&AN.names.find(n=>n[0]===anSel);if(!x){const L=LAY[Math.min(3,Math.floor(anT+.45))];el.innerHTML=`<p style="margin:0 0 4px">${L[1]}</p><p class="mut" style="margin:0">${anT>2.5?'':'Tap a muscle. '}Drag to turn, pinch to zoom.</p>`;return}
   const j=x[3]==='m'?partOf(x[0]):-1,s=j<0?null:pstate[j],L=s?movesFor(j):[],T=x[3]==='m'?STR.filter(t=>t.on.test(x[0])).slice(0,2):[];
-  el.innerHTML=`<h3 data-en>${esc(x[1])}</h3>${x[2]&&x[2]!==x[1]?`<p class="la" lang="la">${esc(x[2])}</p>`:''}`+(s?`<p class="st"><b>${s.n}:</b> ${setTxt(s.wk)} in 7 days. ${RN[s.s]}.${s.s==='ready'?'':` Likely ready ${wday(s.ready)} ${part(s.ready)}.`}</p><h4>Exercises for it</h4><div class="rows">${L.map(m=>`<button class="wx" data-k="${m.k}">${pic(m.k)}<span><b>${EX[m.k].n}</b><small>${m.lead?'Main muscle':'Helps'}${m.at?`. Last done ${shortDate(m.at)}`:''}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>`).join('')}</div>${strBox(T)}<button class="lnk" id="anlog">Last four weeks</button>`
+  el.innerHTML=`<h3 data-en>${esc(x[1])}</h3>${x[2]&&x[2]!==x[1]?`<p class="la" lang="la">${esc(x[2])}</p>`:''}`+(s?`<p class="st"><b>${s.n}:</b> ${setTxt(s.wk)} in 7 days. ${RN[s.s]}.${s.s==='ready'?'':` Likely ready ${whn(s.ready)}.`}</p><h4>Exercises for it</h4><div class="rows">${L.map(m=>`<button class="wx" data-k="${m.k}">${pic(m.k)}<span><b>${EX[m.k].n}</b><small>${m.lead?'Main muscle':'Helps'}${m.at?`. Last done ${shortDate(m.at)}`:''}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>`).join('')}</div>${strBox(T)}<button class="lnk" id="anlog">Last four weeks</button>`
     :x[3]==='m'?`<p class="st mut">Sets are not counted for this one.</p>${strBox(T)}`:'');
   el.querySelectorAll('.wx').forEach(b=>b.onclick=()=>b.dataset.t?openStr(b.dataset.t):openEx({k:b.dataset.k},null));if(s)$('anlog').onclick=()=>muscleInfo(j)}
 function anDraw(){
-  segs('anlay',[['top','Surface'],['deep','Deep']],anDeep?'deep':'top',k=>{anDeep=k==='deep';const x=AN&&AN.names.find(n=>n[0]===anSel);if(anDeep&&x&&x[4])anSel=null;anDraw()});
+  if(!$('anlay').children.length){$('anlay').innerHTML=LAY.map((l,i)=>`<button data-l="${i}" style="--p:${(i/3).toFixed(4)}" aria-pressed="false">${l[0]}</button>`).join('');$('anlay').querySelectorAll('button').forEach(b=>b.onclick=()=>peelTo(+b.dataset.l))}
   $('ankey').innerHTML=pmode==='rec'?['ready','rest','worked'].map(k=>`<span><i style="background:${RC[k]}"></i>${RN[k]}</span>`).join(''):'<span class="ramp"><em>0</em><i></i><em>10 sets or more</em></span>';
-  if(AN){AN.colours(b=>{const j=partOf(b);return j<0?null:toHex(colOf(pstate[j]))});AN.deep(anDeep);AN.select(anSel)}anInfo()}
+  if(AN){AN.colours(b=>{const j=partOf(b);return j<0?null:toHex(colOf(pstate[j]))});AN.select(anSel)}peel(anT);anInfo()}
 const toHex=c=>!c||c[0]==='#'?c:'#'+c.match(/\d+/g).map(v=>(+v).toString(16).padStart(2,'0')).join('');
-async function openAnat(){show($('danat'));anSel=null;$('danatb').scrollTop=0;anDraw();if(AN)return;$('anwait').textContent='Loading the figure';
+async function openAnat(){if(pah){pah=0;mapCard()}show($('danat'));anSel=null;anT=0;$('danatb').scrollTop=0;anDraw();if(AN)return;$('anwait').textContent='Loading the figure';
   try{await script('anatomy.js');await script('anatomy3d.js');if(!AN)AN=Anatomy3D($('anfig'),k=>{anSel=k===anSel?null:k;AN.select(anSel);anInfo()});$('anwait').textContent='';anDraw()}catch(e){$('anwait').textContent='The figure could not load.'}}
 /* calendar */
 const KC=w=>isStr(w)?'#5cdcc2':isHard(w)?'#f7ad72':'#54747f';
@@ -114,8 +137,8 @@ function setsText({n,sets}){
   return tight(a)+mach+(Z.length?`${a?', and ':''}${many(Z.length,a?'more set':'set')}${kgs?` at ${kgs} kg`:a?'':', '+none}, ${un} not logged`:'');
 }
 /* the row that leads to the muscle map: always about now */
-function readyRow(){const a=pday,m=pmode;pday=null;pmode='rec';pstate=stateAt(atNow());const H=headline();pday=a;pmode=m;$('rtitle').textContent=H.h;$('rsub').textContent=H.s}
-function openReady(d){pday=d;pmode='rec';show($('dready'));mapCard();document.querySelector('#dready .db').scrollTop=0}
+function readyRow(){const a=pday,m=pmode,h=pah;pday=null;pah=0;pmode='rec';pstate=stateAt(atNow());const H=headline();pday=a;pmode=m;pah=h;$('rtitle').textContent=H.h;$('rsub').textContent=H.s}
+function openReady(d){pday=d;pah=0;pmode='rec';show($('dready'));mapCard();document.querySelector('#dready .db').scrollTop=0}
 const hm=m=>m>=60?`${Math.floor(m/60)} h ${Math.round(m%60)} min`:`${Math.round(m)} min`;
 function dayInfo(k){const L=wo.filter(w=>w.date===k);
   info(fmtDate(k,{weekday:'long',month:'long',year:undefined}),L.map(w=>{const x=lines(w);return `<h3>${esc(w.type)}</h3><p class="mut">${w.time}, ${hm(w.min)}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<ul class="plain">${x.map(l=>`<li><b>${esc(l.n)}</b><span>${esc(setsText(l))}</span></li>`).join('')}</ul>`:''}`}).join('')+(L.some(w=>lines(w).length)?`<button class="btn ghost big" id="dmapgo" style="width:100%;margin-top:20px">Show on the muscle map</button>`:''));
@@ -188,5 +211,5 @@ async function savePic(){const b=$('ssave');b.disabled=true;const hold='Press an
     else{const blob=await new Promise(ok=>lastPic.toBlob(ok,'image/png'));await dl.save({filename:`fitass-${sart}-${gk}-${dayStr(GP.a)}${{wide:'-landscape',story:swords==='off'?'-phone':'-story'}[sfmt]||''}${swords==='off'?'-no-text':''}.png`,data:blob});$('snote').textContent='Saved.'}
   }catch(e){$('snote').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'Not saved yet. Wait a moment and try again.':`Not saved here. ${hold}`}b.disabled=false}
 function progress(){const on=wo.length>0;$('pempty').hidden=on;['pcard','pbody'].forEach(i=>$(i).hidden=!on);if(!on)return;gallery();calendar();readyRow();strength()}
-{const go=n=>{const t=Math.floor(nowNo()),d=(pday==null?t:pday)+n;pday=d>=t?null:d;mapCard()};$('pprevd').onclick=()=>go(-1);$('pnextd').onclick=()=>go(1);
+{const go=n=>{const t=Math.floor(nowNo()),d=(pday==null?t:pday)+n;pday=d>=t?null:d;pah=0;mapCard()};$('prng').oninput=e=>{pah=+e.target.value;mapCard()};$('pplan').onclick=()=>{$('dready').close();showTab('workout');$('scroll').scrollTop=0};$('anrng').oninput=e=>peel(+e.target.value);$('pprevd').onclick=()=>go(-1);$('pnextd').onclick=()=>go(1);
  $('pfig').onclick=tapMap;$('phow').onclick=mapHow;$('goanat').onclick=openAnat;$('anz').querySelectorAll('button').forEach(b=>b.onclick=()=>AN&&AN.zoom(+b.dataset.z));$('pshare').onclick=()=>openShare(facing());$('pread').onclick=readIt;$('goready').onclick=()=>openReady(null);$('golift').onclick=()=>show($('dlift'));$('gal').addEventListener('scroll',readOut,{passive:true});$('gprev').onclick=()=>{gi++;gallery()};$('gnext').onclick=()=>{gi--;gallery()};$('ssave').onclick=savePic}

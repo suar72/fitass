@@ -178,8 +178,18 @@ with sync_playwright() as p:
     assert chest and chest.startswith('pectoralis_major'), f'the chest should be under the finger, not {chest}'
     page.mouse.click(box[0] + box[2] * .45, box[1] + box[3] * .26); page.wait_for_timeout(200)
     assert page.evaluate("anSel") == chest and page.evaluate("document.querySelectorAll('#aninfo .wx').length") > 1, 'a tap should show the muscle and its exercises'
-    page.evaluate("document.querySelector('#anlay [data-k=deep]').click()")
+    page.evaluate("peel(1)")
     assert page.evaluate("[anSel,AN.at(%f,%f)]" % (box[0] + box[2] * .45, box[1] + box[3] * .26))[1] != chest, 'the deep view should take the chest off'
+    # every muscle has a layer and goes at its own, and only bones stay at the end
+    assert page.evaluate("[0,1,2].every(l=>AN.lay.some(x=>x===l))&&AN.names.every((x,i)=>(x[3]==='m')===(AN.lay[i]<3)||'cs'.includes(x[3]))"), 'every muscle should be in a layer'
+    page.evaluate("document.querySelector('#anlay [data-l=\"3\"]').click()"); page.wait_for_function("anT===3", timeout=5000)
+    assert page.evaluate("([x,y,w,h])=>{const k=AN.at(x+w*.5,y+h*.26);return AN.names.find(n=>n[0]===k)[3]}", box) != 'm', 'the last layer should show bones only'
+    # looking ahead: more muscles are ready later, all at the end, and it does not leak into the row on the tab
+    page.evaluate("$('danat').close();openReady(null)")
+    if page.evaluate("!$('ptime').hidden"):
+        n = page.evaluate("[0,.5,1].map(f=>{const r=$('prng');r.value=Math.round(r.max*f);r.oninput({target:r});return pstate.filter(x=>x.s==='ready').length})")
+        assert n == sorted(n) and n[2] == page.evaluate("PARTS.length"), f'recovery should only go forward: {n}'
+        assert page.evaluate("(()=>{const a=$('rtitle').textContent;readyRow();return a===$('rtitle').textContent&&pah>0})()"), 'the row on the tab is about now'
     page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
 
     # stretches: every one has a pose, muscles that light up and a part of the list, and switching fast does not break the figure

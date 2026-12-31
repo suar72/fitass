@@ -267,7 +267,7 @@ function openMuscle(k){
 }
 
 /* ---- Workout tab: today's program and templates by goal. It plans only: training is logged in his own app ---- */
-let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{},cu:{},own:[]},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed','cu'])if(!W[k]||typeof W[k]!=='object')W[k]={};if(!Array.isArray(W.own))W.own=[];
+let nextC=null;let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{},cu:{},own:[]},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed','cu'])if(!W[k]||typeof W[k]!=='object')W[k]={};if(!Array.isArray(W.own))W.own=[];
 const keepW=()=>{store.set('evolt-plan-v1',W);Sync.mark()},GR=[['push','Push'],['pull','Pull'],['legs','Legs'],['upper','Upper body'],['lower','Lower body'],['full','Full body'],['core','Core']],TP=[['machine','Machines'],['free','Free weights'],['home','Home']],NM=Object.fromEntries(GR);
 const GT={push:'Chest, shoulders and triceps',pull:'Back, rear shoulders and biceps',legs:'Thighs, glutes and calves',upper:'Chest, back, shoulders and arms',lower:'Legs with some trunk work',full:'One main move for each big muscle',core:'Abs and trunk'};
 const PL=[['ul','Upper, lower'],['ppl','Push, pull, legs'],['full','Full body']],ORDER=Object.keys(EX),KIND={m:'Machine',p:'Machine',b:'Barbell',e:'EZ bar',d1:'Dumbbell',d2:'Dumbbells',w:'Body weight'};
@@ -501,7 +501,7 @@ function workout(){
   segs('wmin',C.short?MIN.slice(0,2).concat([['30','30 min']]):MIN,String(C.at),setMin);const fixed=C.kit&&!/^o:ez/.test(C.id)||C.own;$('wfit').hidden=!!(C.own&&!C.own.L.length);$('wtype').hidden=!!fixed;if(!fixed)segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout()});if(W.t!=='home')W.gym=W.t;
   /* the standing workout is the same in both places, but at home it uses the weights that are there */
   if(sitNow()==='stand'){$('wtype').hidden=false;segs('wtype',[['gym','At the gym'],['home','At home']],W.t==='home'?'home':'gym',k=>{W.t=k==='home'?'home':W.gym||'machine';keepW();workout()})}kitRow();
-  const first=C.L[0],E=editing===C.key;if(!E)editing='';$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').hidden=!first||E;$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);$('wrestd').hidden=!first||E;if(E)$('wstr').hidden=true;else strRow();
+  nextC=C;const first=C.L[0],E=editing===C.key;if(!E)editing='';$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').hidden=!first||E;$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);$('wrestd').hidden=!first||E;if(E)$('wstr').hidden=true;else strRow();
   $('wedit').textContent=E?'Done':'Edit';$('wedit').setAttribute('aria-pressed',String(E));$('wedit').onclick=()=>{editing=E?'':C.key;workout()};
   const warm=warmers(C);let at=0;const line=(x,two)=>{const t=shownW(x.k,C.scheme),i=at++;return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t,x.s)}${two?'':`, rest ${mins(x.rest)}`}</small>${warm.has(x.k)?`<small class="warm"><i>Warm-up${C.scheme==='heavy'?'':' if you like'}:</i> <i>${warmText(x.k,C.scheme)}</i></small>`:''}</span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`};
   $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Superset</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes</button></li>':'');

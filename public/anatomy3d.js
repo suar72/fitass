@@ -1,5 +1,5 @@
 /* The muscles one by one, in 3D (ANATOMY, made by tools/anatomy/make.py from human-muscle-rig). Plain WebGL, drawn only when something changes.
-   Anatomy3D(host, onpick) gives {names, colours(base => '#rrggbb' or null), deep(bool), select(base or null), zoom(times), turn(angle), stretch(name, still) and stop()}. stretch() bends the figure and needs STRETCHRIG (stretches.js) */
+   Anatomy3D(host, onpick) gives {names, colours(base => '#rrggbb' or null), layer(0 to 3: muscles lift off and go, surface first), gone(base), select(base or null), zoom(times), turn(angle), stretch(name, still) and stop()}. stretch() bends the figure and needs STRETCHRIG (stretches.js) */
 window.Anatomy3D=function(host,onpick){
   const D=window.ANATOMY,cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');host.prepend(cv);
   const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});if(!gl){cv.remove();throw new Error('no webgl')}
@@ -8,16 +8,25 @@ window.Anatomy3D=function(host,onpick){
   const twin=new Int32Array(D.n).fill(-1);let n=D.n;for(let i=0;i<D.n;i++)if(names[S0[i]][5])twin[i]=n++;
   const pos=new Float32Array((n+700)*3),nor=new Float32Array((n+700)*3),id=new Uint8Array(n+700),ao=new Uint8Array((n+700)*2);
   for(let i=0;i<D.n;i++)for(const j of [i,twin[i]]){if(j<0)continue;pos[j*3]=P0[i*3]*(j===i?1:-1);pos[j*3+1]=P0[i*3+1];pos[j*3+2]=P0[i*3+2];id[j]=S0[i];ao[j*2]=A0[i*2];ao[j*2+1]=A0[i*2+1]}
+  /* layers: 0 surface, 1 middle, 2 deep, 3 bones. Our own grouping. A muscle leaves away from its bone, or from the spine on the trunk */
+  const DEEP=/^(transversus_abdominis|quadratus_lumborum|deep_spinal|intercostals|scalenes|semispinalis|infrahyoid|subscapularis|coracobrachialis|supinator|pronator_quadratus|flexor_digitorum_profundus|flexor_pollicis|adductor_pollicis|interossei|gluteus_minimus|deep_hip|iliacus|psoas|pelvic_floor|adductor_brevis|vastus_intermedius|popliteus|tibialis_posterior|flexor_digitorum_longus|flexor_hallucis|adductor_hallucis|quadratus_plantae|long_plantar)/,
+    lay=names.map(x=>x[4]?0:x[3]==='b'||/^(patellar_lig|larynx)/.test(x[0])?3:DEEP.test(x[0])?2:1),f0=D.scale/32767,sum=names.map(()=>[0,0,0,0]),B=[];
+  for(let i=0;i<D.n;i++){const s=S0[i],p=[P0[i*3]*f0,P0[i*3+1]*f0,P0[i*3+2]*f0];p.forEach((v,k)=>sum[s][k]+=v);sum[s][3]++;if(/^(humerus|radius|ulna|femur|tibia|fibula|hand_b|foot_b)/.test(names[s][0]))B.push(p)}
+  const way=names.map((x,i)=>{if(lay[i]===3||x[0]==='head')return [0,0,0];const [X,Y,Z]=sum[i].slice(0,3).map(v=>v/sum[i][3]);let a=0,b=0,w=0;if(X<-.13||Y<-.03){for(const q of B){const g=Math.exp(-((q[0]-X)**2+(q[1]-Y)**2+(q[2]-Z)**2)/.0072);a+=q[0]*g;b+=q[2]*g;w+=g}a/=w;b/=w}else b=.07;
+    let dx=X-a,dz=Z-b;if(dx>0)dx*=.25;const l=Math.hypot(dx,dz)||1;return [dx/l,0,dz/l]});
   const body=n;n+=700;   // room for a wall, a door frame or a roller
-  const all=[],under=[];for(let t=0;t<I0.length;t+=3){const [a,b,c]=[I0[t],I0[t+1],I0[t+2]],x=names[S0[a]],T=[a,b,c];if(x[5])T.push(twin[a],twin[c],twin[b]);all.push(...T);if(!x[4])under.push(...T)}
+  const all=[];for(let t=0;t<I0.length;t+=3){const [a,b,c]=[I0[t],I0[t+1],I0[t+2]],x=names[S0[a]],T=[a,b,c];if(x[5])T.push(twin[a],twin[c],twin[b]);all.push(...T)}
   for(let t=0;t<all.length;t+=3){const [a,b,c]=[all[t]*3,all[t+1]*3,all[t+2]*3],ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of [a,b,c]){nor[k]+=x;nor[k+1]+=y;nor[k+2]+=z}}
   const buf=new ArrayBuffer(n*12),Sh=new Int16Array(buf),By=new Int8Array(buf),Ub=new Uint8Array(buf);   // position 6, normal 3, structure 1, light 2
   for(let i=0;i<n;i++){const l=127/(Math.hypot(nor[i*3],nor[i*3+1],nor[i*3+2])||1);for(let k=0;k<3;k++){Sh[i*6+k]=pos[i*3+k];By[i*12+6+k]=nor[i*3+k]*l}Ub[i*12+9]=id[i];Ub[i*12+10]=ao[i*2];Ub[i*12+11]=ao[i*2+1]}
-  const VS=`attribute vec3 p,n;attribute float s;attribute vec2 a;uniform vec2 rot,size,mid;uniform float unit;varying vec3 N;varying vec2 A;varying float S;
-void main(){mat2 m=mat2(rot.x,rot.y,-rot.y,rot.x);vec3 q=p*unit;q.xz=m*q.xz;N=n;N.xz=m*n.xz;A=a;S=s;float z=1.-q.z*.3;gl_Position=vec4((q.x-mid.x*z)/size.x,(q.y-mid.y*z)/size.y,-q.z*.8*z,z);}`;
-  const FS=`precision highp float;varying vec3 N;varying vec2 A;varying float S;uniform sampler2D pal;uniform float pick,deep;
-void main(){if(pick>.5){gl_FragColor=vec4((S*255.+1.)/255.,0.,0.,1.);return;}
-vec4 c=texture2D(pal,vec2((S*255.+.5)/256.,.5));vec3 n=normalize(N);float l=mix(A.x,A.y,deep);l=smoothstep(.0,.92,l);
+  const off=new Int8Array(n*4);for(let i=0;i<body;i++){const s=id[i],m=pos[i*3]>0&&names[s][5]?-1:1,w=way[s];off[i*4]=w[0]*127*m;off[i*4+1]=0;off[i*4+2]=w[2]*127;off[i*4+3]=lay[s]*40}for(let i=body;i<n;i++)off[i*4+3]=120;
+  const VS=`attribute vec4 o;uniform float peel;varying float G;attribute vec3 p,n;attribute float s;attribute vec2 a;uniform vec2 rot,size,mid;uniform float unit;varying vec3 N;varying vec2 A;varying float S;
+void main(){mat2 m=mat2(rot.x,rot.y,-rot.y,rot.x);float u=clamp(peel-floor(o.w*127./40.+.5),0.,1.);G=smoothstep(.5,1.,u);vec3 q=p*unit+o.xyz*.16*u*(2.-u)*.858;if(o.w>.9)G=0.;q.xz=m*q.xz;N=n;N.xz=m*n.xz;A=a;S=s;float z=1.-q.z*.3;gl_Position=vec4((q.x-mid.x*z)/size.x,(q.y-mid.y*z)/size.y,-q.z*.8*z,z);}`;
+  const FS=`precision highp float;varying vec3 N;varying vec2 A;varying float S;uniform sampler2D pal;uniform float pick,deep;varying float G;
+float bay(vec2 c){vec2 a=mod(c,2.),b=mod(floor(c*.5),2.);return (4.*mod(3.*a.x+2.*a.y,4.)+mod(3.*b.x+2.*b.y,4.)+.5)/16.;}
+void main(){if(G>(pick>.5?.5:bay(floor(gl_FragCoord.xy))))discard;
+if(pick>.5){gl_FragColor=vec4((S*255.+1.)/255.,0.,0.,1.);return;}
+vec4 c=texture2D(pal,vec2((S*255.+.5)/256.,.5));vec3 n=normalize(N);float l=mix(A.x,A.y,min(deep,1.));l=smoothstep(.0,.92,l);l=mix(l,1.,.4*clamp(deep-1.,0.,1.));
 float d=clamp((dot(n,normalize(vec3(-.4,.5,.77)))+.25)/1.25,0.,1.),r=clamp(1.-n.z,0.,1.),h=pow(max(dot(n,normalize(vec3(-.25,.38,.89))),.0001),22.);
 vec3 k=c.rgb*(.10+.98*d)*(.22+.78*l)+vec3(.30,.62,.60)*pow(max(r,.0001),3.)*.26*l+vec3(.75,1.,.95)*h*.09*l;
 gl_FragColor=vec4(mix(vec3(.050,.095,.110),k,c.a),1.);}`;
@@ -25,15 +34,16 @@ gl_FragColor=vec4(mix(vec3(.050,.095,.110),k,c.a),1.);}`;
   gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link');gl.useProgram(prog);
   const put=(t,d)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};const vb=put(gl.ARRAY_BUFFER,buf);
   for(const [k,c,t,z,o] of [['p',3,gl.SHORT,true,0],['n',3,gl.BYTE,true,6],['s',1,gl.UNSIGNED_BYTE,true,9],['a',2,gl.UNSIGNED_BYTE,true,10]]){const a=gl.getAttribLocation(prog,k);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,c,t,z,12,o)}
-  const IB=[all,under].map(L=>[put(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(L)),L.length]),u={};['rot','size','mid','pal','pick','deep','unit'].forEach(k=>u[k]=gl.getUniformLocation(prog,k));
+  put(gl.ARRAY_BUFFER,off);{const a=gl.getAttribLocation(prog,'o');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.BYTE,true,4,0)}
+  const IB=[put(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(all)),all.length],u={};['peel','rot','size','mid','pal','pick','deep','unit'].forEach(k=>u[k]=gl.getUniformLocation(prog,k));
   const pal=new Uint8Array(1024);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
   gl.enable(gl.DEPTH_TEST);
-  let rot=0,zoom=1,mx=0,my=0,deep=0,sel=null,raf=0,colour=()=>null,shown=[1,1],unit=1,fit=[1.1,.5],prop=null;
+  let rot=0,zoom=1,mx=0,my=0,peel=0,sel=null,raf=0,colour=()=>null,shown=[1,1],unit=1,fit=[1.1,.5],prop=null;
   function paint(){names.forEach((x,i)=>{const v=parseInt((/[mc]/.test(x[3])&&colour(x[0])||{m:'#47666f',b:'#7e9598',c:'#5d7b80',s:'#3d5963'}[x[3]]).slice(1),16),on=sel===x[0];pal.set([v>>16,v>>8&255,v&255].map(c=>on?Math.round(c+(255-c)*.34):c),i*4);pal[i*4+3]=sel===null||on?255:112});
     pal.set([38,60,67,255],1016);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,pal)}
   function scene(pick){const w=cv.width,h=cv.height,s=Math.max(fit[0],fit[1]*h/w)/zoom;shown=[s*w/h,s];gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.uniform2f(u.rot,Math.cos(rot),Math.sin(rot));gl.uniform2f(u.size,...shown);gl.uniform2f(u.mid,mx,my);gl.uniform1f(u.pick,pick?1:0);gl.uniform1f(u.deep,deep);gl.uniform1i(u.pal,0);gl.uniform1f(u.unit,unit);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,IB[deep][0]);gl.drawElements(gl.TRIANGLES,IB[deep][1],gl.UNSIGNED_SHORT,0);
+    gl.uniform2f(u.rot,Math.cos(rot),Math.sin(rot));gl.uniform2f(u.size,...shown);gl.uniform2f(u.mid,mx,my);gl.uniform1f(u.pick,pick?1:0);gl.uniform1f(u.deep,peel);gl.uniform1f(u.peel,peel);gl.uniform1i(u.pal,0);gl.uniform1f(u.unit,unit);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,IB[0]);gl.drawElements(gl.TRIANGLES,IB[1],gl.UNSIGNED_SHORT,0);
     if(prop&&!pick){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,prop[0]);gl.drawElements(gl.TRIANGLES,prop[1],gl.UNSIGNED_SHORT,0)}}
   const draw=()=>{raf=0;if(cv.width&&cv.height)scene(false)},ask=()=>{if(!raf)raf=requestAnimationFrame(draw)};
   /* what is under this point: each structure is drawn in a colour of its own, and the nearest one to the finger wins */
@@ -86,5 +96,5 @@ gl_FragColor=vec4(mix(vec3(.050,.095,.110),k,c.a),1.);}`;
     if(still||F.length<2||calm()){write();ask();return}
     const t0=performance.now(),step=now=>{if(me!==play)return;let t=Math.max(0,now-t0)/1000/P.s;if(P.loop)t%=1;else t=Math.min(1,t);const x=t*(F.length-1),i=Math.min(F.length-2,Math.floor(x));bend(F[i],F[i+1],x-i);write();ask();if(P.loop||t<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
   keepIn();paint();size();
-  return {names,at,colours(f){colour=f;paint();ask()},deep(b){deep=b?1:0;ask()},select(k){sel=k;paint();ask()},zoom(k){zoomTo(zoom*k)},turn(r){rot=r;ask()},stretch,stop,faces:()=>names.filter(x=>!deep||!x[4]).length};
+  return {names,at,colours(f){colour=f;paint();ask()},layer(t){peel=t;ask()},gone:k=>{const i=names.findIndex(x=>x[0]===k);return i>=0&&lay[i]<3&&peel-lay[i]>.75},lay,select(k){sel=k;paint();ask()},zoom(k){zoomTo(zoom*k)},turn(r){rot=r;ask()},stretch,stop};
 };
