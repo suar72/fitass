@@ -4,7 +4,7 @@ A body composition dashboard and workout planner. It reads Evolt 360 scans and a
 
 ![Overview, Body, Workout and Progress on a phone](docs/phones.webp)
 
-![Choosing a workout, an exercise, how to get its starting position right, and the app in Thai](docs/details.webp)
+![Choosing a workout, an exercise, how to hold the equipment, and the app in Thai](docs/details.webp)
 
 ![Overview on a computer](docs/desktop.webp)
 

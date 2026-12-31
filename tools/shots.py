@@ -14,7 +14,7 @@ PHONE = [
     ('overview', "showTab('overview')", 2500), ('body', "showTab('body-map')", 2500), ('workout', "showTab('workout')", 2000), ('progress', "showTab('progress')", 9000),
     ('choose', "showTab('workout');$('wchange').click();$('wshelf').querySelector('[data-k=sit]').click();$('wrows').querySelector('[data-v=stand]').click();$('wshelf').querySelector('[data-k=part]').click();$('wrows').querySelector('[data-v=\"g:core\"]').click();$('wshelf').querySelector('[data-k=sit]').click()", 1200),
     ('exercise', "openEx({k:'deadlift'},null)", 2500),
-    ('position', "setTimeout(()=>{const t=document.querySelector('#dexb .ptile');t.click();$('dexb').scrollTop+=document.querySelector('#dexb .ph').getBoundingClientRect().top-158},400);openEx({k:'deadlift'},null)", 2500),
+    ('position', "setTimeout(()=>{const t=document.querySelector('#dexb .ptile img.hand').closest('.ptile');t.click();$('dexb').scrollTop+=document.querySelector('#dexb .ph').getBoundingClientRect().top-158},400);openEx({k:'row'},null)", 2500),
     ('thai', TH + "showTab('workout')", 2000)]
 # the same space on every side, and between the phones
 PAGE = """<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;margin:0}html,body{width:max-content;height:max-content}body{background:radial-gradient(120%% 90%% at 50%% 0,#17343a,#0c161a 70%%);padding:56px;display:flex;gap:56px}
