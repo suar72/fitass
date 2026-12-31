@@ -243,6 +243,9 @@ with sync_playwright() as p:
     # the bar of squats and deadlifts goes straight over the middle of the foot
     bar = subprocess.run(['node', 'tools/barpath.js', '--check'], capture_output=True, text=True, cwd=_p.Path(__file__).resolve().parent.parent)
     assert not bar.returncode, 'the bar strays: ' + bar.stdout + bar.stderr
+    # presses end with straight arms, the leg press stops at about 90 degrees, and nothing jumps
+    form = subprocess.run(['node', 'tools/form.js', '--check'], capture_output=True, text=True, cwd=_p.Path(__file__).resolve().parent.parent)
+    assert not form.returncode, form.stdout + form.stderr
     # no animation bends a wrist further than a real one goes
     bad = subprocess.run(['node', 'tools/wrists.js', '--check'], capture_output=True, text=True, cwd=_p.Path(__file__).resolve().parent.parent)
     assert not bad.returncode and not bad.stdout.strip(), f'wrists: {bad.stdout}{bad.stderr[-300:]}'

@@ -8,5 +8,6 @@
 - The Workout tab makes the programme only. It does not log workouts.
 - Exercise advice needs a real source. Do not invent any.
 - After replacing a squat or deadlift clip, run `node tools/barpath.js`, then `node tools/wrists.js --check`.
+- After replacing any other clip, run `node tools/form.js` (straight arms at the end of presses, leg press depth) and `node tools/form.js --check`.
 - Keep the credits and `public/moves/LICENSES.txt`.
 - After changing Thai in `data/th/`, run `tools/thai_breaks.py` (needs `iapp-ai[nlp]`) and fix wrong breaks in `WORDS` in `src/lang.js`. If the split is right, add it to `data/th-breaks-ok.txt`. The tab bar, workout names and exercise names stay in English.
