@@ -14,6 +14,28 @@ interface Joint {
   origin: Vector3
 }
 
+/** How far the rounding of a shoulder reaches, in rings of points, and how smooth the shape below it is. */
+const RINGS = 6
+const PASSES = 10
+
+interface Shoulder {
+  upper: number
+  chest: number
+  at: Uint16Array
+  from: Uint32Array
+  near: Uint16Array
+  first: Uint16Array
+  index: Int32Array
+  amount: Float32Array
+  detail: Float32Array
+  work: Float32Array
+  other: Float32Array
+  down: number
+  /** how far each point stands out from its neighbours in the rest pose */
+  calm: Float32Array
+  fans?: number[][]
+}
+
 interface Path {
   samples: Float32Array
   keys: number
@@ -122,6 +144,7 @@ export class Skin {
   private readonly rest: Float32Array
   private readonly real: Float64Array
   private readonly dual: Float64Array
+  private readonly shoulders: Shoulder[] = []
 
   constructor(
     readonly clip: Asset<ClipHeader>,
@@ -197,6 +220,7 @@ export class Skin {
     this.indices = new Uint16Array(source.length)
     order.forEach((f, i) => this.indices.set(source.subarray(3 * f, 3 * f + 3), 3 * i))
     this.triangles = this.indices.map((i) => this.weld[i])
+    for (const s of ['L', 'R']) this.shoulders.push(this.shoulder(names, s))
   }
 
   /** Forms this clip can show besides "good". */
@@ -272,6 +296,7 @@ export class Skin {
     }
     this.turn()
     this.bend()
+    for (const s of this.shoulders) this.round(s)
     this.shade()
   }
 
@@ -378,6 +403,118 @@ export class Skin {
     }
   }
 
+  /** The skin around one shoulder: its points, their neighbours, and the detail that lies on the smooth shape below. */
+  private shoulder(names: string[], side: string): Shoulder {
+    const { spans, bones, bind, rest, triangles } = this
+    const upper = names.indexOf('upper' + side), n = spans.length
+    const share = new Float32Array(n), near: Set<number>[] = Array.from({ length: n }, () => new Set())
+    for (let i = 0, c = 0; i < n; i++) for (let j = 0; j < spans[i]; j++, c++) if (bones[c] === upper) share[i] += bind[4 * c + 3]
+    for (let i = 0; i < triangles.length; i += 3) for (let k = 0; k < 3; k++) {
+      const a = triangles[i + k], b = triangles[i + ((k + 1) % 3)]
+      if (a !== b) { near[a].add(b); near[b].add(a) }
+    }
+    // from the edge of the arm's pull, some rings further into the chest and into the arm
+    const mine = names.map((x) => x === 'upper' + side || !/^(upper|fore|grip|head)/.test(x))
+    const pure = new Uint8Array(n).fill(1)
+    for (let i = 0, c = 0; i < n; i++) for (let j = 0; j < spans[i]; j++, c++) if (!mine[bones[c]] && bind[4 * c + 3] > 0.3) pure[i] = 0
+    let full = new Float32Array(n)
+    for (let i = 0; i < n; i++) full[i] = share[i] > 0.02 && share[i] < 0.98 ? 1 : 0
+    for (let ring = 0; ring < RINGS; ring++) {
+      const next = full.slice()
+      for (let i = 0; i < n; i++) if (pure[i]) for (const j of near[i]) next[i] = Math.max(next[i], full[j] - 1 / RINGS)
+      full = next
+    }
+    const at: number[] = [], index = new Int32Array(n).fill(-1)
+    for (let i = 0; i < n; i++) if (full[i] > 0 && near[i].size > 2) { index[i] = at.length; at.push(i) }
+    const list: number[] = [], from = [0], first: number[] = []
+    for (const i of at) { for (const j of near[i]) list.push(j); from.push(list.length); first.push([...near[i]][0]) }
+    const out: Shoulder = {
+      upper, chest: names.indexOf('chest'), at: Uint16Array.from(at), from: Uint32Array.from(from), near: Uint16Array.from(list), first: Uint16Array.from(first), index,
+      amount: Float32Array.from(at, (i) => { const t = full[i]; return t * t * (3 - 2 * t) }), detail: new Float32Array(at.length * 3), work: new Float32Array(n * 3), other: new Float32Array(at.length * 3), down: side === 'L' ? -1 : 1,
+      calm: Float32Array.from(at, (i) => { va.set(0, 0, 0); for (const j of near[i]) va.add(vb.fromArray(rest, 3 * j)); return va.multiplyScalar(1 / near[i].size).sub(vb.fromArray(rest, 3 * i)).length() }),
+    }
+    this.smooth(out, rest)
+    for (let v = 0; v < at.length; v++) {
+      this.frame(out, v)
+      const i = 3 * at[v]
+      vb.set(rest[i] - out.work[i], rest[i + 1] - out.work[i + 1], rest[i + 2] - out.work[i + 2])
+      out.detail[3 * v] = vb.dot(fx); out.detail[3 * v + 1] = vb.dot(fy); out.detail[3 * v + 2] = vb.dot(fz)
+    }
+    return out
+  }
+
+  private smooth(s: Shoulder, p: Float32Array) {
+    const { at, from, near, work, other } = s
+    work.set(p)
+    for (let pass = 0; pass < PASSES; pass++) {
+      for (let v = 0; v < at.length; v++) {
+        let x = 0, y = 0, z = 0
+        const a = from[v], b = from[v + 1]
+        for (let k = a; k < b; k++) { const j = 3 * near[k]; x += work[j]; y += work[j + 1]; z += work[j + 2] }
+        const w = 1 / (b - a)
+        other[3 * v] = x * w; other[3 * v + 1] = y * w; other[3 * v + 2] = z * w
+      }
+      for (let v = 0; v < at.length; v++) { const i = 3 * at[v]; work[i] = other[3 * v]; work[i + 1] = other[3 * v + 1]; work[i + 2] = other[3 * v + 2] }
+    }
+  }
+
+  /** Which way the smooth skin faces at a point. */
+  private frame(s: Shoulder, v: number) {
+    const { work, from, near, at } = s, i = 3 * at[v]
+    fz.set(0, 0, 0)
+    fx.set(work[3 * s.first[v]] - work[i], work[3 * s.first[v] + 1] - work[i + 1], work[3 * s.first[v] + 2] - work[i + 2])
+    // the ring of neighbours is not in order, so the triangles around the point are used
+    const f = this.around(s, v)
+    for (let k = 0; k < f.length; k += 2) {
+      const b = 3 * f[k], c = 3 * f[k + 1]
+      const ux = work[b] - work[i], uy = work[b + 1] - work[i + 1], uz = work[b + 2] - work[i + 2]
+      const wx = work[c] - work[i], wy = work[c + 1] - work[i + 1], wz = work[c + 2] - work[i + 2]
+      fz.x += uy * wz - uz * wy; fz.y += uz * wx - ux * wz; fz.z += ux * wy - uy * wx
+    }
+    fz.normalize()
+    fx.addScaledVector(fz, -fx.dot(fz)).normalize()
+    fy.crossVectors(fz, fx)
+  }
+
+  private around(s: Shoulder, v: number): number[] {
+    if (!s.fans) {
+      const fans: number[][] = Array.from({ length: s.at.length }, () => [])
+      const t = this.triangles
+      for (let i = 0; i < t.length; i += 3) for (let k = 0; k < 3; k++) { const u = s.index[t[i + k]]; if (u >= 0) fans[u].push(t[i + ((k + 1) % 3)], t[i + ((k + 2) % 3)]) }
+      s.fans = fans
+    }
+    return s.fans[v]
+  }
+
+  /** With the arm overhead the skin of the shoulder folds in on itself. Here it is laid over a smooth shape again, more so the higher the arm. */
+  private round(s: Shoulder) {
+    const { now, points } = this
+    // how far the arm is raised from hanging, seen from the chest
+    va.set(s.down * 0.37, -0.93, 0).applyQuaternion(rotation(now, 12 * s.upper, qa)).applyQuaternion(rotation(now, 12 * s.chest, qb).conjugate())
+    const t = Math.max(0, Math.min(1, (va.y + 0.1) / 0.6)), much = t * t * (3 - 2 * t)
+    if (much <= 0) return
+    this.smooth(s, points)
+    for (let v = 0; v < s.at.length; v++) {
+      this.frame(s, v)
+      const i = 3 * s.at[v], d = 3 * v, w = much * s.amount[v]
+      for (let c = 0; c < 3; c++) {
+        const whole = s.work[i + c] + s.detail[d] * fx.getComponent(c) + s.detail[d + 1] * fy.getComponent(c) + s.detail[d + 2] * fz.getComponent(c)
+        s.other[d + c] = points[i + c] + w * (whole - points[i + c])
+      }
+    }
+    for (let v = 0; v < s.at.length; v++) for (let c = 0; c < 3; c++) points[3 * s.at[v] + c] = s.other[3 * v + c]
+    // where the fold was deepest the detail stands up in small points: those are laid flat
+    for (let pass = 0; pass < 3; pass++) for (let v = 0; v < s.at.length; v++) {
+      const i = 3 * s.at[v], a = s.from[v], b = s.from[v + 1]
+      let x = 0, y = 0, z = 0, long = 0
+      for (let k = a; k < b; k++) { const j = 3 * s.near[k]; x += points[j]; y += points[j + 1]; z += points[j + 2] }
+      x = x / (b - a) - points[i]; y = y / (b - a) - points[i + 1]; z = z / (b - a) - points[i + 2]
+      long = Math.hypot(x, y, z)
+      const w = much * s.amount[v] * Math.max(0, Math.min(1, (long - s.calm[v] * 1.3) / (long + 1e-9)))
+      points[i] += w * x; points[i + 1] += w * y; points[i + 2] += w * z
+    }
+  }
+
   private shade() {
     const { points: p, normals: n, triangles } = this
     n.fill(0)
@@ -406,3 +543,6 @@ export class Skin {
 }
 
 const scratch = new Float64Array(12)
+const fx = new Vector3()
+const fy = new Vector3()
+const fz = new Vector3()

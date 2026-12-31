@@ -7,8 +7,10 @@ global.window = {}; require('./player/bend.js'); for (const f of fs.readdirSync(
 const deg = Math.PI / 180, STRAIGHT = 166, unpack = ([s, d]) => Float64Array.from(new Int16Array(Uint8Array.from(Buffer.from(d, 'base64')).buffer), v => v / 32767 * s);
 const pack = a => { let s = 0; for (const v of a) s = Math.max(s, Math.abs(v)); s = s || 1; return [+s.toFixed(6), Buffer.from(Int16Array.from(a, v => Math.round(v / s * 32767)).buffer).toString('base64')] };
 const end = (t, i) => { let d = 0, q = false; for (let k = i; ; k++) { const c = t[k]; if (q) { if (c === '\\') k++; else if (c === '"') q = false } else if (c === '"') q = true; else if (c === '{') d++; else if (c === '}' && !--d) return k + 1 } };
-const ARMS = { 'barbell-overhead-press': 'up', 'dumbbell-seated-overhead-press': 'up', 'standing-dumbbell-overhead-press': 'up', 'arnold-press': 'up', 'dumbbell-bench-press': 'up', 'dumbbell-seated-overhead-tricep-extension': 'up', 'dumbbell-standing-overhead-tricep-extension': 'up',
+const ARMS = { 'barbell-overhead-press': 'up', 'dumbbell-seated-overhead-press': 'up', 'standing-dumbbell-overhead-press': 'up', 'arnold-press': 'up', 'dumbbell-bench-press': 'up', 'dumbbell-thruster': 'up', 'dumbbell-seated-overhead-tricep-extension': 'up', 'dumbbell-standing-overhead-tricep-extension': 'up',
   'parallel-bar-dips': 'body', 'machine-dips': 'machine', 'selectorized-overhead-press-machine': 'machine', 'machine-chest-press': 'machine', 'incline-machine-chest-press': 'machine' };
+/* dumbbells that finish over the shoulders, not over the head: how far apart the hands are at the top, metres. Closer than this the upper arms stand upright beside the head */
+const WIDE = { 'dumbbell-seated-overhead-press': .5, 'standing-dumbbell-overhead-press': .5, 'arnold-press': .5, 'dumbbell-thruster': .5 };
 const CALM = ['pull-ups', 'machine-assisted-pull-up'];
 /* what is measured, and how far it may go */
 const SHORT = { 'machine-leg-press': ['knee', 88, { knees: 88, half: 118 }], 'ez-bar-upright-row': ['elbow over shoulder, cm', -1] };
@@ -30,8 +32,9 @@ function arms(id, how, c) {
   const { K, n, q } = c, e = K.map(elbow), lo = Math.min(...e), hi = Math.max(...e), // all of it comes near the end of the way, where the hands (or the body) are highest
     high = K.map(B => how === 'up' ? B.mid(B.W)[1] : how === 'body' ? B.mid(B.S)[1] : elbow(B)), h0 = Math.min(...high), h1 = Math.max(...high), want = e.map((v, i) => { const p = (high[i] - h0) / (h1 - h0); return v + (STRAIGHT - hi) * (how === 'up' ? p ** 4 : p * p) });
   const wrists = K.map(B => ({ L: B.W('L'), R: B.W('R') })), pole = K.map(B => ({ L: B.sub(B.E('L'), B.S('L')), R: B.sub(B.E('R'), B.S('R')) }));
+  const out = WIDE[id] ? (WIDE[id] - Math.abs(K[high.indexOf(h1)].grip('L')[0] - K[high.indexOf(h1)].grip('R')[0])) / 2 : 0, side = (i, s) => { const from = .35, p = Math.max(0, ((high[i] - h0) / (h1 - h0) - from) / (1 - from)); return (s === 'L' ? -1 : 1) * out * p * p * (3 - 2 * p) };
   let move;   // key, amount -> where each wrist goes, how the hand turns, and what else to change
-  if (how !== 'machine') move = (i, d) => ({ W: s => K[i].add(wrists[i][s], [0, how === 'body' ? -d : d, 0]) });
+  if (how !== 'machine') move = (i, d) => ({ W: s => K[i].add(wrists[i][s], [side(i, s), how === 'body' ? -d : d, 0]) });
   else {
     // everything on a machine has one freedom: the place on its path, here the way the grips have gone. Each number is a smooth curve of it, which is followed a little further
     const half = Math.round(n / 2), g = K.map(B => ({ L: B.grip('L'), R: B.grip('R') })), s = [0], m = K.map(B => B.mid(B.grip)); for (let i = 1; i < n; i++) s.push(s[i - 1] + (i <= half ? 1 : -1) * Math.hypot(m[i][1] - m[i - 1][1], m[i][2] - m[i - 1][2]));
@@ -45,8 +48,11 @@ function arms(id, how, c) {
     move = (i, d) => { const a = at(i, d), T = {}; for (const o of SIDES) { const k = held[o]; if (k < 0) { T[o] = [null, [0, 1, 2].map(j => fG[o][j](s[i] + d) - fG[o][j](s[i]))]; continue } const p0 = [...R.subarray(nr * i + 7 * k, nr * i + 7 * k + 3)], p1 = a.R.slice(7 * k, 7 * k + 3), D = mm(qrot(a.R.slice(7 * k + 3, 7 * k + 7)), tr(qrot([...R.subarray(nr * i + 7 * k + 3, nr * i + 7 * k + 7)]))); T[o] = [D, p0, p1] }
       return { a, H: o => T[o][0], W: o => T[o][0] ? K[i].add(K[i].app(T[o][0], K[i].sub(wrists[i][o], T[o][1])), T[o][2]) : K[i].add(wrists[i][o], T[o][1]) } }
   }
-  const D = K.map((B, i) => { const LU = B.len(pole[i].L), LF = B.len(B.sub(wrists[i].L, B.E('L'))), far = Math.sqrt(LU * LU + LF * LF - 2 * LU * LF * Math.cos(want[i] * deg)), now = d => { const m = move(i, d); return (B.len(B.sub(m.W('L'), B.S('L'))) + B.len(B.sub(m.W('R'), B.S('R')))) / 2 }; let a = 0, b = .2; for (let k = 0; k < 30; k++) { const m = (a + b) / 2; if (now(m) < far) a = m; else b = m } return want[i] - e[i] < .01 ? 0 : a });
-  K.forEach((B, i) => { const m = move(i, D[i]); if (how === 'body') B.shift([0, D[i], 0]); for (const s of SIDES) B.reach(s, how === 'body' ? wrists[i][s] : m.W(s), pole[i][s], m.H && m.H(s) || undefined);
+  const D = K.map((B, i) => { const LU = B.len(pole[i].L), LF = B.len(B.sub(wrists[i].L, B.E('L'))), far = Math.sqrt(LU * LU + LF * LF - 2 * LU * LF * Math.cos(want[i] * deg)), now = d => { const m = move(i, d); return (B.len(B.sub(m.W('L'), B.S('L'))) + B.len(B.sub(m.W('R'), B.S('R')))) / 2 }; let a = 0, b = .2; for (let k = 0; k < 30; k++) { const m = (a + b) / 2; if (now(m) < far) a = m; else b = m } return want[i] - e[i] < .01 && !out ? 0 : a });
+  K.forEach((B, i) => { const m = move(i, D[i]); if (how === 'body') B.shift([0, D[i], 0]); for (const s of SIDES) { const W = how === 'body' ? wrists[i][s] : m.W(s); let P = pole[i][s];
+      // the elbow keeps its side of the line from shoulder to hand when that line turns outwards
+      if (out) { const S = B.S(s), a = B.unit(B.sub(wrists[i][s], S)), b = B.unit(B.sub(W, S)), x = B.cross(a, b); P = B.flat(P, a); if (B.len(x) > 1e-5) P = B.app(B.spin(x, Math.atan2(B.len(x), B.dot(a, b)) / deg), P) }
+      B.reach(s, W, P, m.H && m.H(s) || undefined) }
     if (m.a) { m.a.R.forEach((v, k) => q.Rigid[q.Rigid.length / n * i + k] = v); m.a.P.forEach((v, k) => q.Parts[q.Parts.length / n * i + k] = v) } if (q.Bar && how === 'up') q.Bar[3 * i + 1] += D[i] });
   store(c, K); console.log(id, `elbow ${hi.toFixed(0)} -> ${Math.max(...K.map(elbow)).toFixed(0)}, ${(Math.max(...D) * 100).toFixed(1)} cm further`);
 }
@@ -74,7 +80,7 @@ function shorter(id, [what, most], c) {
 }
 for (const id of [...Object.keys(ARMS), ...Object.keys(SHORT), ...CALM]) {
   if (only.length && !only.includes(id)) continue; const file = path.join(DIR, id + '.js'), text = fs.readFileSync(file, 'utf8'); eval(text); const M = window.MOVES[id], c = load(M, 'good');
-  if (CHECK) { const j = jerk(c), v = ARMS[id] || CALM.includes(id) ? Math.max(...c.K.map(elbow)) : Math.max(...c.K.map(READ[SHORT[id][0]])), w = Math.max(...c.K.map(B => Math.max(B.strain('L'), B.strain('R')))), ok = (CALM.includes(id) ? j[0] < 10 : ARMS[id] ? v > STRAIGHT - 4 : v <= (SHORT[id][0] === 'knee' ? -SHORT[id][1] : SHORT[id][1]) + 2) && j[0] < 12; console.log(ok ? 'ok ' : 'BAD', id, v.toFixed(0), 'jump', j[0].toFixed(1), j[1], j[2], 'wrist', w.toFixed(0)); if (!ok) process.exitCode = 1; continue }
+  if (CHECK) { const j = jerk(c), v = ARMS[id] || CALM.includes(id) ? Math.max(...c.K.map(elbow)) : Math.max(...c.K.map(READ[SHORT[id][0]])), w = Math.max(...c.K.map(B => Math.max(B.strain('L'), B.strain('R')))), apart = K => Math.abs(K.grip('L')[0] - K.grip('R')[0]), high = c.K.reduce((a, B) => B.mid(B.W)[1] > a.mid(a.W)[1] ? B : a), ok = !(WIDE[id] && apart(high) < WIDE[id] - .02) && (CALM.includes(id) ? j[0] < 10 : ARMS[id] ? v > STRAIGHT - 4 : v <= (SHORT[id][0] === 'knee' ? -SHORT[id][1] : SHORT[id][1]) + 2) && j[0] < 12; console.log(ok ? 'ok ' : 'BAD', id, v.toFixed(0), 'jump', j[0].toFixed(1), j[1], j[2], 'wrist', w.toFixed(0)); if (!ok) process.exitCode = 1; continue }
   if (M.form) continue;
   if (ARMS[id]) arms(id, ARMS[id], c); else if (CALM.includes(id)) calm(id, c); else shorter(id, SHORT[id], c);
   // mistakes that must keep their distance from the right way
