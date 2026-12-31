@@ -7,5 +7,6 @@
 - Design: deep teal night theme, mint accent, coral for what needs attention. Nested corners: outer radius = inner radius + gap. No liquid glass library (removed for performance).
 - The Workout tab makes the programme only. It does not log workouts.
 - Exercise advice needs a real source. Do not invent any.
+- After replacing a squat or deadlift clip, run `node tools/barpath.js`, then `node tools/wrists.js --check`.
 - Keep the credits and `public/moves/LICENSES.txt`.
 - After changing Thai in `data/th/`, run `tools/thai_breaks.py` (needs `iapp-ai[nlp]`) and fix wrong breaks in `WORDS` in `src/lang.js`. If the split is right, add it to `data/th-breaks-ok.txt`. The tab bar, workout names and exercise names stay in English.

@@ -86,7 +86,12 @@ const hold = (t, ahead = 0, down = 0, show) => B => {
 const swing = (a, show) => B => { const { l, f, d } = B.axes(), S = B.mid(B.S), v = B.sub(B.mid(B.E), S), sg = B.dot(B.app(B.spin(l, 5), v), f) > B.dot(v, f) ? 1 : -1, T = B.spin(l, sg * a), b = B.barAt(); for (const s of ['L', 'R']) B.go(B.ARM(s), T, S); B.bar(B.add(S, B.app(T, B.sub(b, S)))); const P = B.S('R'), E = B.E('R'); if (a === 0 || a === 12) mark('line', [P, E]); else mark('angle', [P, B.add(P, B.unit(show === 'up' ? B.UP : B.mul(d, -1)), .3), E]) };
 /* the upper arm along the trunk (0) or hanging this far below it, forearm straight down */
 const upper = a => B => { const { d, l } = B.axes(), dn = B.mul(B.UP, -1); for (const s of ['L', 'R']) { const S = B.S(s), LU = B.len(B.sub(B.E(s), S)), LF = B.len(B.sub(B.W(s), B.E(s))), E = B.add(S, B.unit(B.add(B.add(B.mul(d, -Math.cos(a * deg)), dn, Math.sin(a * deg)), l, (s === 'R' ? 1 : -1) * .06)), LU); B.arm(s, E, B.add(E, dn, LF)); B.settle(s) } const S = B.S('R'), E = B.E('R'); if (a) mark('angle', [S, B.add(S, d, -.32), E]); else mark('line', [S, E]) };
+/* the way the bar goes in the whole movement, with a dot where it is now */
+const track = (mode, look) => B => { const b = B.skin.paths.get(mode).bar, P = [B.barAt()]; for (let i = 0; i < b.length; i += 3) P.push([b[i], b[i + 1], b[i + 2]]); mark('path', P, look) };
 window.POSES = {
+  squat_path: { ex: 'squat', f: ['low', 'H'], from: [1, .03, .06], form: { swing: { lean: 1 } }, S: { line: track('good', 'good'), swing: track('lean', 'bad') } },
+  deadlift_path: { ex: 'deadlift', f: ['high', 'W'], from: [1, .03, .06], form: { swing: { over: 1 } }, S: { line: track('good', 'good'), swing: track('over', 'bad') } },
+  sumodl_path: { ex: 'sumodl', f: ['high', 'W'], from: [1, .03, .06], form: { swing: { over: 1 } }, S: { line: track('good', 'good'), swing: track('over', 'bad') } },
   deadlift_hips: { ex: 'deadlift', f: ['low', 'W'], from: [1, .06, .12], S: { mid: hold(20, .06), low: hold(52, -.08), high: hold(0, .16) } },
   sumodl_hips: { ex: 'sumodl', f: ['low', 'W'], from: [1, .06, .3], S: { mid: hold(38, .04), low: hold(66, -.08), high: hold(12, .13) } },
   rdl_knees: { ex: 'rdl', f: ['low', 'W'], from: [1, .06, .12], S: { soft: hold(17, .05, .04, 'knee'), straight: hold(2, .1, .04, 'knee'), bent: hold(48, 0, .04, 'knee') } },

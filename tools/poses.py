@@ -14,7 +14,7 @@ player = player.replace("from './skin'", "from './_skin'").replace('    settle()
     shot(o: any, all: any[]) {
       const F = new Vector3(...(o.from as [number, number, number])).normalize(), r = new Vector3().crossVectors(up, F).normalize(), t = new Vector3().crossVectors(F, r), R = cur.skin.rest
       let a = 9, b = -9, c = 9, d = -9; const see = (x: number, y: number) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y) }
-      const pose = (e: any) => { const f = typeof e.f === 'number' ? e.f : W.FRAME(cur.skin, e.f); W.MARKS = []; W.PROPS = []; W.EDIT = (s: any) => { W.MARKS = []; W.PROPS = []; e.run(W.BEND.make(s)) }; clock = f; cur.skin.pose(f, form); return f }
+      const pose = (e: any) => { const f = typeof e.f === 'number' ? e.f : W.FRAME(cur.skin, e.f); W.MARKS = []; W.PROPS = []; W.EDIT = (s: any) => { W.MARKS = []; W.PROPS = []; e.run(W.BEND.make(s)) }; clock = f; form = e.form || { good: 1 }; cur.skin.pose(f, form); return f }
       for (const e of all) { pose(e); const P = cur.skin.points; for (let i = 0; i < P.length / 3; i++) if (R[3 * i + 1] > (o.low || 0)) see(P[3 * i] * r.x + P[3 * i + 1] * r.y + P[3 * i + 2] * r.z, P[3 * i] * t.x + P[3 * i + 1] * t.y + P[3 * i + 2] * t.z); for (const m of W.MARKS) for (const p of m.p) see(p[0] * r.x + p[1] * r.y + p[2] * r.z, p[0] * t.x + p[1] * t.y + p[2] * t.z) }
       const f = pose(o), tall = Math.max(d - c, (b - a) * .75) * (o.pad || 1.1), C = r.clone().multiplyScalar((a + b) / 2).addScaledVector(t, (c + d) / 2)
       const M = cur.M, parts = M.parts; if (o.bare) cur.eq0 = cur.eq, cur.eq = cur.eq.filter((e: any) => e.k === 'prop'), M.parts = []
@@ -42,6 +42,9 @@ def overlay(marks):
             d = (e - s + math.pi) % (2 * math.pi) - math.pi; R = min(math.dist((ox, oy), q) for q in ends) * .62; mid = s + d / 2; tx, ty = ox + math.cos(mid) * (R + 24), oy + math.sin(mid) * (R + 24) + 5
             out.append(f'<path d="M{a[0]:.0f} {a[1]:.0f}L{ox:.0f} {oy:.0f}L{b[0]:.0f} {b[1]:.0f}" stroke="#9bf3da"/><path d="M{ox + R * math.cos(s):.1f} {oy + R * math.sin(s):.1f}A{R:.0f} {R:.0f} 0 0 {int(d > 0)} {ox + R * math.cos(e):.1f} {oy + R * math.sin(e):.1f}" stroke="#9bf3da" stroke-width="2.5"/>' + (f'<text x="{tx:.0f}" y="{ty:.0f}" text-anchor="middle">{m["t"]}</text>' if m.get('t') else ''))
         elif k == 'line': out.append(f'<path d="M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in p) + '" stroke="#9bf3da" stroke-dasharray="5 5"/>')
+        elif k == 'path':
+            c = '#5cdcc2' if m['t'] == 'good' else '#ff8f7d'; line = 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in p[1:]); x, y = p[0]
+            out.append(f'<path d="{line}" stroke="#0c161a" stroke-width="11" stroke-linejoin="round"/><path d="{line}" stroke="{c}" stroke-width="5" stroke-linejoin="round"/><circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{c}" stroke="#0c161a" stroke-width="3"/>')
         elif k == 'span':
             (x0, y0), (x1, y1) = p; d = math.dist(*p) or 1; nx, ny = -(y1 - y0) / d * 6, (x1 - x0) / d * 6
             out.append(f'<path d="M{x0:.0f} {y0:.0f}L{x1:.0f} {y1:.0f}M{x0 - nx:.0f} {y0 - ny:.0f}L{x0 + nx:.0f} {y0 + ny:.0f}M{x1 - nx:.0f} {y1 - ny:.0f}L{x1 + nx:.0f} {y1 + ny:.0f}" stroke="#9bf3da"/>' + (f'<text x="{(x0 + x1) / 2:.0f}" y="{y0 - 12 if m.get("over") else max(y0, y1) + 22:.0f}" text-anchor="middle">{m["t"]}</text>' if m.get('t') else ''))
@@ -73,7 +76,7 @@ with sync_playwright() as p:
         if not g.evaluate('k=>!!MOVES[k]', mv): g.add_script_tag(url=f'/moves/{mv}.js')
         g.evaluate('async mv=>{window.EDIT=null;PL.load(mv);PL.play(false);await new Promise(r=>setTimeout(r,250))}', mv)
         for n in names:
-            o = g.evaluate('([r,n])=>{const P=POSES[r],A=Object.values(P.S).map(run=>({f:P.f,run})),q=PL.shot({...P,run:P.S[n],S:0},A);window.EDIT=null;return q}', [row, n]); g.wait_for_timeout(150)
+            o = g.evaluate('([r,n])=>{const P=POSES[r],A=Object.entries(P.S).map(([k,run])=>({f:P.f,run,form:(P.form||{})[k]})),q=PL.shot({...P,run:P.S[n],form:(P.form||{})[n],S:0},A);window.EDIT=null;return q}', [row, n]); g.wait_for_timeout(150)
             Image.open(io.BytesIO(g.screenshot(omit_background=True))).save(ROOT / f'public/moves/pos-{row}_{n}.webp', quality=80, method=6)
             print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m", 'wrists', o['wrist'], 'twist', o['twist'])
             assert all(-12 <= t <= 110 for t in o['twist']) and all(abs(w[0]) <= 32 for w in o['wrist']), f'{row}_{n}: the forearm or wrist is bent further than a real one goes'
