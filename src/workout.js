@@ -351,8 +351,10 @@ const FILL={machine:{chest:['chestpress','pecdeck'],back:['pulldown','row'],shou
   stand:{back:['rear'],shoulders:['standpress','lateral','arnold'],arms:['curl','ohstand','hammer'],legs:['dbrdl','goblet','sumosq'],core:['sidebend','windmill','carry']},standbw:{legs:['bwsquat']},
   none:{chest:['pushup'],legs:['bwsquat','bridge'],core:['bicycle','deadbug','legraise','crunch']}};
 const NEXT={chest:['back','shoulders','legs','core','arms'],back:['chest','shoulders','legs','core','arms'],shoulders:['back','chest','legs','core','arms'],arms:['back','chest','shoulders','legs','core'],legs:['core','back','chest','shoulders'],core:['legs','chest','back','shoulders'],push:['core','legs','back','arms'],pull:['core','legs','chest','arms'],full:['legs','back','chest','shoulders','arms','core']};
-/* A workout stays with its own muscles unless he lets others fill the time. Up to seven core moves: a choice of this page, not from a study */
-const COREMORE='sideplank legraise mcrunch russian sidebend carry situp windmill plank'.split(' '),ONLY=7*3;
+/* A workout stays with its own muscles unless he lets others fill the time. What it can add then, best first, and the most sets for a muscle at 45 and at 60 minutes: choices of this page, not from a study */
+const MOREOF=Object.fromEntries(Object.entries({chest:'chestpress incline mincline pecdeck bench cdip dbbench pushup',back:'pulldown row dbrow bbrow tbar pullup kbrow apull',shoulders:'lateral rear mrear facepull arnold front standpress dbpress',arms:'curl ohstand pushdown hammer ohext mtri preacher kick zottman mdip',
+    legs:'split legcurl goblet dbrdl legext lunge rdl outer sumosq inner hipthrust glutekick dbcalf mcalf cossack bridge',core:'sideplank legraise mcrunch russian sidebend carry situp windmill plank'}).map(([g,v])=>[g,v.split(' ')])),
+  MOST={45:CAP,60:{chest:16,back:20,shoulders:16,arms:16,legs:24,core:16}},ALONE={45:{...CAP,shoulders:15,arms:15,core:21},60:{chest:16,back:20,legs:24,shoulders:18,arms:18,core:24}};
 const poolOf=(first,focus,kit)=>{const F=FILL[kit],G=(NEXT[focus]||NEXT.full).filter(g=>F[g]),R=[];for(let i=0;i<3;i++)for(const g of G)if(F[g][i])R.push(F[g][i]);return [...(first||[]),...R]};
 /* how long since a muscle was the main one in 3 or more sets, in days */
 const sinceM=m=>{const i=MK.indexOf(m);for(let j=wo.length-1;j>=0;j--)if(split(wo[j]).main[i]>=3)return nowNo()-stamp(wo[j].date,wo[j].time);return 99};
@@ -411,9 +413,9 @@ function build(p){
   const e=W.ed[c.id],seen=new Set();if(e)c.edited=true;
   if(e)c.L=c.L.map(x=>e[x.k]!==undefined?(e[x.k]?{k:e[x.k],was:x.k}:null):x).filter(Boolean);
   c.L=c.L.filter(x=>!seen.has(x.k)&&seen.add(x.k));
-  const G0=new Set(c.L.map(x=>groupOf(x.k))),mus=new Set(c.L.flatMap(x=>EX[x.k].mu)),core=G0.size===1&&G0.has('core'),own=k=>G0.has(groupOf(k))&&mus.has(EX[k].mu[0]),mixed=B=>B.flat().some(x=>x.add&&!own(x.k));c.B=fit(c.L,M,c.scheme,more);let other=mixed(c.B);
+  const G0=new Set(c.L.map(x=>groupOf(x.k))),mus=new Set(c.L.flatMap(x=>EX[x.k].mu)),own=k=>G0.has(groupOf(k))&&mus.has(EX[k].mu[0]),mixed=B=>B.flat().some(x=>x.add&&!own(x.k));c.B=fit(c.L,M,c.scheme,more);let other=mixed(c.B);
   /* legs with chest or shoulders is a workout for the whole body: it has no focus to keep. A focus gets 4 sets at most, never 5 to fill the time */
-  if(other&&!(G0.has('legs')&&(G0.has('chest')||G0.has('shoulders')))){c.fill=true;if(W.fill!=='all'){other=false;const s=parts(p).s,bare=c.kit==='no equipment';c.B=fit(c.L,M,c.scheme,[...(more||[]).filter(own),...(core?COREMORE.filter(k=>allow(k,s)&&(!bare||EX[k].k==='w')):[])],core?{...CAP,core:ONLY}:CAP)}}
+  if(other&&!(G0.has('legs')&&(G0.has('chest')||G0.has('shoulders')))){c.fill=true;if(W.fill!=='all'){other=false;const s=parts(p).s,bare=c.kit==='no equipment';c.B=fit(c.L,M,c.scheme,[...(more||[]).filter(own),...(c.id.startsWith('o:ez')?['ezrevp']:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].flatMap(i=>[...G0].map(g=>MOREOF[g][i])).filter(k=>k&&own(k)&&allow(k,s)&&(!bare||EX[k].k==='w')))],M<45?CAP:(G0.size===1?ALONE:MOST)[M<60?45:60])}}
   if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=Math.max(5,Math.round(secs(c.B)/300)*5);
   if(M&&c.min<M-8)c.why=`Complete at about ${c.min} min. ${c.scheme==='easy'||effOf(c.scheme)==='easy'?'An easy day stays short.':'More sets of these same moves would add little.'}`;else if(other)c.why='Other muscles fill the time, so none gets too many sets.';if(other&&c.kit==='EZ bar')c.kit+=' and '+TP.find(t=>t[0]===W.t)[1].toLowerCase();
   return c;
@@ -445,6 +447,8 @@ function effort(k,t,l,m){
 function lastLine(k,t,n){const P=past(k),hold=HOLD_S.has(k),e=EX[k];if(!P.length)return 'New for you, so this is a suggestion';
   const S=P.map(p=>p.sets.filter(s=>hold?s.s>0:s.r>0&&s.r<=SUM)).find(s=>s.length);if(!S)return '';const v=S.map(s=>hold?s.s:s.r),kg=Math.max(...S.map(s=>s.kg)),a=v.every(x=>x===v[0])?`${v.length} × ${v[0]}`:v.join(', '),now=t.kg==null?null:t.kg;
   const w=e.k!=='w'&&(kg||e.k==='b')&&Math.abs(kg-(now??-1))>.05?`, ${e.k==='b'&&!kg?'bar only':wt(e,kg)}`:'';return !w&&a===`${n} × ${hold?t.sec||30:t.r}`?'Same as last time':`<i>Last time:</i> <i>${a}${hold?' s':''}${w}</i>`}
+/* the lengths that make a difference for this workout. One that gives the same list as the shorter one is left out */
+function lengths(C){if(C.short)return MIN.slice(0,2).concat([['30','30 min']]);const m0=W.min,A=MIN.slice(0,3);let was='';for(const [m,n] of MIN.slice(2)){W.min=+m;const now=JSON.stringify(planList(build(W.pick)));if(now!==was&&m!=='30')A.push([m,n]);was=now}W.min=m0;const l=A[A.length-1];A[A.length-1]=[l[0],l[0]+' min'];return A}
 /* a choice and a length of time are for one day. The next day starts from the weekly plan again */
 function newDay(){const d=Math.floor(nowNo());if(W.on!==d){W.on=d;W.pick=null;W.min=0;W.eff='';keepW()}}
 /* editing: every change writes the whole list */
@@ -563,7 +567,7 @@ function workout(){
   // today's workout
   heroPic(C);
   $('wtitle').textContent=C.title;$('wmeta').textContent=C.L.length?`${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min${C.own?'':`, ${C.kit||TP.find(t=>t[0]===W.t)[1].toLowerCase()}`}`:'No exercises yet';$('wsub').textContent=C.sub+'.';$('wwhy').textContent=C.why;$('wwhy').hidden=!C.why;$('wneed').hidden=!C.L.length;{const A=needOf(C);$('wneed').innerHTML=A.length?`<b>You need:</b> ${A.map(a=>`<span>${a}</span>`).join(', ')}`:'<b>You need:</b> <span>just some floor space</span>'}
-  segs('wmin',C.short?MIN.slice(0,2).concat([['30','30 min']]):MIN,String(C.at),setMin);const fixed=C.kit&&!/^o:ez/.test(C.id)||C.own;$('wfit').hidden=!!(C.own&&!C.own.L.length);$('wtype').hidden=!!fixed;if(!fixed)segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout()});if(W.t!=='home')W.gym=W.t;
+  {const A=lengths(C),at=A.filter(a=>+a[0]<=C.at).pop();segs('wmin',A,at[0],setMin)}const fixed=C.kit&&!/^o:ez/.test(C.id)||C.own;$('wfit').hidden=!!(C.own&&!C.own.L.length);$('wtype').hidden=!!fixed;if(!fixed)segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout()});if(W.t!=='home')W.gym=W.t;
   /* the standing workout is the same in both places, but at home it uses the weights that are there */
   if(sitNow()==='stand'){$('wtype').hidden=false;segs('wtype',[['gym','At the gym'],['home','At home']],W.t==='home'?'home':'gym',k=>{W.t=k==='home'?'home':W.gym||'machine';keepW();workout()})}kitRow();
   const ef=effOf(C.scheme);$('wfill').hidden=!C.fill;if(C.fill)segs('wfill',[['one','Keep the focus'],['all','Add other muscles']],W.fill==='all'?'all':'one',k=>{W.fill=k;keepW();workout()});
