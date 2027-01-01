@@ -14,6 +14,8 @@ const WIDE = { 'dumbbell-seated-overhead-press': .5, 'standing-dumbbell-overhead
 /* rows and pulls that start with arms that are not yet straight, and how far straight they should be */
 const PULL = { 'wide-grip-lat-pulldown': 160, 'landmine-t-bar-rows': 163, 'kettlebell-row': 163, 'cable-rope-face-pulls': 163 };
 const EVEN = ['dumbbell-row-bilateral'], SLOW = { 'zottman-curl': 2.2 };   // both arms alike; the turn of the hands takes this much longer
+/* lying on the back with the arms by the sides: palms down on the mat (ACE, reverse crunch; UPMC, leg lifts), in the mistakes too */
+const FLAT = ['lying-straight-leg-raise', 'reverse-crunch', 'glute-bridge'], PALM = { up: [0, .995, -.1], fingers: [0, .1, .995], y: .055, x: .28 };
 const CALM = ['pull-ups', 'machine-assisted-pull-up'];
 /* what is measured, and how far it may go */
 const SHORT = { 'machine-leg-press': ['knee', 88, { knees: 88, half: 118 }], 'ez-bar-upright-row': ['elbow over shoulder, cm', -1] };
@@ -103,7 +105,16 @@ function slow(id, times, c, M) {
   const d = unpack(M.q.depth), most = Math.max(...v), at = x => { const y = x * (n - 1), k = Math.min(n - 2, Math.floor(y)); return v[k] + (y - k) * (v[k + 1] - v[k]) }, cost = [0]; for (let i = 1; i < d.length; i++) cost.push(cost[i - 1] + 1 + (times - 1) * Math.min(1, at((d[i] + d[i - 1]) / 2) / (most * .5)));
   const L = Math.round(cost[cost.length - 1]) + 1, out = []; for (let f = 0, k = 0; f < L; f++) { const x = f / (L - 1) * cost[cost.length - 1]; while (k < d.length - 2 && cost[k + 1] < x) k++; out.push(d[k] + (x - cost[k]) / (cost[k + 1] - cost[k]) * (d[k + 1] - d[k])) } M.q.depth = pack(out); console.log(id, 'frames', d.length, '->', L);
 }
+function flat(id, c) { for (const B of c.K) for (const s of SIDES) { const k = 12 * c.J.indexOf('grip' + s), g = s === 'L' ? -1 : 1, old = [0, 1, 2].flatMap(r => [0, 1, 2].map(q => B.now[k + 4 * r + q])), y = PALM.fingers, z = PALM.up, x = B.unit(B.cross(y, z)), R = [0, 1, 2].flatMap(r => [x[r], y[r], z[r]]);
+    // the hand as far from the shoulder as it was, on the mat; the elbow points outwards
+    const S = B.S(s), W0 = B.W(s), far = B.len(B.sub(W0, S)), dx = g * PALM.x - S[0], dy = PALM.y - S[1]; B.reach(s, [g * PALM.x, PALM.y, S[2] + Math.sqrt(Math.max(0, far * far - dx * dx - dy * dy))], [g, .25, 0], mm(R, tr(old))) } store(c, c.K) }
+const down = B => Math.min(...SIDES.map(s => B.now[12 * B.all.indexOf('grip' + s) + 6])), high = B => Math.max(...SIDES.map(s => B.W(s)[1]));
 const MORE = [...Object.keys(PULL), ...EVEN, ...Object.keys(SLOW)];
+for (const id of FLAT) { if (only.length && !only.includes(id)) continue; const file = path.join(DIR, id + '.js'), text = fs.readFileSync(file, 'utf8'); eval(text); const M = window.MOVES[id];
+  for (const p of Object.keys(M.m)) { const c = load(M, p); if (!CHECK && !M.form) { flat(id, c); M.m[p] = [pack(c.r), pack(c.t), M.m[p][2]] }
+    const d = Math.min(...c.K.map(down)), y = Math.max(...c.K.map(high)), tw = Math.max(...c.K.flatMap(B => SIDES.map(s => Math.abs(B.twist(s))))), ok = d > .95 && y < .08 && tw < 145 && jerk(c)[0] < 20; console.log(id, p, `back of the hand up ${d.toFixed(2)}, wrist at ${(y * 100).toFixed(0)} cm, twist ${tw}, jump ${jerk(c)[0].toFixed(1)}`, ok ? '' : 'CHECK'); if (CHECK && !ok) process.exitCode = 1 }
+  if (CHECK || M.form) continue; M.form = 1; if (id === 'lying-straight-leg-raise') M.eq[0].at = [0, 0, .62, 0, 0, 0, 1];   // the mat lay too far towards the head
+  const i = text.indexOf(`["${id}"]=`) + id.length + 5; if (!process.env.DRY) fs.writeFileSync(file, text.slice(0, i) + JSON.stringify(M) + text.slice(end(text, i))) }
 for (const id of [...MORE, ...Object.keys(ARMS), ...Object.keys(SHORT), ...CALM]) {
   if (only.length && !only.includes(id)) continue; const file = path.join(DIR, id + '.js'), text = fs.readFileSync(file, 'utf8'); eval(text); const M = window.MOVES[id], c = load(M, 'good');
   if (CHECK && MORE.includes(id)) { const j = jerk(c), v = PULL[id] ? Math.max(...c.K.map(elbow)) : EVEN.includes(id) ? Math.max(...c.K.map(B => Math.abs(angle(B, B.S('L'), B.E('L'), B.W('L')) - angle(B, B.S('R'), B.E('R'), B.W('R'))))) : 0, w = Math.max(...c.K.map(B => Math.max(B.strain('L'), B.strain('R')))), ok = M.form && j[0] < 12 && (PULL[id] ? v > PULL[id] - 2 : v < 2); console.log(ok ? 'ok ' : 'BAD', id, v.toFixed(0), 'jump', j[0].toFixed(1), j[1], j[2], 'wrist', w.toFixed(0)); if (!ok) process.exitCode = 1; continue }
