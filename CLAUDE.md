@@ -9,6 +9,7 @@
 - Exercise advice needs a real source. Do not invent any.
 - After replacing a squat or deadlift clip, run `node tools/barpath.js`, then `node tools/wrists.js --check`.
 - After replacing any other clip, run `node tools/form.js` (straight arms at the end of presses, leg press depth) and `node tools/form.js --check`.
+- Open hands: `tools/wrist.py` smooths the wrist of fresh `rig-palm*` files. Exercises with a palm on the floor use the rig `palm-flat` and are listed in `ONFLOOR` or `HEEL` in `tools/form.js`.
 - `tools/hands.py` gives fresh rig files their hands; `tools/hand/render.py` draws the grip pictures, one for each instrument (`TOOL` in `src/workout.js` says which exercise uses which).
 - Keep the credits and `public/moves/LICENSES.txt`.
 - After changing Thai in `data/th/`, run `tools/thai_breaks.py` (needs `iapp-ai[nlp]`) and fix wrong breaks in `WORDS` in `src/lang.js`. If the split is right, add it to `data/th-breaks-ok.txt`. The tab bar, workout names and exercise names stay in English.

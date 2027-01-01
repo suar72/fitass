@@ -16,6 +16,8 @@ interface Joint {
 
 /** How far the rounding of a shoulder reaches, in rings of points, and how smooth the shape below it is. */
 const STEPS = 16
+/** slices of a forearm that lies on the floor */
+const BINS = 30
 const RINGS = 6
 const PASSES = 10
 
@@ -424,6 +426,72 @@ export class Skin {
       points[3 * i] = x
       points[3 * i + 1] = y
       points[3 * i + 2] = z
+    }
+    this.lie()
+  }
+
+  /** A forearm that stands on its hand keeps its width down to the crease of the wrist in front, and runs straight into the heel of the hand behind. A plain bend pinches it in and pushes the heel out. */
+  private nearby?: Map<number, number[]>
+  private stand(at: number[], E: Vector3, W: Vector3, grip: number) {
+    const { now, points: p, triangles } = this, k = 12 * grip, axis = (c: number) => new Vector3(now[k + c], now[k + 4 + c], now[k + 8 + c])
+    const side = axis(0), front = axis(1), up = axis(2), d = E.clone().sub(W).normalize(), rise = d.dot(up), much = Math.max(0, Math.min(1, (rise - 0.6) / 0.25))
+    if (much <= 0 || up.y < 0.9) return
+    const la = d.dot(front) / rise, ls = d.dot(side) / rise, N = 9, R = 0.045, F = new Float32Array(N).fill(-1), K = new Float32Array(N).fill(1)
+    // seen along the forearm: a to the front, s to the side, b up from the wrist
+    const see = (i: number) => { va.fromArray(p, 3 * i).sub(W); const b = va.dot(up); return [va.dot(front) - b * la, va.dot(side) - b * ls, b] }
+    for (const i of at) { const [a, s, b] = see(i); if (b < 0.05 || b > 0.085) continue; const x = Math.round(((s / R + 1) / 2) * (N - 1)); if (x < 0 || x >= N) continue; F[x] = Math.max(F[x], a); K[x] = Math.min(K[x], a) }
+    const value = (T: Float32Array, s: number) => { const x = ((s / R + 1) / 2) * (N - 1), j = Math.floor(x); if (j < 0 || j >= N - 1 || Math.abs(T[j]) === 1 || Math.abs(T[j + 1]) === 1) return null; return T[j] + (x - j) * (T[j + 1] - T[j]) }
+    const moved: number[] = [], to = (i: number, da: number) => { p[3 * i] += front.x * da; p[3 * i + 1] += front.y * da; p[3 * i + 2] += front.z * da }
+    for (const i of at) {
+      const [a, s, b] = see(i)
+      if (b > 0.085 || b < -0.06 || a > 0.06) continue
+      const f = value(F, s), g = value(K, s)
+      if (b < 0.07 && a < 0.05) moved.push(i)
+      if (f === null || g === null) continue
+      const low = Math.max(0, Math.min(1, (0.07 - b) / 0.02)), mid = (f + g) / 2
+      if (a < g) to(i, 0.9 * much * low * (g - a))
+      else if (a > mid && a < f && b > -0.004) to(i, 0.9 * much * low * Math.min(1, (b + 0.004) / 0.01) * (f - a))
+    }
+    if (!this.nearby) this.nearby = new Map()
+    const near = this.nearby
+    if (moved.some((i) => !near.has(i))) { const sets = new Map<number, Set<number>>(); for (const i of moved) sets.set(i, new Set()); for (let t = 0; t < triangles.length; t += 3) for (let c = 0; c < 3; c++) { const s = sets.get(triangles[t + c]); if (s) { s.add(triangles[t + ((c + 1) % 3)]); s.add(triangles[t + ((c + 2) % 3)]) } } for (const [i, s] of sets) { s.delete(i); near.set(i, [...s]) } }
+    for (let pass = 0; pass < 5; pass++) {
+      const next = moved.map((i) => { const n = near.get(i)!; let x = 0, y = 0, z = 0; for (const j of n) { x += p[3 * j]; y += p[3 * j + 1]; z += p[3 * j + 2] } return n.length ? [x / n.length, y / n.length, z / n.length] : [p[3 * i], p[3 * i + 1], p[3 * i + 2]] })
+      moved.forEach((i, m) => { for (let c = 0; c < 3; c++) p[3 * i + c] += 0.45 * much * (next[m][c] - p[3 * i + c]) })
+    }
+  }
+
+  /** A forearm that lies on the floor, as in a plank: its underside rests along the floor from elbow to wrist. Without this the thin part before the wrist hung in the air and the elbow sank in. */
+  private readonly lying: { at: number[]; fore: number; grip: number; elbow: Vector3; low: Float32Array; other: Float32Array }[] = []
+  private lie() {
+    const { now, points: p, joints } = this
+    if (!this.clip.header.rig.includes('palm-flat')) return
+    if (!this.lying.length) for (const s of ['L', 'R']) {
+      const at: number[] = [], mine = joints.map((j) => j.name.endsWith(s) && /^(upper|fore|grip)/.test(j.name))
+      for (let i = 0, c = 0; i < this.spans.length; i++) { let w = 0; for (let j = 0; j < this.spans[i]; j++, c++) if (mine[this.bones[c]]) w += this.bind[4 * c + 3]; if (w > 0.6) at.push(i) }
+      this.lying.push({ at, fore: joints.findIndex((j) => j.name === 'fore0' + s), grip: joints.findIndex((j) => j.name === 'grip' + s), elbow: new Vector3(s === 'L' ? -0.295 : 0.295, 1.167, -0.058), low: new Float32Array(BINS), other: new Float32Array(BINS) })
+    }
+    const E = new Vector3(), W = new Vector3(), ss = (a: number, b: number, x: number) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) }
+    for (const { at, fore, grip, elbow, low, other } of this.lying) {
+      apply(now, 12 * fore, elbow, E)
+      apply(now, 12 * grip, va.set(0, -0.055, -0.010), W)
+      const much = 1 - ss(0.03, 0.06, Math.abs(E.y - W.y - 0.004)), floor = W.y - 0.047
+      this.stand(at, E, W, grip)
+      // a hand that stands on the floor is pressed flat where it would sink in
+      if (now[12 * grip + 6] > 0.95) for (const i of at) { const h = p[3 * i + 1] - floor; if (h < 0.002 && h > -0.05) p[3 * i + 1] = floor + 0.002 + 0.1 * (h - 0.002) }
+      if (much <= 0) continue
+      const dx = W.x - E.x, dz = W.z - E.z, l = dx * dx + dz * dz, along = (i: number) => ((p[3 * i] - E.x) * dx + (p[3 * i + 2] - E.z) * dz) / l
+      // how high the underside is, slice by slice
+      low.fill(1)
+      for (const i of at) { const k = Math.round(((along(i) + 0.15) / 1.45) * (BINS - 1)); if (k >= 0 && k < BINS) low[k] = Math.min(low[k], p[3 * i + 1] - floor) }
+      for (let k = 0; k < BINS; k++) low[k] = low[k] > 0.2 ? 0 : Math.max(0, low[k])
+      for (let pass = 0; pass < 3; pass++) { other.set(low); for (let k = 1; k < BINS - 1; k++) low[k] = (other[k - 1] + 2 * other[k] + other[k + 1]) / 4 }
+      for (const i of at) {
+        const t = along(i), x = Math.max(0, Math.min(BINS - 1.001, ((t + 0.15) / 1.45) * (BINS - 1))), k = Math.floor(x), h = p[3 * i + 1] - floor
+        let y = h - (low[k] + (x - k) * (low[k + 1] - low[k])) * 0.8 * ss(0.1, 0.4, t) * (1 - ss(1.1, 1.25, t))
+        if (y < 0.004) y = 0.004 + 0.1 * (y - 0.004)
+        p[3 * i + 1] += much * (y - h)
+      }
     }
   }
 

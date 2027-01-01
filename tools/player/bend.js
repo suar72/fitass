@@ -11,7 +11,7 @@ window.BEND = (() => {
   const AT = { S: [.193, 1.423, -.053], E: [.295, 1.167, -.058], H: [.092, .955, -.015], K: [.126, .53, -.045], A: [.145, .085, -.066] }, WAIST = [0, 1.1, -.02], NECK = [0, 1.54, -.04];
   const I = [1, 0, 0, 0, 1, 0, 0, 0, 1], UP = [0, 1, 0];
   function make(skin) {
-    const J = skin.joints.map(j => j.name), now = skin.now, all = J.slice(), open = !skin.clip.header.rig.includes('grip') && !skin.clip.header.rig.includes('overhead');
+    const J = skin.joints.map(j => j.name), now = skin.now, all = J.slice(), open = !skin.clip.header.rig.includes('grip') && !skin.clip.header.rig.includes('overhead'), heel = skin.clip.header.rig.includes('palm-flat');   // heel: a hand that carries weight bends right behind its heel (tools/wrist.py)
     const at = n => 12 * J.indexOf(n), side = (p, s) => s === 'L' ? [-p[0], p[1], p[2]] : p, rot = n => { const k = at(n); return [now[k], now[k + 1], now[k + 2], now[k + 4], now[k + 5], now[k + 6], now[k + 8], now[k + 9], now[k + 10]] };
     const pt = (n, p) => { const k = at(n); return [0, 1, 2].map(r => now[k + 4 * r] * p[0] + now[k + 4 * r + 1] * p[1] + now[k + 4 * r + 2] * p[2] + now[k + 4 * r + 3]) };
     // x -> R (x - from) + to
@@ -19,7 +19,7 @@ window.BEND = (() => {
     const ARM = s => ['upper', 'fore0', 'fore1', 'fore2', 'grip'].map(n => n + s), LEG = s => ['thigh', 'shin', 'foot'].map(n => n + s), TOP = ['chest', 'head', ...ARM('L'), ...ARM('R')];
     const B = {
       skin, UP, add, sub, mul, dot, cross, unit, mix, flat, len, spin, app, all, TOP, ARM, LEG, go, pt, NECK, AT,
-      S: s => pt('upper' + s, side(AT.S, s)), E: s => pt('upper' + s, side(AT.E, s)), W: s => pt('grip' + s, [0, -.09, open ? 0 : -.015]), H: s => pt('pelvis', side(AT.H, s)), K: s => pt('thigh' + s, side(AT.K, s)), A: s => pt('shin' + s, side(AT.A, s)), waist: () => pt('pelvis', WAIST),
+      S: s => pt('upper' + s, side(AT.S, s)), E: s => pt('upper' + s, side(AT.E, s)), W: s => pt('grip' + s, heel ? [0, -.055, -.010] : [0, -.09, open ? 0 : -.015]), H: s => pt('pelvis', side(AT.H, s)), K: s => pt('thigh' + s, side(AT.K, s)), A: s => pt('shin' + s, side(AT.A, s)), waist: () => pt('pelvis', WAIST),
       /** where the toes point, and how far the foot is stretched: 0 is at right angles to the shin, 50 is on tiptoe, below 0 the toes come up */
       toe: s => { const R = rot('foot' + s); return [R[2], R[5], R[8]] }, point: s => Math.round(Math.asin(Math.max(-1, Math.min(1, dot(B.toe(s), unit(sub(B.A(s), B.K(s))))))) * 180 / Math.PI),
       both: f => ['L', 'R'].map(f), mid: f => mul(add(f('L'), f('R')), .5),
