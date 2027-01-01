@@ -6,6 +6,8 @@ A body composition dashboard and workout planner. It reads Evolt 360 scans and a
 
 ![Choosing a workout, an exercise, how to hold the equipment, and the app in Thai](docs/details.webp)
 
+![Fitting a workout to today, the push up, the rest timer and the log to copy](docs/workout.webp)
+
 ![Overview on a computer](docs/desktop.webp)
 
 The pictures show the made-up example person. `tools/shots.py` makes them again.
