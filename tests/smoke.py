@@ -65,6 +65,14 @@ with sync_playwright() as p:
     assert len(now) == len(was) and now[0] == [was[1], 4] and now[-1][0] not in was, f'removing, one more set and adding should all stick, {was} {now}'
     page.click('#wreset')
     assert page.evaluate("current().L.map(x=>x.k)") == was, 'undo should bring the list back'
+    page.evaluate("()=>{const C=current(),L=planList(C);window.GONE=EX[L[1].k].n;L.splice(1,1);setList(C,L)}")
+    assert page.evaluate("$('wnote').textContent.includes('took out')&&$('wnote').textContent.includes(GONE)"), 'a removed exercise should be named above the list'
+    page.click('#wreset'); page.click('#wshuf')
+    assert page.evaluate("current().L.map(x=>x.k)") != was and 'Shuffled' in page.inner_text('#wnote'), page.evaluate("[current().L.map(x=>x.k).join(),JSON.stringify(W.mix),JSON.stringify(W.pick),W.t,W.min,W.eff,$('wnote').textContent,editing]") + was
+    page.click('#wreset'); assert page.evaluate("current().L.map(x=>x.k)") == was and not page.is_visible('#wnote')
+    # a shuffle keeps the muscles, the place, the situation and the time
+    shuf = page.evaluate("""()=>{const o=[],t0=W.t,m0=W.min,p0=W.pick,gr=c=>[...new Set(c.L.filter(x=>!x.add).map(x=>groupOf(x.k)))].sort().join();for(const t of ['machine','free','home'])for(const p of [...goals().map(g=>({k:'o',id:g.id})),...GR.map(g=>({k:'g',id:g[0]})),{k:'x',p:'g:full',s:'stand',g:''},{k:'x',p:'g:legs',s:'easy',g:''}])for(const m of [0,30,60]){W.t=t;W.min=m;W.pick=p;W.mix={};const a=build(p);for(const n of [1,2,3]){W.mix={[a.mixKey]:n};const c=build(p),s=parts(p).s;if(new Set(c.L.map(x=>x.k)).size!==c.L.length||m&&c.min>m||Math.abs(c.min-a.min)>15||m!==30&&gr(a).split(',').some(g=>!gr(c).includes(g))||c.L.some(x=>!allow(x.k,s)&&!a.L.some(y=>y.k===x.k)))o.push([t,p.id||p.p+p.s,m,n,a.min,c.min,gr(a),gr(c)].join(' '))}}W.mix={};W.t=t0;W.min=m0;W.pick=p0;ALTS={};return o}""")
+    assert not shuf, f'shuffled workouts that lost something, {shuf[:5]}'
     page.evaluate("t=>showTab(t)", back); page.wait_for_timeout(900)
     bad = page.evaluate("""()=>{const o=[],t0=W.t,m0=W.min;for(const t of ['machine','free','home'])for(const m of [0,15,30,45,60]){W.t=t;W.min=m;for(const p of [...goals().map(g=>({k:'o',id:g.id})),...GR.map(g=>({k:'g',id:g[0]}))]){const c=build(p);if(!c.L.length||m&&c.min>m||c.L.some(x=>!x.rest||!x.s)||new Set(c.L.map(x=>x.k)).size!==c.L.length)o.push([t,m,p.id].join(' '))}}W.t=t0;W.min=m0;return o}""")
     assert not bad, f'workouts that miss their time, rest or list: {bad}'

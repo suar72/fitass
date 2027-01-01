@@ -298,7 +298,7 @@ function openMuscle(k){
 }
 
 /* ---- Workout tab: today's program and templates by goal. It plans only: training is logged in his own app ---- */
-let nextC=null;let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{},cu:{},fill:'one',own:[]},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed','cu'])if(!W[k]||typeof W[k]!=='object')W[k]={};if(!Array.isArray(W.own))W.own=[];
+let nextC=null;let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{},cu:{},fill:'one',own:[]},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed','cu','mix'])if(!W[k]||typeof W[k]!=='object')W[k]={};if(!Array.isArray(W.own))W.own=[];
 const keepW=()=>{store.set('evolt-plan-v1',W);Sync.mark()},GR=[['push','Push'],['pull','Pull'],['legs','Legs'],['upper','Upper body'],['lower','Lower body'],['full','Full body'],['core','Core']],TP=[['machine','Machines'],['free','Free weights'],['home','Home']],NM=Object.fromEntries(GR);
 const GT={push:'Chest, shoulders and triceps',pull:'Back, rear shoulders and biceps',legs:'Thighs, glutes and calves',upper:'Chest, back, shoulders and arms',lower:'Legs with some trunk work',full:'One main move for each big muscle',core:'Abs and trunk'};
 const PL=[['ul','Upper, lower'],['ppl','Push, pull, legs'],['full','Full body']],ORDER=Object.keys(EX),KIND={m:'Machine',p:'Machine',b:'Barbell',e:'EZ bar',d1:'Dumbbell',d2:'Dumbbells',w:'Body weight'};
@@ -400,6 +400,13 @@ const packed=({p,s,g})=>(p?1:0)+(s?1:0)+(g?1:0)>1?{k:'x',p,s,g}:p?p==='g:'+queue
 const parts=W=>!W||W.k==='u'?{p:'',s:'',g:''}:W.k==='x'?{p:W.p,s:W.s,g:W.g}:W.k==='o'&&isSit(W.id)?{p:'',s:W.id,g:''}:W.k==='o'&&isGoal(W.id)?{p:'',s:'',g:W.id}:{p:W.k+':'+W.id,s:'',g:''};
 const sitNow=()=>parts(W.pick).s;
 const KITS={busy:'dumbbells',travel:'no equipment',abs:'no equipment',stand:'dumbbells',standbw:'no equipment'},POOL={busy:'db',travel:'none',abs:'none',stand:'stand',standbw:'standbw'};
+/* other exercises for the same workout: the same main muscle, allowed by the same place, situation and goal. A machine gives way to another machine when there is one. `n` is how often he shuffled: every exercise
+   moves that many places along its own list, closest first, and round again. An exercise without another choice stays */
+let ALTS={};const altsOf=(k,s,g,bare)=>{const at=[k,s,g,bare,W.t].join();return ALTS[at]||(ALTS[at]=findAlts(k,s,g,bare))},findAlts=(k,s,g,bare)=>{const A=altList(k,s,g,bare,true);return A.length||kitClass(k)!=='machine'?A:altList(k,s,g,bare,false)},altList=(k,s,g,bare,same)=>{const e=EX[k],G=groupOf(k),cls=x=>kitClass(x)==='machine',easy=/^(bwsquat|sqcalf)$/;
+  return ORDER.filter(y=>y!==k&&groupOf(y)===G&&(!same||cls(y)===cls(k))&&(EX[y].mu[0]===e.mu[0]||moveOf(y)>=0&&moveOf(y)===moveOf(k))&&allow(y,s)&&(e.k==='e')===(EX[y].k==='e')&&(!bare||EX[y].k==='w')&&(!easy.test(y)||e.k==='w')&&(g!=='strong'||BIG.has(y)&&/[bmp]/.test(EX[y].k))&&!(/^d/.test(EX[y].k)&&kitOn()&&(EX[y].eq.some(q=>/kettlebell/.test(q))&&!kitList('kettlebell').length||waysOf(y).length&&shownW(y,'').big)))
+    .map(y=>({y,s:overlap(k,y)+(moveOf(y)>=0&&moveOf(y)===moveOf(k)?.5:0)+(BIG.has(y)===BIG.has(k)?.3:0)})).sort((a,b)=>b.s-a.s).map(x=>x.y).filter((y,i,A)=>!BIG.has(k)||(A.some(z=>BIG.has(z))?BIG.has(y):overlap(k,y)>=.6))};   // a big move gives way to another big one when there is one
+function swapped(L,n,s,g,bare,used=new Set()){if(!n)return L;const keep=new Set(L.filter(x=>!altsOf(x.k,s,g,bare).length).map(x=>x.k));
+  return L.map(x=>{if(keep.has(x.k)){used.add(x.k);return x}const A=[x.k,...altsOf(x.k,s,g,bare)];for(let i=0;i<A.length;i++){const k=A[(n+i)%A.length];if(!used.has(k)&&!keep.has(k)){used.add(k);return k===x.k?x:{...x,k}}}return null}).filter(Boolean)}
 function build(p){
   if(p&&p.k==='x'&&mixUp(p.p,p.s,p.g).no)return build(packed(p.s?{p:p.p,s:p.s,g:''}:{p:p.p,s:'',g:''}).k==='x'&&!mixUp(p.p,p.s,'').no?{k:'x',p:p.p,s:p.s,g:''}:p.p?{k:p.p[0],id:p.p.slice(2)}:{k:'o',id:p.s||p.g});
   const q=queue(),short=!!p&&/^(quick|abs|standbw)$/.test(p.k==='o'?p.id:p.s||''),M=short&&W.min>30?0:W.min||0;let c=null,more=null; // a quick workout has no long version
@@ -410,13 +417,18 @@ function build(p){
   if(!c){const own=p&&p.k==='g'&&NM[p.id],g=own?p.id:q.up[0],on=q.last&&wo.some(w=>isStr(w)&&dayNo(w.date)===Math.floor(nowNo()));c={id:'g:'+g+W.t,g,title:NM[g],sub:GT[g],why:own?'':q.last?(on?'You trained today, so this is for next time.':`Next in your plan, after ${q.k==='full'?'full body':q.k==='core'?'core':q.k} on ${shortDate(q.last.date)}.`):'A good place to start.',L:LIB.prog[W.t][g].map(k=>({k}))};more=poolOf({legs:['bridge'],lower:['bridge'],upper:['lateral']}[g],{upper:'full',lower:'legs'}[g]||g,W.t)}
   /* his own version of a list, kept for this workout at this length, is shown exactly as he left it */
   c.at=M;c.short=short;c.key=c.id+(M?':'+M:'');const my=c.own&&!M?c.own.L:W.cu[c.key];c.edited=!c.own&&!!my||!!(c.own&&M&&my);
-  if(my){c.B=[];for(const x of my){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
+  const Q=parts(p),bare0=c.kit==='no equipment',turn=(W.mix||{})[my?'e:'+c.key:c.id]||0,used=new Set(),mix=L=>swapped(L,turn,Q.s,Q.g,bare0,used);c.mixKey=my?'e:'+c.key:c.id;c.turn=turn;if(turn)c.edited=true;
+  c.stay=L=>L.filter(x=>!altsOf(x.k,Q.s,Q.g,bare0).length).map(x=>x.k);
+  if(my){c.B=[];for(const x of mix(my.filter(x=>EX[x.k]))){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
   const e=W.ed[c.id],seen=new Set();if(e)c.edited=true;
   if(e)c.L=c.L.map(x=>e[x.k]!==undefined?(e[x.k]?{k:e[x.k],was:x.k}:null):x).filter(Boolean);
   c.L=c.L.filter(x=>!seen.has(x.k)&&seen.add(x.k));
-  const G0=new Set(c.L.map(x=>groupOf(x.k))),mus=new Set(c.L.flatMap(x=>EX[x.k].mu)),own=k=>G0.has(groupOf(k))&&mus.has(EX[k].mu[0]),mixed=B=>B.flat().some(x=>x.add&&!own(x.k));c.B=fit(c.L,M,c.scheme,more);let other=mixed(c.B);
+  const L0=c.L;c.L=mix(c.L);const G0=new Set(L0.map(x=>groupOf(x.k))),mus=new Set([...L0,...c.L].flatMap(x=>EX[x.k].mu)),own=k=>G0.has(groupOf(k))&&mus.has(EX[k].mu[0]),others=B=>B.flat().some(x=>x.add&&!own(x.k));/* what fills the time is shuffled too */
+  const stir=A=>turn&&A?[...new Set(swapped(A.map(k=>({k})),turn,Q.s,Q.g,bare0).map(x=>x.k).concat(A.filter(k=>!L0.some(x=>x.k===k))))]:A;c.B=fit(c.L,M,c.scheme,stir(more));let other=others(c.B);
   /* legs with chest or shoulders is a workout for the whole body: it has no focus to keep. A focus gets 4 sets at most, never 5 to fill the time */
-  if(other&&!(G0.has('legs')&&(G0.has('chest')||G0.has('shoulders')))){c.fill=true;if(W.fill!=='all'){other=false;const s=parts(p).s,bare=c.kit==='no equipment';c.B=fit(c.L,M,c.scheme,[...(more||[]).filter(own),...(c.id.startsWith('o:ez')?['ezrevp']:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].flatMap(i=>[...G0].map(g=>MOREOF[g][i])).filter(k=>k&&own(k)&&allow(k,s)&&(!bare||EX[k].k==='w')))],M<45?CAP:(G0.size===1?ALONE:MOST)[M<60?45:60])}}
+  if(other&&!(G0.has('legs')&&(G0.has('chest')||G0.has('shoulders')))){c.fill=true;if(W.fill!=='all'){other=false;const s=parts(p).s,bare=c.kit==='no equipment';c.B=fit(c.L,M,c.scheme,stir([...(more||[]).filter(own),...(c.id.startsWith('o:ez')?['ezrevp']:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].flatMap(i=>[...G0].map(g=>MOREOF[g][i])).filter(k=>k&&own(k)&&allow(k,s)&&(!bare||EX[k].k==='w')))]),M<45?CAP:(G0.size===1?ALONE:MOST)[M<60?45:60])}}
+  /* an easy day stays as short as it was */
+  if(turn&&c.scheme==='easy'){const m=W.mix;W.mix={};try{c.B=c.B.slice(0,build(p).B.length)}finally{W.mix=m}}
   if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=Math.max(5,Math.round(secs(c.B)/300)*5);
   if(M&&c.min<M-8)c.why=`Complete at about ${c.min} min. ${c.scheme==='easy'||effOf(c.scheme)==='easy'?'An easy day stays short.':'More sets of these same moves would add little.'}`;else if(other)c.why='Other muscles fill the time, so none gets too many sets.';if(other&&c.kit==='EZ bar')c.kit+=' and '+TP.find(t=>t[0]===W.t)[1].toLowerCase();
   return c;
@@ -454,7 +466,16 @@ function lengths(C){if(C.short)return MIN.slice(0,2).concat([['30','30 min']]);c
 function newDay(){const d=Math.floor(nowNo());if(W.on!==d){W.on=d;W.pick=null;W.min=0;W.eff='';keepW()}}
 /* editing: every change writes the whole list */
 let editing='';const planList=C=>C.B.flatMap((b,i)=>b.map(x=>b.length>1?{k:x.k,s:x.s0||x.s,p:i}:{k:x.k,s:x.s0||x.s}));
-function setList(C,L){if(C.own&&!W.min)C.own.L=L;else W.cu[C.key]=L;keepW();workout()}
+function setList(C,L){if(C.own&&!W.min)C.own.L=L;else W.cu[C.key]=L;delete W.mix['e:'+C.key];keepW();workout()}
+/* the list as it was before his changes, to say what is different */
+function plain(C){const a=W.cu,b=W.mix,c=W.ed;W.cu={};W.mix={};W.ed={};try{return build(W.pick)}finally{W.cu=a;W.mix=b;W.ed=c}}
+function noteRow(C){const el=$('wnote'),on=C.edited&&C.L.length&&!editing;el.hidden=!on;if(!on){el.innerHTML='';return}const names=L=>L.slice(0,3).map(k=>`<span>${EX[k].n}</span>`).join(', ')+(L.length>3?` <span>and ${L.length-3} more</span>`:''),line=(t,L)=>L.length?`<span class="ln"><b>${t}</b> ${names(L)}</span>`:'';let txt;
+  if(C.turn){const st=C.stay(C.L);txt='<span class="ln">Shuffled. Same muscles, other exercises.</span>'+line('No other choice here for:',st.filter(k=>groupOf(k)!=='core'||st.length<3))}
+  else{const A=(C.own?C.own.L:plain(C).L).map(x=>x.k),B=C.L.map(x=>x.k),out=A.filter(k=>!B.includes(k)),add=B.filter(k=>!A.includes(k));txt=line('You took out:',out)+line('You added:',add)||'<span class="ln">Your own sets or order.</span>'}
+  el.innerHTML=`<p>${txt}</p><button class="lnk" id="wreset">Undo</button>`}
+const undoAll=C=>{delete W.ed[C.id];if(!C.own||W.min)delete W.cu[C.key];delete W.mix['e:'+C.key];delete W.mix[C.id];keepW();workout()};
+/* the next set of exercises that really differs from this one */
+function shuffle(C){const K=C.mixKey,was=C.L.map(x=>x.k).sort().join(),n0=C.turn;for(let i=1;i<=24;i++){W.mix[K]=n0+i;if(current().L.map(x=>x.k).sort().join()!==was)break;if(i===24)W.mix[K]=n0}keepW();workout()}
 const each=(e,kg)=>e.k==='d2'?`two dumbbells${half(e)>1?`<br>${num(kg)} kg in all`:''}`:e.k==='d1'?'one dumbbell':/[be]/.test(e.k)?(e.k==='b'&&!kg?'just the bar':'of plates,<br>plus the bar'):'';
 /* heavy sets: near 80% of the best single estimated from past sets */
 function heavy(k,t){const e=EX[k];if(e.k==='w'||!t.best||!t.best.kg&&e.k!=='b'||t.old)return t;const bar=BAR(e),one=(t.best.kg+bar)*(1+Math.min(t.best.r,15)/30),aim=one*.8-bar;let kg=t.best.kg;while(upFrom(e,kg)<=aim+(e.k==='m'?one*.05:.5)&&kg<400)kg=upFrom(e,kg);const r=Math.max(4,Math.min(8,Math.floor(30*(one/(kg+bar)-1))-1));return {...t,kg,r,why:`About ${Math.round((kg+bar)/one*100)}% of your estimated best single lift. `.trim()}}
@@ -560,7 +581,7 @@ function heroPic(C){
 }
 new ResizeObserver(()=>heroPic()).observe($('wpic'));
 function workout(){
-  newDay();
+  newDay();ALTS={};
   stackSteps();const C=current(),q=queue();
   // this week
   const today=Math.floor(nowNo()),mon=today-((new Date(today*DAY).getUTCDay()+6)%7),done=[...Array(7)].map((_,i)=>wo.filter(w=>dayNo(w.date)===mon+i&&isStr(w))),n=done.flat().length,D=days();
@@ -578,11 +599,11 @@ function workout(){
   say('time',C.at?`${C.at} min`:'Any');say('kit',$('wtype').hidden?'':sitNow()==='stand'?(W.t==='home'?'At home':'At the gym'):TP.find(t=>t[0]===W.t)[1]);say('eff',$('weffb').hidden?'':{easy:'Lighter',same:'Same',up:'Harder'}[ef]);
   $('wfit').querySelectorAll('button').forEach(b=>b.onclick=()=>{show($('dfit'));$('dfit').querySelector('.db').scrollTop=0});
   nextC=C;const first=C.L[0],E=editing===C.key;if(!E)editing='';$('wstart').disabled=!first;$('wstart').textContent=first&&Timer.going()?'Continue':'Start workout';$('wstart').onclick=()=>{if(first){Timer.start(C);openEx(Timer.next(C),C)}};Timer.page(C);$('wcopy').hidden=!first||E;$('wcopy').querySelector('b').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);$('wrestd').hidden=!first||E;if(E)$('wstr').hidden=true;else strRow();
-  $('wedit').textContent=E?'Done':'Edit';$('wedit').setAttribute('aria-pressed',String(E));$('wedit').onclick=()=>{editing=E?'':C.key;workout()};
+  noteRow(C);$('wshuf').hidden=E||!first||Timer.going()||C.stay(C.L).length===C.L.length;$('wshuf').onclick=()=>shuffle(C);$('wedit').textContent=E?'Done':'Edit';$('wedit').setAttribute('aria-pressed',String(E));$('wedit').onclick=()=>{editing=E?'':C.key;workout()};
   const warm=warmers(C);let at=0;const line=(x,two)=>{const t=shownW(x.k,C.scheme),i=at++;return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t,x.s)}${past(x.k).length?'':' <i class="newx">New for you</i>'}</small>${C.scheme==='heavy'&&warm.has(x.k)?`<small class="warm"><i>Warm-up${C.scheme==='heavy'?'':' if you like'}:</i> <i>${warmText(x.k,C.scheme)}</i></small>`:''}</span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`};
-  $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Superset</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes</button></li>':'');
+  $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Superset</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('');
   $('wrest').innerHTML=restRows(C).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-  $('wlist').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openEx(C.L[+b.dataset.i],C));if(E)editList(C);if($('wreset'))$('wreset').onclick=()=>{delete W.ed[C.id];delete W.cu[C.key];keepW();workout()};
+  $('wlist').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openEx(C.L[+b.dataset.i],C));if(E)editList(C);if($('wreset'))$('wreset').onclick=()=>undoAll(C);
   const on=$('onow');on.hidden=!first;on.innerHTML=first?`${pic(first.k)}<span><b>Next workout: ${low1(C.title)}</b><small>${C.L.length} exercise${C.L.length===1?'':'s'}, about ${C.min} min</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`:'';on.onclick=()=>{showTab('workout');$('scroll').scrollTop=0};
   // the weekly plan: what comes after today
   const up=q.up.slice(W.pick?0:1,3);$('wup').innerHTML=up.map((g,i)=>`<button class="wx" data-g="${g}" data-n="${i}">${pic(LIB.prog[W.t][g][0])}<span><b>${NM[g]}</b><small>${W.pick&&!i?'Next in your plan':GT[g]}</small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>`).join('');

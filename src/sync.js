@@ -1,14 +1,14 @@
 /* ---- the same settings on every device ---- */
 /* Home weights, own workouts, edited lists and the plan are kept in the page's private store: one document for each person, which nobody else can read. localStorage stays the first copy,
    so everything works offline and in a view without the store. Each setting carries the time of its last change, and the newest one wins */
-const SYNC=['kit','own','kg','db','plan','days','mode','ed','cu','tr','sh','fill'],Sync=(()=>{
+const SYNC=['kit','own','kg','db','plan','days','mode','ed','cu','tr','sh','fill','mix'],Sync=(()=>{
   const K='fitass-sync-v1',S=Object.assign({at:{},was:{}},store.get(K)||{}),now=k=>JSON.stringify(W[k]===undefined?null:W[k]),START={plan:'"ul"',days:'0',mode:'"up"',fill:'"one"'},empty=(k,j)=>/^(null|\{\}|\[\]|""|\{"dumbbell":\{\}\}|\{"kettlebell":\{\}\}|\{"dumbbell":\{\},"kettlebell":\{\}\})$/.test(j)||START[k]===j;
   let doc=null,ready=false,busy=false,again=false,timer=0,state='off';const keep=()=>store.set(K,S);
   /* set before the first sync: 1 is older than any real change, so it never beats one */
   for(const k of SYNC)if(!S.at[k]){const j=now(k);S.was[k]=j;if(!empty(k,j))S.at[k]=1}keep();
   /* an exercise that this copy of the page does not know is left out, so a list from a newer copy cannot break it */
   const known=v=>Array.isArray(v)?v.filter(x=>!(x&&x.k&&typeof x.k==='string'&&!x.id&&!EX[x.k])).map(known):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,known(x)])):v;
-  const right={kit:'o',kg:'o',ed:'o',cu:'o',tr:'o',own:'a'},fits=(k,v)=>right[k]==='a'?Array.isArray(v):right[k]?v&&typeof v==='object'&&!Array.isArray(v):true;
+  const right={kit:'o',kg:'o',ed:'o',cu:'o',tr:'o',mix:'o',own:'a'},fits=(k,v)=>right[k]==='a'?Array.isArray(v):right[k]?v&&typeof v==='object'&&!Array.isArray(v):true;
   /* two devices that were both set up before they first met: keep the workouts and weights of both */
   const join=(k,a,b)=>k==='own'?[...b,...a.filter(x=>!b.some(y=>y.id===x.id))]:Object.fromEntries(['dumbbell','kettlebell'].map(t=>[t,{...(a||{})[t],...(b||{})[t]}]));
   function take(d){if(!d||!d.at||!d.v)return false;let hit=false;

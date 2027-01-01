@@ -660,7 +660,7 @@ Set done|เสร็จเซ็ต
 Set # of #|เซ็ตที่ # จาก #
 # sets done|ครบ # เซ็ตแล้ว
 # set done|ครบ # เซ็ตแล้ว
-Rest, then set # of #|พัก แล้วทำเซ็ตที่ # จาก #
+Then set # of #|ต่อไป เซ็ต # จาก #
 Rest|พัก
 Change over, no long rest|เปลี่ยนท่า ไม่ต้องพักนาน
 Go to the next exercise|ไปท่าถัดไป
@@ -695,3 +695,10 @@ Time|เวลา
 Where|สถานที่
 Effort|ความหนัก
 Same|เท่าเดิม
+Shuffle|สุ่มท่าใหม่
+Shuffled. Same muscles, other exercises.|สุ่มท่าใหม่แล้ว กล้ามเนื้อเดิม แต่เปลี่ยนท่า
+No other choice here for:|ไม่มีท่าอื่นให้เลือกแทน:
+You took out:|คุณเอาออก:
+You added:|คุณเพิ่ม:
+Your own sets or order.|จำนวนเซ็ตหรือลำดับที่คุณปรับเอง
+and # more|และอีก # ท่า

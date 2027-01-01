@@ -46,7 +46,7 @@ const Timer=(()=>{
     const on=$('dex').open&&C&&x,tm=$('tm');tm.hidden=!on;const time=running();
     if(on){const k=x.k,n=x.s||3,d=did(k),h=HOLD_S.has(k),end=!!(R&&R.ph==='end'&&d),ph=live()?R.ph:'',full=d>=n,busy=/^(ready|turn|hold)$/.test(ph),rest=ph==='rest'||ph==='swap',ready=!busy&&!rest&&!full&&!end,set=`set ${d+1} of ${n}`,a=aim(k);
       tm.dataset.ph=ph;if(!time)text($('tmb'),end?'Workout done':full?`${n} set${n===1?'':'s'} done`:'S'+set.slice(1));if(!time)$('tmbar').style.transform='scaleX(0)';
-      const sub=end?'Copy your log next':ph==='ready'?'Get into position':ph==='turn'?'Swap sides':ph==='hold'?(R.side?`Hold, side ${R.side} of 2`:'Hold, and keep breathing'):ph==='swap'?'Change over, no long rest':rest?(full?'Rest':`Rest, then ${set}`):full?'Go to the next exercise':h&&SIDES.has(k)?'Each side':'';
+      const sub=end?'Copy your log next':ph==='ready'?'Get into position':ph==='turn'?'Swap sides':ph==='hold'?(R.side?`Hold, side ${R.side} of 2`:'Hold, and keep breathing'):ph==='swap'?'Change over, no long rest':rest?(full?'Rest':`Then ${set}`):full?'Go to the next exercise':h&&SIDES.has(k)?'Each side':'';
       text($('tms'),sub);$('tmu').hidden=!(live()||end)||!R.H.length||busy;
       $('tmr').hidden=!ready;if(ready){text($('tmr').querySelector('b'),String(a));text($('tmr').querySelector('small'),h?'s':'reps');$('tmr').classList.toggle('less',a<plan(k))}
       const g=$('tmgo');g.hidden=full&&!rest&&!end;g.className='btn big'+(rest||busy?' ghost':'');text(g,end?'See log':rest?'Skip':busy?'Stop':h?'Start':'Set done');
