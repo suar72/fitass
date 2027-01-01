@@ -101,6 +101,32 @@ with sync_playwright() as p:
     assert eff['same'] == [20, 27, 20, 30] and eff['up'] == [22, 30, 22, 35] and eff['easy'] == [15, 20, 15, 25], f'same repeats the last session, harder is never less, lighter is less, {eff}'
     assert eff['only'] and eff['upper'] and eff['all'] and eff['keep'] and eff['fresh'].startswith('New for you'), f'core stays core unless other muscles are asked for, {eff}'
     assert not eff['len'] and eff['short'] == ['0', '15', '30'], f"30, 45 and 60 minutes should each give another workout, {eff['len']} {eff['short']}"
+    # the timer, on a real clock: fewer reps, rest, a hold that ends by itself, a superset, and the log
+    was_tab = page.evaluate('tab')
+    page.evaluate("""()=>{W.mute=true;W.pick={k:'u',id:'t'};W.on=Math.floor(nowNo());W.min=0;W.eff='';W.own.push({id:'t',n:'Timer test',L:[{k:'crunch',s:2},{k:'plank',s:1},{k:'sideplank',s:1},{k:'goblet',s:1,p:7},{k:'curl',s:1,p:7}]});for(const k of ['goblet','curl'])W.kg[k]={kg:k==='curl'?20:10,at:(t=>t.last?t.last.date:'')(target(k,'up'))};W.t='free';W.db='both';showTab('workout');workout()}""")
+    page.click('#wstart'); first = int(page.inner_text('#tmr b')); page.click('#tmr [data-d="-1"]'); page.click('#tmr [data-d="-1"]'); page.click('#tmgo')
+    assert page.inner_text('#tmb') in ('1:00', '0:59') and 'set 2 of 2' in page.inner_text('#tms'), page.inner_text('#tm')
+    page.click('#tmadd'); assert page.inner_text('#tmb').startswith('1:1'), page.inner_text('#tmb')
+    page.click('#tmgo'); assert int(page.inner_text('#tmr b')) == first - 2, 'fewer reps should carry on to the next set'
+    page.click('#tmgo'); page.wait_for_timeout(300); assert page.inner_text('#dext') == 'Plank', 'the next exercise should open by itself'
+    page.click('#tmu'); page.wait_for_timeout(300); assert page.inner_text('#dext') == 'Crunch' and page.inner_text('#tmb') == 'Set 2 of 2', 'undo goes back'
+    page.click('#tmgo'); page.click('#tmgo')
+    for _ in range(12): page.click('#tmr [data-d="-1"]')
+    assert page.inner_text('#tmr b') == '5'
+    page.click('#tmgo'); page.wait_for_timeout(1000); assert page.inner_text('#tms') == 'Get into position'
+    page.wait_for_timeout(3000); assert page.inner_text('#tms').startswith('Hold'), page.inner_text('#tm')
+    page.wait_for_timeout(5200); assert page.inner_text('#dext') == 'Side Plank', page.inner_text('#dext')
+    page.click('#tmgo')
+    for _ in range(12): page.click('#tmr [data-d="-1"]')
+    page.click('#tmgo'); page.wait_for_timeout(8700); assert page.inner_text('#tms') == 'Swap sides', page.inner_text('#tm')
+    page.evaluate("$('dex').close()"); page.wait_for_timeout(300); assert page.is_visible('#tmini'), 'a running timer stays in view'
+    page.click('#tmini'); page.wait_for_timeout(10500); assert page.inner_text('#dext') == page.evaluate("EX.goblet.n"), page.inner_text('#dext')
+    page.click('#tmgo'); page.click('#tmgo'); page.wait_for_timeout(300); assert 'Change over' in page.inner_text('#tms'), 'a superset goes to its partner'
+    page.click('#tmgo'); page.click('#tmgo'); assert page.inner_text('#tmb') == 'Workout done', page.inner_text('#tm')
+    page.click('#tmgo'); log = page.inner_text('.wlogt')
+    assert f'Crunch (Bodyweight): {first-2}, {first-2} reps' in log and 'Plank (Bodyweight): 5 s hold' in log and 'each side): 5 s hold' in log and '× 10 kg' in log and '× 2 × 10 kg' in log and '6 sets' in log, log
+    page.click('#logdel'); page.click('#logdel'); page.wait_for_timeout(300); assert not page.is_visible('#wlog') and page.evaluate("Timer.log()") == ''
+    page.evaluate("W.own=W.own.filter(u=>u.id!=='t');W.pick=null;W.kg={};W.t='machine';delete W.mute;keepW();workout()"); page.evaluate('t=>showTab(t)', was_tab); page.wait_for_timeout(600)
     sets = page.evaluate("""()=>{const v=[['Date','Time','Workout','Set','Exercise','Equipment','Kind','Reps','Seconds','Weight (kg)','Body weight (kg)','As exported'],
       ['2026-03-02','9:05','Strength','2','Pull Up','','Working','8','','40','70',''],['2026-03-02','9:05','Strength','1','Plank','','Warm-up','','30','','',''],['2026-03-02','9:05','Strength','3','Curl','EZ bar','Drop set','10','','12.5','','']];
       const W1=withSets([{date:'2026-03-02',time:'09:05',type:'Strength',log:'old'},{date:'2026-03-03',time:'09:05',type:'Strength',log:'kept'}],v);
@@ -160,16 +186,21 @@ with sync_playwright() as p:
     assert page.evaluate('dex.open')
     assert page.locator('#moveplay').is_visible()
     page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
-    SAID = "()=>[...document.querySelectorAll('nav.tabs button,#wfit button,#wlist b,#wtitle,.wx b')].map(e=>e.textContent).join('|')"
+    SAID = "()=>[...document.querySelectorAll('nav.tabs button,#dfit button,#wlist b,#wtitle,.wx b')].map(e=>e.textContent).join('|')"
     english = page.evaluate(SAID)
     names = page.evaluate("[...document.querySelectorAll('#wlist b,#wtitle')].map(e=>e.textContent)")
+    # the three settings on the page open one sheet, and say what was chosen there
+    keep_tab = page.evaluate('tab'); page.evaluate("showTab('workout')"); page.wait_for_timeout(500)
+    page.click('#wfit [data-f=time]'); page.click('#wmin [data-k="45"]'); page.click('#weff [data-k=easy]'); page.click('#dfit [data-x]')
+    assert page.inner_text('#wfit [data-f=time] b') == '45 min' and page.inner_text('#wfit [data-f=eff] b') == 'Lighter', page.inner_text('#wfit')
+    page.evaluate("W.min=0;W.eff='';keepW();workout()"); page.evaluate('t=>showTab(t)', keep_tab); page.wait_for_timeout(500)
     page.click('#menu')
     page.click('#lang [data-k=th]')
     page.wait_for_timeout(200)
     assert page.evaluate("document.documentElement.lang") == 'th' and 'ที่บ้าน' in page.evaluate(SAID), 'Thai should reach the buttons'
     assert page.evaluate("[...document.querySelectorAll('nav.tabs button')].map(e=>e.textContent.trim()).join()") == 'Overview,Body,Workout,Progress,Plan', 'the tab bar stays in English'
     assert page.evaluate("[...document.querySelectorAll('#wlist b,#wtitle')].map(e=>e.textContent)") == names, 'names of workouts and exercises stay in English'
-    page.evaluate("document.querySelector('#wfit button').click()")
+    page.evaluate("document.querySelector('#dfit button[data-k]').click()")
     page.wait_for_timeout(200)
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), 'Thai should fit the screen'
     page.click('#lang [data-k=en]')

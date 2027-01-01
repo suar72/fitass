@@ -5,7 +5,7 @@
 - Never use real figures, dates or names in code, comments, tests, commit messages or screenshots. Use `example/`.
 - Edit `src/`, then `python3 build.py` and `python3 tests/smoke.py`. `dist/` is built, never edited.
 - Design: deep teal night theme, mint accent, coral for what needs attention. Nested corners: outer radius = inner radius + gap. No liquid glass library (removed for performance).
-- The Workout tab makes the programme only. It does not log workouts.
+- The Workout tab makes the programme. While a workout runs it times rest and holds and keeps the sets on the device, as text to copy (`src/timer.js`). It never writes workouts to the sheet.
 - Exercise advice needs a real source. Do not invent any.
 - After replacing a squat or deadlift clip, run `node tools/barpath.js`, then `node tools/wrists.js --check`.
 - After replacing any other clip, run `node tools/form.js` (straight arms at the end of presses, leg press depth) and `node tools/form.js --check`.

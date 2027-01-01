@@ -34,7 +34,7 @@ def thai():
 parts = {
     '/*PARSER*/': cut('parser.js') + cut('fields.js') + cut('workouts.js'),
     '/*LANG*/': read('src/lang.js').replace('/*TH*/{}', thai()),
-    '/*TRAIN*/': read('src/train.js') + read('src/workout.js') + read('src/progress.js') + read('src/art.js') + read('src/terrain.js') + read('src/scapes.js') + read('src/stretch.js') + read('src/sync.js'),
+    '/*TRAIN*/': read('src/train.js') + read('src/timer.js') + read('src/workout.js') + read('src/progress.js') + read('src/art.js') + read('src/terrain.js') + read('src/scapes.js') + read('src/stretch.js') + read('src/sync.js'),
     '/*SHARES*/{}': read('data/shares.json'),
     '/*HEADS*/{}': read('data/heads.json').strip(),
     '/*POSES*/{}': read('data/poses.json').strip(),
