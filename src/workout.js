@@ -297,7 +297,7 @@ function openMuscle(k){
 }
 
 /* ---- Workout tab: today's program and templates by goal. It plans only: training is logged in his own app ---- */
-let nextC=null;let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{},cu:{},own:[]},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed','cu'])if(!W[k]||typeof W[k]!=='object')W[k]={};if(!Array.isArray(W.own))W.own=[];
+let nextC=null;let W=Object.assign({t:'machine',pick:null,plan:'ul',days:0,mode:'up',min:0,kg:{},ed:{},cu:{},fill:'one',own:[]},store.get('evolt-plan-v1')||{});for(const k of ['kg','ed','cu'])if(!W[k]||typeof W[k]!=='object')W[k]={};if(!Array.isArray(W.own))W.own=[];
 const keepW=()=>{store.set('evolt-plan-v1',W);Sync.mark()},GR=[['push','Push'],['pull','Pull'],['legs','Legs'],['upper','Upper body'],['lower','Lower body'],['full','Full body'],['core','Core']],TP=[['machine','Machines'],['free','Free weights'],['home','Home']],NM=Object.fromEntries(GR);
 const GT={push:'Chest, shoulders and triceps',pull:'Back, rear shoulders and biceps',legs:'Thighs, glutes and calves',upper:'Chest, back, shoulders and arms',lower:'Legs with some trunk work',full:'One main move for each big muscle',core:'Abs and trunk'};
 const PL=[['ul','Upper, lower'],['ppl','Push, pull, legs'],['full','Full body']],ORDER=Object.keys(EX),KIND={m:'Machine',p:'Machine',b:'Barbell',e:'EZ bar',d1:'Dumbbell',d2:'Dumbbells',w:'Body weight'};
@@ -328,17 +328,18 @@ function secs(B){let t=B.flat().some(x=>x.k&&EX[x.k].k!=='w')?(W.min===15?120:18
 /* fit a list to the minutes there are: the most sets that fit, first moves first. Pairs only at 30 minutes or less, when they fit more in, and never for heavy sets.
    When the whole list fits and time is left, moves from `pool` are added. No muscle is filled up past CAP sets: the time goes to other muscles instead */
 const CAP={chest:12,back:15,shoulders:12,arms:12,legs:18,core:12};
-function fit(L,min,scheme,pool){
+function fit(L,min,scheme,pool,cap){
+  const CAP_=cap||CAP;
   const base=scheme==='easy'?2:3,pr=scheme==='pairs';if(!min)return blocksOf(L,base,scheme,pr);
   const T=min*60+60,long=min>=45;let best=null,top=0;
   for(const pair of pr?[true]:!long&&scheme!=='heavy'?[false,true]:[false])for(let n=L.length;n>0;n--)for(const st of base===2?[2]:!long?[3,2]:[3]){const B=blocksOf(L.slice(0,n),st,scheme,pair);if(n*st>top&&secs(B)<=T){top=n*st;best=B}}
   if(!best)best=blocksOf(L.slice(0,1),2,scheme,false);
   const whole=best.flat().length===L.length&&best[0][0].s===base&&(pr||best.every(b=>b.length===1));if(!long&&!(whole&&min===30))return best;
   const count=B=>{const c={};B.flat().forEach(x=>{const g=groupOf(x.k);c[g]=(c[g]||0)+x.s});return c};
-  if(whole){let M=L;for(const k of pool||[]){const g=groupOf(k);if(M.some(x=>x.k===k)||(count(best)[g]||0)+base>CAP[g])continue;const B=blocksOf([...M,{k,add:true}],base,scheme,pr);if(secs(B)<=T){best=B;M=[...M,{k,add:true}]}}}
+  if(whole){let M=L;for(const k of pool||[]){const g=groupOf(k);if(M.some(x=>x.k===k)||(count(best)[g]||0)+base>CAP_[g])continue;const B=blocksOf([...M,{k,add:true}],base,scheme,pr);if(secs(B)<=T){best=B;M=[...M,{k,add:true}]}}}
   if(!long)return best;
   /* a fourth set for the first moves, then, when nothing else fits, a little more of the same */
-  for(const [most,over] of base===3?[[4,1],[5,1.35]]:[])for(const b of best){const c=count(best);if(secs(best)>T-420&&most>4||b.some(x=>x.s>=most||(c[groupOf(x.k)]||0)>=CAP[groupOf(x.k)]*over))continue;b.forEach(x=>x.s++);if(secs(best)>T)b.forEach(x=>x.s--)}
+  for(const [most,over] of base===3?(cap?[[4,1]]:[[4,1],[5,1.35]]):[])for(const b of best){const c=count(best);if(secs(best)>T-420&&most>4||b.some(x=>x.s>=most||(c[groupOf(x.k)]||0)>=CAP_[groupOf(x.k)]*over))continue;b.forEach(x=>x.s++);if(secs(best)>T)b.forEach(x=>x.s--)}
   /* when other muscles join a core session, the big moves come first, while fresh */
   return best.some(b=>b.some(x=>x.add))&&groupOf(L[0].k)==='core'?[...best.filter(b=>!MAT.has(b[0].k)&&groupOf(b[0].k)!=='core'),...best.filter(b=>MAT.has(b[0].k)||groupOf(b[0].k)==='core')]:best;
 }
@@ -350,6 +351,8 @@ const FILL={machine:{chest:['chestpress','pecdeck'],back:['pulldown','row'],shou
   stand:{back:['rear'],shoulders:['standpress','lateral','arnold'],arms:['curl','ohstand','hammer'],legs:['dbrdl','goblet','sumosq'],core:['sidebend','windmill','carry']},standbw:{legs:['bwsquat']},
   none:{chest:['pushup'],legs:['bwsquat','bridge'],core:['bicycle','deadbug','legraise','crunch']}};
 const NEXT={chest:['back','shoulders','legs','core','arms'],back:['chest','shoulders','legs','core','arms'],shoulders:['back','chest','legs','core','arms'],arms:['back','chest','shoulders','legs','core'],legs:['core','back','chest','shoulders'],core:['legs','chest','back','shoulders'],push:['core','legs','back','arms'],pull:['core','legs','chest','arms'],full:['legs','back','chest','shoulders','arms','core']};
+/* A workout stays with its own muscles unless he lets others fill the time. Up to seven core moves: a choice of this page, not from a study */
+const COREMORE='sideplank legraise mcrunch russian sidebend carry situp windmill plank'.split(' '),ONLY=7*3;
 const poolOf=(first,focus,kit)=>{const F=FILL[kit],G=(NEXT[focus]||NEXT.full).filter(g=>F[g]),R=[];for(let i=0;i<3;i++)for(const g of G)if(F[g][i])R.push(F[g][i]);return [...(first||[]),...R]};
 /* how long since a muscle was the main one in 3 or more sets, in days */
 const sinceM=m=>{const i=MK.indexOf(m);for(let j=wo.length-1;j>=0;j--)if(split(wo[j]).main[i]>=3)return nowNo()-stamp(wo[j].date,wo[j].time);return 99};
@@ -404,25 +407,57 @@ function build(p){
   if(!c){const own=p&&p.k==='g'&&NM[p.id],g=own?p.id:q.up[0],on=q.last&&wo.some(w=>isStr(w)&&dayNo(w.date)===Math.floor(nowNo()));c={id:'g:'+g+W.t,g,title:NM[g],sub:GT[g],why:own?'':q.last?(on?'You trained today, so this is for next time.':`Next in your plan, after ${q.k==='full'?'full body':q.k==='core'?'core':q.k} on ${shortDate(q.last.date)}.`):'A good place to start.',L:LIB.prog[W.t][g].map(k=>({k}))};more=poolOf({legs:['bridge'],lower:['bridge'],upper:['lateral']}[g],{upper:'full',lower:'legs'}[g]||g,W.t)}
   /* his own version of a list, kept for this workout at this length, is shown exactly as he left it */
   c.at=M;c.short=short;c.key=c.id+(M?':'+M:'');const my=c.own&&!M?c.own.L:W.cu[c.key];c.edited=!c.own&&!!my||!!(c.own&&M&&my);
-  if(my){c.B=[];for(const x of my){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
+  if(my){c.B=[];for(const x of my){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
   const e=W.ed[c.id],seen=new Set();if(e)c.edited=true;
   if(e)c.L=c.L.map(x=>e[x.k]!==undefined?(e[x.k]?{k:e[x.k],was:x.k}:null):x).filter(Boolean);
   c.L=c.L.filter(x=>!seen.has(x.k)&&seen.add(x.k));
-  c.B=fit(c.L,M,c.scheme,more);const G0=new Set(c.L.map(x=>groupOf(x.k))),other=c.B.flat().some(x=>x.add&&!G0.has(groupOf(x.k)));c.L=c.B.flat();c.min=Math.max(5,Math.round(secs(c.B)/300)*5);
-  if(M&&c.min<M-8)c.why=`Complete at about ${c.min} min. ${c.scheme==='easy'?'An easy day stays short.':'More sets of these same moves would add little.'}`;else if(other)c.why='Other muscles fill the time, so none gets too many sets.';if(other&&c.kit==='EZ bar')c.kit+=' and '+TP.find(t=>t[0]===W.t)[1].toLowerCase();
+  const G0=new Set(c.L.map(x=>groupOf(x.k))),mus=new Set(c.L.flatMap(x=>EX[x.k].mu)),core=G0.size===1&&G0.has('core'),own=k=>G0.has(groupOf(k))&&mus.has(EX[k].mu[0]),mixed=B=>B.flat().some(x=>x.add&&!own(x.k));c.B=fit(c.L,M,c.scheme,more);let other=mixed(c.B);
+  /* legs with chest or shoulders is a workout for the whole body: it has no focus to keep. A focus gets 4 sets at most, never 5 to fill the time */
+  if(other&&!(G0.has('legs')&&(G0.has('chest')||G0.has('shoulders')))){c.fill=true;if(W.fill!=='all'){other=false;const s=parts(p).s,bare=c.kit==='no equipment';c.B=fit(c.L,M,c.scheme,[...(more||[]).filter(own),...(core?COREMORE.filter(k=>allow(k,s)&&(!bare||EX[k].k==='w')):[])],core?{...CAP,core:ONLY}:CAP)}}
+  if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=Math.max(5,Math.round(secs(c.B)/300)*5);
+  if(M&&c.min<M-8)c.why=`Complete at about ${c.min} min. ${c.scheme==='easy'||effOf(c.scheme)==='easy'?'An easy day stays short.':'More sets of these same moves would add little.'}`;else if(other)c.why='Other muscles fill the time, so none gets too many sets.';if(other&&c.kit==='EZ bar')c.kit+=' and '+TP.find(t=>t[0]===W.t)[1].toLowerCase();
   return c;
 }
 const current=()=>build(W.pick);
+/* how hard today: 'easy', 'same' or 'up'. Lighter is for one day. An easy day and heavy sets have their own rules, so they are left alone */
+const effOf=scheme=>/^(easy|heavy)$/.test(scheme||'')?'':W.eff||W.mode,ease=c=>c.B.forEach(b=>b.forEach(x=>{if(x.s>1){x.s0=x.s;x.s--}}));
+/* the last session of an exercise that can be repeated as it was, with what there is today */
+function lastOf(k){
+  const e=EX[k],kit=/^d/.test(e.k)&&kitOn(),O=kit?waysOf(k):[],hold=HOLD_S.has(k);
+  for(const p of past(k)){if(nowNo()-dayNo(p.date)>42)break;let r=p.r,kg=p.kg,sec=0;
+    if(hold){const S=p.sets.filter(s=>s.s>0);if(!S.length)continue;sec=median(S.map(s=>s.s));kg=Math.max(...S.map(s=>s.kg))}else if(!p.n)continue;
+    if(e.k==='w')return {...p,r,kg:null,sec};if(!kit)return {...p,r,kg,sec};
+    const h=kg/(e.k==='d2'?half(e):1),o=h&&O.find(o=>Math.abs(o.L/h-1)<.03);if(o)return {...p,r,kg,sec,o}}
+  return null}
+const few=(r,legs)=>Math.max(Math.min(r,5),Math.round(r*.75/legs)*legs),hold5=s=>Math.round(s/5)*5;
+/* the last session, done again, a step harder or lighter. A step is a tenth more reps, or the next weight he has when 8 reps are likely with it */
+function effort(k,t,l,m){
+  const e=EX[k],legs=/^(lunge|split)$/.test(k)&&l.r>=14?2:1,o={...t,none:false,old:false,last:l,kg:l.kg,r:l.r,kit:l.o,slow:false,big:false};
+  if(HOLD_S.has(k)){o.sec=m==='up'?(l.sec>=60?l.sec:Math.min(60,hold5(l.sec+5))):m==='easy'?Math.max(10,hold5(l.sec*.75)):l.sec;o.why=m==='up'?(o.sec>l.sec?'A little longer than last time.':'Already a long hold, so keep the time and brace harder.'):m==='easy'?'Shorter than last time, and one set less.':'Same as last time.';return o}
+  if(m==='easy'){o.r=few(l.r,legs);o.why='About a quarter fewer reps than last time, and one set less. Stop while you could still do 4 or more.';return o}
+  if(m==='same'){o.why='Same as last time.';return o}
+  const r0=l.r/legs,up=l.o&&waysOf(k).filter(x=>x.L>l.o.L*1.03).map(x=>({x,r:Math.floor(30*((1+r0/30)*l.o.L/x.L-1)+1e-6)})).filter(x=>x.r>=8).sort((a,b)=>a.x.L-b.x.L||a.x.cost-b.x.cost)[0];
+  if(up&&r0>=12)return {...o,kit:up.x,kg:wayKg(e,up.x),r:Math.min(30,up.r)*legs,why:`You did ${l.r} reps last time, so take your next weight and expect fewer.`};
+  const top=30,add=Math.max(1,Math.round(r0*.1))*legs;
+  if(l.r>=top){o.slow=true;o.why='You did 30 reps last time, so lower over 3 seconds and pause for 1 where it is hardest.';return o}
+  o.r=Math.min(top,l.r+add);o.why=o.r-l.r===1?'One more rep per set than last time.':`${o.r-l.r} more reps per set than last time.`;return o}
+/* under each exercise: what he did last time, when the plan differs from it, or that it is a suggestion */
+function lastLine(k,t,n){const P=past(k),hold=HOLD_S.has(k),e=EX[k];if(!P.length)return 'New for you, so this is a suggestion';
+  const S=P.map(p=>p.sets.filter(s=>hold?s.s>0:s.r>0&&s.r<=SUM)).find(s=>s.length);if(!S)return '';const v=S.map(s=>hold?s.s:s.r),kg=Math.max(...S.map(s=>s.kg)),a=v.every(x=>x===v[0])?`${v.length} × ${v[0]}`:v.join(', '),now=t.kg==null?null:t.kg;
+  const w=e.k!=='w'&&(kg||e.k==='b')&&Math.abs(kg-(now??-1))>.05?`, ${e.k==='b'&&!kg?'bar only':wt(e,kg)}`:'';return !w&&a===`${n} × ${hold?t.sec||30:t.r}`?'Same as last time':`<i>Last time:</i> <i>${a}${hold?' s':''}${w}</i>`}
 /* a choice and a length of time are for one day. The next day starts from the weekly plan again */
-function newDay(){const d=Math.floor(nowNo());if(W.on!==d){W.on=d;W.pick=null;W.min=0;keepW()}}
+function newDay(){const d=Math.floor(nowNo());if(W.on!==d){W.on=d;W.pick=null;W.min=0;W.eff='';keepW()}}
 /* editing: every change writes the whole list */
-let editing='';const planList=C=>C.B.flatMap((b,i)=>b.map(x=>b.length>1?{k:x.k,s:x.s,p:i}:{k:x.k,s:x.s}));
+let editing='';const planList=C=>C.B.flatMap((b,i)=>b.map(x=>b.length>1?{k:x.k,s:x.s0||x.s,p:i}:{k:x.k,s:x.s0||x.s}));
 function setList(C,L){if(C.own&&!W.min)C.own.L=L;else W.cu[C.key]=L;keepW();workout()}
 const each=(e,kg)=>e.k==='d2'?`two dumbbells${half(e)>1?`<br>${num(kg)} kg in all`:''}`:e.k==='d1'?'one dumbbell':/[be]/.test(e.k)?(e.k==='b'&&!kg?'just the bar':'of plates,<br>plus the bar'):'';
 /* heavy sets: near 80% of the best single estimated from past sets */
 function heavy(k,t){const e=EX[k];if(e.k==='w'||!t.best||!t.best.kg&&e.k!=='b'||t.old)return t;const bar=BAR(e),one=(t.best.kg+bar)*(1+Math.min(t.best.r,15)/30),aim=one*.8-bar;let kg=t.best.kg;while(upFrom(e,kg)<=aim+(e.k==='m'?one*.05:.5)&&kg<400)kg=upFrom(e,kg);const r=Math.max(4,Math.min(8,Math.floor(30*(one/(kg+bar)-1))-1));return {...t,kg,r,why:`About ${Math.round((kg+bar)/one*100)}% of your estimated best single lift. `.trim()}}
-function shownW(k,scheme){let t=target(k,W.mode);if(scheme==='heavy')t=heavy(k,t);else if(scheme!=='easy'&&!kitOn()&&trying(k,t)){const x=tryOf(k,t,trying(k,t));if(x)t={...x,tr:trying(k,t)}}const o=W.kg[k],use=o&&o.at===(t.last?t.last.date:'')?o.kg:null;if(/^d/.test(EX[k].k)&&kitOn())t=fitKit(k,t,use);if(scheme==='easy'&&!t.none)t={...t,r:Math.max(6,t.r-3),slow:false,why:'3 reps fewer than usual, so it stays easy.'};if(t.kit)return {...t,own:use!=null};return {...t,kg:use==null?t.kg:use,own:use!=null}}
-const HOLD_S=new Set(['plank','carry','sideplank']),goalText=(k,t,n=3)=>t.kit?`${n} × ${HOLD_S.has(k)?'30 s':t.r}${t.kit.how==='side'?' each side':''}, ${wayText(t.kit)}${t.slow?', slow':''}`:HOLD_S.has(k)?`${n} × 30 s${t.kg!=null&&EX[k].k!=='w'?`, ${wt(EX[k],t.kg)}`:''}`:`${n} × ${t.r}${t.kg!=null&&EX[k].k!=='w'?`, ${EX[k].k==='b'&&!t.kg?'bar only':wt(EX[k],t.kg)}`:''}`;
+function shownW(k,scheme){const m=effOf(scheme);let t=target(k,m==='easy'||m==='same'?'same':'up');if(scheme==='heavy')t=heavy(k,t);else if(scheme!=='easy'&&!kitOn()&&trying(k,t)){const x=tryOf(k,t,trying(k,t));if(x)t={...x,tr:trying(k,t)}}const o=W.kg[k],use=o&&o.at===(t.last?t.last.date:'')?o.kg:null;const l=m&&!t.tr&&lastOf(k),kit=/^d/.test(EX[k].k)&&kitOn();
+  if(l&&use==null&&(kit||m!=='up'||EX[k].k==='w'||HOLD_S.has(k)))return {...effort(k,t,l,m),own:false};
+  if(l&&HOLD_S.has(k))t.sec=effort(k,t,l,m).sec;
+  if(kit)t=fitKit(k,t,use);if(m==='easy'&&!t.none)t={...t,r:few(t.r,1),slow:false,why:'About a quarter fewer reps than usual, and one set less. Stop while you could still do 4 or more.'};if(scheme==='easy'&&!t.none)t={...t,r:Math.max(6,t.r-3),slow:false,why:'3 reps fewer than usual, so it stays easy.'};if(t.kit)return {...t,own:use!=null};return {...t,kg:use==null?t.kg:use,own:use!=null}}
+const HOLD_S=new Set(['plank','carry','sideplank']),goalText=(k,t,n=3)=>t.kit?`${n} × ${HOLD_S.has(k)?(t.sec||30)+' s':t.r}${t.kit.how==='side'?' each side':''}, ${wayText(t.kit)}${t.slow?', slow':''}`:HOLD_S.has(k)?`${n} × ${t.sec||30} s${t.kg!=null&&EX[k].k!=='w'?`, ${wt(EX[k],t.kg)}`:''}`:`${n} × ${t.r}${t.kg!=null&&EX[k].k!=='w'?`, ${EX[k].k==='b'&&!t.kg?'bar only':wt(EX[k],t.kg)}`:''}`;
 /* ---- a lift that has stopped moving ---- */
 /* No new best (more than 1%) in the last three sessions, and the best is at least three weeks old. This is a rule of thumb of this page, not from a study */
 let LIFTS=null,liftsOf=null;const liftOf=k=>{if(liftsOf!==wo){liftsOf=wo;LIFTS=lifts()}return LIFTS.find(l=>l.k===k)};
@@ -531,9 +566,11 @@ function workout(){
   segs('wmin',C.short?MIN.slice(0,2).concat([['30','30 min']]):MIN,String(C.at),setMin);const fixed=C.kit&&!/^o:ez/.test(C.id)||C.own;$('wfit').hidden=!!(C.own&&!C.own.L.length);$('wtype').hidden=!!fixed;if(!fixed)segs('wtype',TP,W.t,k=>{W.t=k;keepW();workout()});if(W.t!=='home')W.gym=W.t;
   /* the standing workout is the same in both places, but at home it uses the weights that are there */
   if(sitNow()==='stand'){$('wtype').hidden=false;segs('wtype',[['gym','At the gym'],['home','At home']],W.t==='home'?'home':'gym',k=>{W.t=k==='home'?'home':W.gym||'machine';keepW();workout()})}kitRow();
+  const ef=effOf(C.scheme);$('wfill').hidden=!C.fill;if(C.fill)segs('wfill',[['one','Keep the focus'],['all','Add other muscles']],W.fill==='all'?'all':'one',k=>{W.fill=k;keepW();workout()});
+  $('weffb').hidden=!ef||!C.L.length;if(ef){segs('weff',[['easy','Lighter'],['same','Same as last'],['up','Harder']],ef,k=>{W.eff=k==='easy'?k:'';if(k!=='easy')W.mode=k;keepW();workout()});$('weffn').textContent={easy:'For today only: one set less and about a quarter fewer reps.',same:'The reps and weight of your last session.',up:'A little more than your last session.'}[ef]}
   nextC=C;const first=C.L[0],E=editing===C.key;if(!E)editing='';$('wstart').disabled=!first;$('wstart').onclick=()=>first&&openEx(first,C);$('wcopy').hidden=!first||E;$('wcopy').textContent='Copy plan';$('wcopy').onclick=()=>copyPlan(C);$('wrestd').hidden=!first||E;if(E)$('wstr').hidden=true;else strRow();
   $('wedit').textContent=E?'Done':'Edit';$('wedit').setAttribute('aria-pressed',String(E));$('wedit').onclick=()=>{editing=E?'':C.key;workout()};
-  const warm=warmers(C);let at=0;const line=(x,two)=>{const t=shownW(x.k,C.scheme),i=at++;return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t,x.s)}${two?'':`, rest ${mins(x.rest)}`}</small>${warm.has(x.k)?`<small class="warm"><i>Warm-up${C.scheme==='heavy'?'':' if you like'}:</i> <i>${warmText(x.k,C.scheme)}</i></small>`:''}</span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`};
+  const warm=warmers(C);let at=0;const line=(x,two)=>{const t=shownW(x.k,C.scheme),i=at++;return `<li><button class="wx" data-i="${i}">${pic(x.k)}<span><b>${EX[x.k].n}</b><small>${goalText(x.k,t,x.s)}${two?'':`, rest ${mins(x.rest)}`}</small>${(z=>z?`<small class="lastl">${z}</small>`:'')(lastLine(x.k,t,x.s))}${warm.has(x.k)?`<small class="warm"><i>Warm-up${C.scheme==='heavy'?'':' if you like'}:</i> <i>${warmText(x.k,C.scheme)}</i></small>`:''}</span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></li>`};
   $('wlist').innerHTML=C.B.map(b=>b.length>1?`<li class="pairh"><b>Superset</b> ${pairText(b)}</li>`+b.map(x=>line(x,true)).join(''):line(b[0])).join('')+(C.edited?'<li><button class="lnk" id="wreset">Undo my changes</button></li>':'');
   $('wrest').innerHTML=restRows(C).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('wlist').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openEx(C.L[+b.dataset.i],C));if(E)editList(C);if($('wreset'))$('wreset').onclick=()=>{delete W.ed[C.id];delete W.cu[C.key];keepW();workout()};
@@ -652,8 +689,7 @@ $('wweekrow').onclick=$('wplanb').onclick=()=>{
     segs('wplan',PL,W.plan,k=>{W.plan=k;re()});segs('wdays',[['2','2 days'],['3','3 days'],['4','4 days']],String(d),k=>{W.days=+k;re()});
     $('wplannote').textContent=W.plan==='ppl'?(d<4?`At ${d} days, each muscle is trained about once a week. Twice is the usual advice, so the other plans fit better.`:'At 4 days, most muscles are trained once or twice a week.'):W.plan==='full'?`Each muscle is trained ${d===2?'twice':d+' times'} a week.`:d===2?'At 2 days, each muscle is trained once a week. Full body suits 2 days better.':'Each muscle is trained twice a week.';
     $('wseq').innerHTML=q.up.map((g,i)=>`<li>${pic(LIB.prog[W.t][g][0])}<span><b>${NM[g]}</b><small>${['Next','Then','After that'][i]}</small></span></li>`).join('');
-    segs('wdb2',[['both','Both together'],['each','Each one']],W.db||'both',k=>{setDb(k);workout();draw()});
-    segs('wmode',[['up','Improve'],['same','Repeat last']],W.mode,k=>{W.mode=k;keepW();workout();draw()})};
+    segs('wdb2',[['both','Both together'],['each','Each one']],W.db||'both',k=>{setDb(k);workout();draw()})};
   draw();show($('dplan'));$('dplan').querySelector('.db').scrollTop=0;
 };
 /* plain text, to enter in another app */
@@ -672,14 +708,14 @@ function openEx(x,C){
   const pr=C.B.find(b=>b.length>1&&b.some(y=>y.k===k)),ns=x.s||3,restLine=pr?`Superset with ${EX[pr.find(y=>y.k!==k).k].n}. ${pairText(pr)}`:`Rest ${mins(x.rest||restOf(k))} between sets.`;
   const warm=look?new Set(BIG.has(k)?[k]:[]):warmers(C);
   const slot=()=>{const t=shownW(k,C.scheme),bw=e.k==='w';
-    $('cardslot').innerHTML=`<div class="tgt"><div><b>${HOLD_S.has(k)?ns+' × 30 s':ns+' × '+t.r}</b><small>${bw?'body weight':t.kit?`${t.kit.n===2?'two':'one'} ${t.kit.kind}${t.kit.n===2?'s':''}${{side:'<br>each side in turn',hold:'<br>held in both hands',pair:'<br>one in each hand'}[t.kit.how]||''}`:t.kg==null?(e.k==='d2'?'two dumbbells<br>choose a weight':e.k==='d1'?'one dumbbell<br>choose a weight':'choose a weight'):each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step${/^d/.test(e.k)?' dbw':''}"><button data-s="-1" aria-label="Less weight">−</button><label>${t.kit?(t.kit.kind==='dumbbell'?`<i aria-hidden="true">${DBELL.repeat(t.kit.n)}</i>`:''):/^d/.test(e.k)?`<i aria-hidden="true">${DBELL.repeat(+e.k[1])}</i>`:''}<input inputmode="decimal" aria-label="${/^d/.test(e.k)?'Weight of one dumbbell in kg':'Weight in kg'}" value="${t.kit?num(t.kit.w):t.kg==null?'':inHand(e,t.kg)}"${t.kit?' readonly':''} placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?`${t.kit?t.why:'Your own weight.'} <button class="lnk" data-own>Use suggestion</button>`:t.why}${t.tr?' <button class="lnk" data-usual>Use the usual</button>':''}</p>${!t.tr&&!t.kit&&!t.old&&C.scheme!=='heavy'&&C.scheme!=='easy'&&stuck(k)?`<p class="why"><b>No new best for ${stuck(k).w} weeks.</b> <button class="lnk" data-stuck>What to try</button></p>`:''}${t.slow&&HARDER[k]&&!look&&!C.L.some(y=>y.k===HARDER[k])?`<p class="why"><button class="lnk" data-hard>Swap to ${EX[HARDER[k]].n}</button></p>`:''}${warm.has(k)&&warmText(k,C.scheme)?`<p class="why"><b>Warm-up${C.scheme==='heavy'?'':' if you like'}:</b> <span>${warmText(k,C.scheme)}</span>. <button class="lnk" data-warm>Why</button></p>`:''}<p class="why">${restLine}</p>${e.k==='d2'&&t.last&&t.last.kg&&!W.db?`<div class="barq"><span>You logged ${num(t.last.kg)} kg. That was</span><div class="seg" id="wdbs" role="group" aria-label="Dumbbell weights"></div></div>`:''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
+    $('cardslot').innerHTML=`<div class="tgt"><div><b>${HOLD_S.has(k)?ns+' × '+(t.sec||30)+' s':ns+' × '+t.r}</b><small>${bw?'body weight':t.kit?`${t.kit.n===2?'two':'one'} ${t.kit.kind}${t.kit.n===2?'s':''}${{side:'<br>each side in turn',hold:'<br>held in both hands',pair:'<br>one in each hand'}[t.kit.how]||''}`:t.kg==null?(e.k==='d2'?'two dumbbells<br>choose a weight':e.k==='d1'?'one dumbbell<br>choose a weight':'choose a weight'):each(e,t.kg)||'sets × reps'}</small></div>${bw?'':`<div class="step${/^d/.test(e.k)?' dbw':''}"><button data-s="-1" aria-label="Less weight">−</button><label>${t.kit?(t.kit.kind==='dumbbell'?`<i aria-hidden="true">${DBELL.repeat(t.kit.n)}</i>`:''):/^d/.test(e.k)?`<i aria-hidden="true">${DBELL.repeat(+e.k[1])}</i>`:''}<input inputmode="decimal" aria-label="${/^d/.test(e.k)?'Weight of one dumbbell in kg':'Weight in kg'}" value="${t.kit?num(t.kit.w):t.kg==null?'':inHand(e,t.kg)}"${t.kit?' readonly':''} placeholder="–"><span>kg</span></label><button data-s="1" aria-label="More weight">+</button></div>`}</div><p class="why">${t.own?`${t.kit?t.why:'Your own weight.'} <button class="lnk" data-own>Use suggestion</button>`:t.why}${t.tr?' <button class="lnk" data-usual>Use the usual</button>':''}</p>${!t.tr&&!t.kit&&!t.old&&C.scheme!=='heavy'&&C.scheme!=='easy'&&stuck(k)?`<p class="why"><b>No new best for ${stuck(k).w} weeks.</b> <button class="lnk" data-stuck>What to try</button></p>`:''}${t.slow&&HARDER[k]&&!look&&!C.L.some(y=>y.k===HARDER[k])?`<p class="why"><button class="lnk" data-hard>Swap to ${EX[HARDER[k]].n}</button></p>`:''}${warm.has(k)&&warmText(k,C.scheme)?`<p class="why"><b>Warm-up${C.scheme==='heavy'?'':' if you like'}:</b> <span>${warmText(k,C.scheme)}</span>. <button class="lnk" data-warm>Why</button></p>`:''}<p class="why">${restLine}</p>${e.k==='d2'&&t.last&&t.last.kg&&!W.db?`<div class="barq"><span>You logged ${num(t.last.kg)} kg. That was</span><div class="seg" id="wdbs" role="group" aria-label="Dumbbell weights"></div></div>`:''}${look?'<div style="height:14px"></div>':'<p class="acts"><button class="lnk" data-swap>Swap exercise</button><button class="lnk" data-rm>Remove</button></p>'}`;
     const put=v=>{W.kg[k]={kg:v,at:t.last?t.last.date:''};keepW();slot()},Q=s=>$('cardslot').querySelector(s);
     if(t.kit){const O=waysOf(k).filter((o,i,A)=>!i||o.L>A[i-1].L+1e-6),at=O.findIndex(o=>Math.abs(o.L-t.kit.L)<1e-6);$('cardslot').querySelectorAll('[data-s]').forEach(b=>{const o=O[at+ +b.dataset.s];b.disabled=!o;b.onclick=()=>put(wayKg(e,o))})}else $('cardslot').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>put(t.kg==null?(e.k==='m'?stack[0]||10:step(e)):b.dataset.s==='1'?upFrom(e,t.kg):downFrom(e,t.kg)));
     const i=Q('input');if(i&&!t.kit)i.onchange=()=>{const v=parseFloat(i.value.replace(',','.'));v>=0&&v<=500?put(num(v*half(e))):slot()};
     if(Q('[data-own]'))Q('[data-own]').onclick=()=>{delete W.kg[k];keepW();slot()};if($('wdbs'))segs('wdbs',DBS(t.last.kg),'',v=>{setDb(v);slot()});
     if(Q('[data-warm]'))Q('[data-warm]').onclick=()=>warmWhy();
     if(Q('[data-usual]'))Q('[data-usual]').onclick=()=>{delete W.tr[k];keepW();slot()};
-    if(Q('[data-stuck]'))Q('[data-stuck]').onclick=()=>stuckInfo(k,target(k,W.mode),slot,look?null:()=>Q('[data-swap]').click());
+    if(Q('[data-stuck]'))Q('[data-stuck]').onclick=()=>stuckInfo(k,target(k,effOf(C.scheme)==='up'?'up':'same'),slot,look?null:()=>Q('[data-swap]').click());
     if(look)return;const L=planList(C),i0=L.findIndex(y=>y.k===k);Q('[data-rm]').onclick=()=>{L.splice(i0,1);setList(C,L);$('dex').close()};
     const swapTo=n=>{L[i0]={...L[i0],k:n};setList(C,L);const D=current();openEx(D.L[i0],D)};if(Q('[data-hard]'))Q('[data-hard]').onclick=()=>swapTo(HARDER[k]);
     Q('[data-swap]').onclick=()=>pickEx({swap:k,sets:ns,have:L.map(y=>y.k),done:swapTo})};

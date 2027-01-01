@@ -638,3 +638,23 @@ All muscles are off.|เอากล้ามเนื้อออกทั้�
 Tap a bone for its name.|แตะกระดูกเพื่อดูชื่อ
 Thumb around the rope|นิ้วโป้งกำรอบเชือก
 Fingers go over one side and the thumb comes round the other, so it locks the rope in.|นิ้วทั้งสี่กำจากด้านหนึ่ง นิ้วโป้งอ้อมจากอีกด้าน จึงล็อกเชือกไว้
+Keep the focus|เน้นส่วนเดิม
+Add other muscles|เพิ่มกล้ามเนื้อส่วนอื่น
+How hard|ความหนัก
+Lighter|เบาลง
+Same as last|เท่าครั้งก่อน
+Harder|หนักขึ้น
+For today only: one set less and about a quarter fewer reps.|เฉพาะวันนี้ ลดหนึ่งเซ็ตและลดจำนวนครั้งลงประมาณหนึ่งในสี่
+The reps and weight of your last session.|จำนวนครั้งและน้ำหนักเท่ากับครั้งก่อน
+A little more than your last session.|มากกว่าครั้งก่อนเล็กน้อย
+New for you, so this is a suggestion|ยังไม่เคยทำ ค่านี้จึงเป็นคำแนะนำ
+Last time:|ครั้งก่อน:
+# more reps per set than last time.|เพิ่ม # ครั้งต่อเซ็ตจากครั้งก่อน
+About a quarter fewer reps than last time, and one set less.|ลดจำนวนครั้งลงประมาณหนึ่งในสี่จากครั้งก่อน และลดหนึ่งเซ็ต
+About a quarter fewer reps than usual, and one set less.|ลดจำนวนครั้งลงประมาณหนึ่งในสี่จากปกติ และลดหนึ่งเซ็ต
+Stop while you could still do # or more.|หยุดเมื่อยังทำต่อได้อีกอย่างน้อย # ครั้ง
+You did # reps last time, so take your next weight and expect fewer.|ครั้งก่อนทำได้ # ครั้ง จึงใช้น้ำหนักถัดไปที่มี และทำจำนวนครั้งน้อยลง
+You did # reps last time, so lower over # seconds and pause for # where it is hardest.|ครั้งก่อนทำได้ # ครั้ง จึงลดน้ำหนักลงช้า ๆ # วินาที และค้าง # วินาทีในจุดที่หนักที่สุด
+A little longer than last time.|นานกว่าครั้งก่อนเล็กน้อย
+Already a long hold, so keep the time and brace harder.|ค้างได้นานแล้ว จึงคงเวลาเดิมและเกร็งลำตัวให้แน่นขึ้น
+Shorter than last time, and one set less.|สั้นกว่าครั้งก่อน และลดหนึ่งเซ็ต
