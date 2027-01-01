@@ -79,3 +79,17 @@ The Thai is in `data/th/*.txt`, one `English|Thai` a line, with `#` for each num
 ## Workout log in the sheet
 
 The `Workouts` tab has one row a workout. The `Sets` tab has one row a set: Date, Time, Workout, Set, Exercise, Equipment, Kind, Reps, Seconds, Weight (kg), Body weight (kg), As exported. Barbell weights are the plates only, and 0 is the bar alone. Where a workout has rows in `Sets`, they are used in place of its `Exercises` cell.
+
+## Licence
+
+The code of this project is under the [MIT licence](LICENSE). Parts made by others keep their own licence, and the MIT licence above does not replace it:
+
+| Part | Licence |
+|---|---|
+| Muscles in 3D and the stretches (`public/anatomy.js`, `public/stretches.js`), from human-muscle-rig and BodyParts3D | CC BY 4.0: name the makers |
+| Exercise names (`data/names.json`), from the MoveKit Exercise Database | CC BY 4.0: name the maker |
+| Hands and foot of the figure and the grip pictures, from Anny | [Apache 2.0](docs/Apache-2.0.txt) |
+| Exercise figure, animations and gym machines, from TalktoFit, gym3d and OpenGym3D; functions from three.js | MIT, each with its own copyright line |
+| MakeHuman shape, Quaternius animation | CC0 |
+
+The full list, with the notices to keep, is in `public/moves/LICENSES.txt` and under "About and credits" in the app.
