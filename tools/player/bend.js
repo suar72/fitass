@@ -20,6 +20,8 @@ window.BEND = (() => {
     const B = {
       skin, UP, add, sub, mul, dot, cross, unit, mix, flat, len, spin, app, all, TOP, ARM, LEG, go, pt, NECK, AT,
       S: s => pt('upper' + s, side(AT.S, s)), E: s => pt('upper' + s, side(AT.E, s)), W: s => pt('grip' + s, [0, -.09, open ? 0 : -.015]), H: s => pt('pelvis', side(AT.H, s)), K: s => pt('thigh' + s, side(AT.K, s)), A: s => pt('shin' + s, side(AT.A, s)), waist: () => pt('pelvis', WAIST),
+      /** where the toes point, and how far the foot is stretched: 0 is at right angles to the shin, 50 is on tiptoe, below 0 the toes come up */
+      toe: s => { const R = rot('foot' + s); return [R[2], R[5], R[8]] }, point: s => Math.round(Math.asin(Math.max(-1, Math.min(1, dot(B.toe(s), unit(sub(B.A(s), B.K(s))))))) * 180 / Math.PI),
       both: f => ['L', 'R'].map(f), mid: f => mul(add(f('L'), f('R')), .5),
       /** towards the head, to the figure's right, and out of the chest */
       axes() { const d = unit(sub(B.mid(B.S), B.waist())), l = unit(flat(sub(B.S('R'), B.S('L')), d)); return { d, l, f: unit(app(rot('chest'), [0, 0, 1])) } },
@@ -57,6 +59,8 @@ window.BEND = (() => {
       settle(s, want = B.first[s]) { const keep = now.slice(); let m = 1e9, k = 0; for (let a = -110; a <= 110; a += 5) { B.swivel(s, a); const v = B.strain(s) ** 2 * 2 + Math.max(0, Math.abs(B.twist(s) - want) - 8) ** 2 + .02 * a * a; if (v < m) { m = v; k = a } now.set(keep) } if (k) B.swivel(s, k) },
       /** a flat hand turned on the floor until the forearm twists no more than this */
       turnHand(s, most) { for (let i = 0; i < 4; i++) { const t = B.twist(s), u = unit(sub(B.W(s), B.E(s))), v = ((t % 360) + 360) % 360; if (v <= most) return; const W = B.W(s), E = B.E(s), T = spin(u, (s === 'L' ? -1 : 1) * (v - most) * -1); B.arm(s, E, W, T) } },
+      /** the direction of a hand, and the hand turned back to it: a palm on the floor stays flat when the body tilts */
+      hand: s => rot('grip' + s), level(s, R) { B.arm(s, B.E(s), B.W(s), mm(R, tr(rot('grip' + s)))) },
       /** a free hand turned until the forearm has this twist */
       untwist(s, to) { for (let i = 0; i < 4; i++) { const E = B.E(s), W = B.W(s), d = ((to - B.twist(s) + 540) % 360) - 180; if (Math.abs(d) < 2) return; B.arm(s, E, W, spin(sub(W, E), (s === 'L' ? -1 : 1) * d)) } },
       /** the forearm twist shared out again: how much of it each third of the forearm has, from elbow to wrist */

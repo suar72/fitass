@@ -11,6 +11,12 @@ const rigs: any = {}
 /* back exercises start turned round, so the working muscles face you */
 const START: any = { 'machine-seated-cable-row': 1.7, 'barbell-bent-over-row': 1.5, 'landmine-t-bar-rows': 1.5, 'pull-ups': 2.4, 'kettlebell-row': 1.5, 'dumbbell-rear-delt-fly': 1.6, 'barbell-romanian-deadlift': 1.5, 'dumbbell-stiff-leg-deadlift': 1.5, 'sumo-deadlift': .4, 'seated-leg-curl': .7, 'machine-back-extension': 1.3, 'dumbbell-tricep-kickback': .6, 'machine-tricep-extension': .5, 'dumbbell-single-leg-calf-raise': 1.2, 'machine-hip-abduction': -.5, 'machine-hip-adduction': -.5, 'wide-grip-lat-pulldown': 2.2, 'machine-assisted-pull-up': 2.2, 'dumbbell-row-bilateral': 1.5, 'reverse-pec-deck': 2.1, 'barbell-deadlift': 1.25 , 'machine-dips': 1.0, 'dumbbell-seated-overhead-tricep-extension': .5 }
 const FIT: any = { 'machine-leg-press': 1.2, 'machine-pec-fly': 1.08, 'reverse-pec-deck': 1.06, 'machine-dips': 1.08 }
+/* on the back the chest spreads and flattens a little. Standing it keeps its shape */
+const SUPINE = new Set(['lying-straight-leg-raise', 'reverse-crunch', 'glute-bridge', 'dead-bug', 'crunches', 'bicycle-crunches'])
+function settleChest(P: Float32Array) {
+  const s = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+  for (let i = 0; i < P.length; i += 3) { const x = Math.abs(P[i]), y = P[i + 1], z = P[i + 2]; if (z > .02 && x < .22 && y > 1.1 && y < 1.45) P[i + 2] -= .013 * s(.02, .08, z) * (.35 + .65 * s(.03, .12, x)) * (1 - s(.15, .22, x)) * Math.exp(-(((y - 1.325) / .05) ** 2)) }
+}
 function rig(name: string) {
   if (rigs[name]) return rigs[name]
   const R = W.RIGS[name], xyz = f32(R.xyz), w = f32(R.w), bind = new Float32Array(w.length * 4)
@@ -87,6 +93,7 @@ W.MovePlayer = function (host: HTMLElement) {
   function get(id: string) {
     if (made[id]) return made[id]
     const M = W.MOVES[id], skin = new Skin(clip(M) as any, rig(M.rig)), n = skin.points.length / 3, rest = (skin as any).rest as Float32Array
+    if (SUPINE.has(id.replace('~', ''))) settleChest(rest)
     const paint = paintMuscles(skin, M.share.map((x: number) => .8 * Math.max(0, x < .35 ? 0 : x * x * (x > .9 ? 1 : .8)))), a = new Float32Array(n * 2)
     for (let i = 0; i < n; i++) { a[2 * i] = rest[3 * i + 1] + .62 * rest[3 * i + 2]; a[2 * i + 1] = paint[i] }
     const home = { c: M.camera.center, f: M.camera.from, h: M.camera.height * (FIT[id] || 1), w: M.camera.width * (FIT[id] || 1), y: START[id] || 0 }

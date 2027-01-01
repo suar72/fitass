@@ -15,6 +15,7 @@ interface Joint {
 }
 
 /** How far the rounding of a shoulder reaches, in rings of points, and how smooth the shape below it is. */
+const STEPS = 16
 const RINGS = 6
 const PASSES = 10
 
@@ -208,6 +209,7 @@ export class Skin {
         va.add(vb.fromArray(this.bind, 4 * c).applyQuaternion(joint.rest)).addScaledVector(joint.origin, w)
         if (this.spans[i] > 1 && w > 0 && /^(upper|fore)/.test(joint.name)) this.arm[i] = 1
       }
+      if (this.arm[i]) { let a = 0, b = 0; for (let j = c - this.spans[i]; j < c; j++) if (this.bind[4 * j + 3] > 0) { const n = this.joints[this.bones[j]].name; if (/^upper/.test(n)) a = 1; else if (/^(chest|pelvis|head)/.test(n)) b = 1 } if (a && b) this.arm[i] = 2 }
       va.toArray(this.rest, 3 * i)
     }
 
@@ -348,6 +350,25 @@ export class Skin {
     }
   }
 
+  /** An arm that turns about its own length takes the skin of the shoulder with it, but hardly the chest. `calm` holds the upper arm with 0 to all of that turn,
+      in STEPS steps, and the skin between chest and arm uses more of it the more it belongs to the arm. Overhead the turn has no clear meaning, so it is left alone there. */
+  private readonly calm: Record<number, Float32Array> = {}
+  private unroll() {
+    const { joints, real, dual } = this, chest = joints.findIndex((j) => j.name === 'chest')
+    for (const s of ['L', 'R']) {
+      const u = joints.findIndex((j) => j.name === `upper${s}`); if (u < 0 || chest < 0) continue
+      const g = s === 'L' ? -1 : 1, axis = new Vector3(g * 0.102, -0.256, -0.005).normalize(), S = new Vector3(g * 0.193, 1.423, -0.053), T = (this.calm[u] ||= new Float32Array(8 * (STEPS + 1)))
+      const R = new Quaternion().fromArray(real, 4 * u), D = new Quaternion().fromArray(dual, 4 * u), q = new Quaternion().fromArray(real, 4 * chest).conjugate().multiply(R)
+      let a = 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w); a = a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a
+      const swing = Math.acos(Math.max(-1, Math.min(1, new Vector3().copy(axis).applyQuaternion(q).dot(axis)))), h = Math.min(1, Math.max(0, (1.9 - swing) / 0.8)), fade = h * h * (3 - 2 * h)
+      for (let k = 0; k <= STEPS; k++) {
+        const r = new Quaternion().setFromAxisAngle(axis, -a * fade * (1 - k / STEPS)), t = S.clone().sub(S.clone().applyQuaternion(r)), d = new Quaternion(t.x / 2, t.y / 2, t.z / 2, 0).multiply(r)
+        const N = R.clone().multiply(r), A = R.clone().multiply(d), B = D.clone().multiply(r)
+        N.toArray(T, 8 * k); T[8 * k + 4] = A.x + B.x; T[8 * k + 5] = A.y + B.y; T[8 * k + 6] = A.z + B.z; T[8 * k + 7] = A.w + B.w
+      }
+    }
+  }
+
   private bend() {
     const { joints, now, real, dual, spans, bones, bind, arm, rest, points } = this
     for (let i = 0; i < joints.length; i++) {
@@ -357,6 +378,8 @@ export class Skin {
       qa.toArray(real, 4 * i)
       qb.set(va.x / 2, va.y / 2, va.z / 2, 0).multiply(qa).toArray(dual, 4 * i)
     }
+    this.unroll()
+    const turn = [0, 0, 0, 0, 0, 0, 0, 0]
     for (let i = 0, c = 0; i < spans.length; i++) {
       const end = c + spans[i]
       let x = 0
@@ -366,17 +389,18 @@ export class Skin {
         // Dual quaternions keep the shoulder and elbow round.
         let rx = 0, ry = 0, rz = 0, rw = 0, dx = 0, dy = 0, dz = 0, dw = 0
         for (; c < end; c++) {
-          const b = 4 * bones[c]
-          let w = bind[4 * c + 3]
+          let w = bind[4 * c + 3], real = this.real, dual = this.dual, b = 4 * bones[c], e = b
+          const T = arm[i] === 2 ? this.calm[bones[c]] : undefined
+          if (T) { const at = Math.min(0.9999, w) * STEPS, k = 8 * Math.floor(at), m = at - Math.floor(at); for (let j = 0; j < 8; j++) turn[j] = T[k + j] + m * (T[k + 8 + j] - T[k + j]); real = dual = turn as any; b = 0; e = 4 }
           if (rx * real[b] + ry * real[b + 1] + rz * real[b + 2] + rw * real[b + 3] < 0) w = -w
           rx += w * real[b]
           ry += w * real[b + 1]
           rz += w * real[b + 2]
           rw += w * real[b + 3]
-          dx += w * dual[b]
-          dy += w * dual[b + 1]
-          dz += w * dual[b + 2]
-          dw += w * dual[b + 3]
+          dx += w * dual[e]
+          dy += w * dual[e + 1]
+          dz += w * dual[e + 2]
+          dw += w * dual[e + 3]
         }
         const length = Math.hypot(rx, ry, rz, rw) || 1
         qa.set(rx / length, ry / length, rz / length, rw / length)

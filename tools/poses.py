@@ -1,7 +1,7 @@
 """Draws the pictures of body positions that a clip does not show by itself: public/moves/pos-{exercise}_{choice}.webp and data/poses.json.
 The figure, its movement and its weights are those of the exercise animation; tools/player/bend.js moves the joints. The body measures 1.82 m.
 Needs esbuild and three in node_modules, Pillow and Playwright:  python3 tools/poses.py [exercise ...]"""
-import functools, http.server, io, json, math, pathlib, subprocess, sys, threading
+import functools, http.server, io, json, math, os, pathlib, subprocess, sys, threading
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -10,7 +10,7 @@ player, skin = (ROOT / 'tools/player/player.ts').read_text(), (ROOT / 'tools/pla
 a = '    this.turn()\n    this.bend()'
 assert skin.count(a) == 1 and player.count("from './skin'") == 1 and player.count('    settle() {') == 1
 skin = skin.replace(a, '    ;(globalThis as any).EDIT?.(this)\n' + a)
-player = player.replace("from './skin'", "from './_skin'").replace('    settle() {', '''    /** One picture. `all` are the edits of every choice of a row, so the frame stays the same when you switch */
+player = player.replace("from './skin'", f"from './_skin{os.getpid()}'").replace('    settle() {', '''    /** One picture. `all` are the edits of every choice of a row, so the frame stays the same when you switch */
     shot(o: any, all: any[]) {
       const F = new Vector3(...(o.from as [number, number, number])).normalize(), r = new Vector3().crossVectors(up, F).normalize(), t = new Vector3().crossVectors(F, r), R = cur.skin.rest
       let a = 9, b = -9, c = 9, d = -9; const see = (x: number, y: number) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y) }
@@ -19,17 +19,17 @@ player = player.replace("from './skin'", "from './_skin'").replace('    settle()
       const f = pose(o), tall = Math.max(d - c, (b - a) * .75) * (o.pad || 1.1), C = r.clone().multiplyScalar((a + b) / 2).addScaledVector(t, (c + d) / 2)
       const M = cur.M, parts = M.parts; if (o.bare) cur.eq0 = cur.eq, cur.eq = cur.eq.filter((e: any) => e.k === 'prop'), M.parts = []
       M.parts = [...(M.parts || []), ...W.PROPS]; sweep = 9; shown = -1; yaw = 0; cam = { c: [C.x, C.y, C.z], f: [F.x, F.y, F.z], h: tall, w: tall * 4 / 3 }; draw(); M.parts = parts; if (o.bare) cur.eq = cur.eq0
-      const Q = W.BEND.make(cur.skin); return { f, tall, wrist: [Q.wrist('L'), Q.wrist('R')], twist: [Q.twist('L'), Q.twist('R')], marks: W.MARKS.map((m: any) => ({ ...m, p: m.p.map((p: number[]) => { const q = new Vector3(...(p as [number, number, number])).sub(C); return [220 + q.dot(r) / tall * 330, 165 - q.dot(t) / tall * 330] }) })) }
+      const Q = W.BEND.make(cur.skin); return { f, tall, wrist: [Q.wrist('L'), Q.wrist('R')], twist: [Q.twist('L'), Q.twist('R')], foot: [Q.point('L'), Q.point('R')], marks: W.MARKS.map((m: any) => ({ ...m, p: m.p.map((p: number[]) => { const q = new Vector3(...(p as [number, number, number])).sub(C); return [220 + q.dot(r) / tall * 330, 165 - q.dot(t) / tall * 330] }) })) }
     },
     settle() {''', 1)
-tmp = [ROOT / 'tools/player/_poses.ts', ROOT / 'tools/player/_skin.ts']
+tmp = [ROOT / f'tools/player/_poses{os.getpid()}.ts', ROOT / f'tools/player/_skin{os.getpid()}.ts']
 tmp[0].write_text(player); tmp[1].write_text(skin)
 try:
     js = subprocess.run([str(ROOT / 'node_modules/.bin/esbuild'), str(tmp[0]), '--bundle', '--format=iife', '--log-level=error'], capture_output=True, text=True, check=True, cwd=ROOT).stdout
 finally:
     for t in tmp: t.unlink()
 G = json.loads((ROOT / 'data/guide.json').read_text())['ex']
-only = sys.argv[1:]
+only, DREW = sys.argv[1:], set()
 
 
 def overlay(marks):
@@ -70,18 +70,23 @@ with sync_playwright() as p:
         for q in (ROOT / 'public/moves').glob(r): g.add_script_tag(url=f'/moves/{q.name}')
     for q in ['bend.js', 'poses.js']: g.add_script_tag(content=(ROOT / 'tools/player' / q).read_text())
     g.add_script_tag(content=js)
+    # the same bar with plates of 20 cm: a full plate seen from the side hides the body
+    g.evaluate('''()=>{for(const n of ['bar','bar-heavy']){const E=EQ[n],[s,d]=E.p,a=new Int16Array(Uint8Array.from(atob(d),c=>c.charCodeAt(0)).buffer),v=a.slice();for(let i=0;i<a.length;i+=3){const y=a[i+1]/32767*s,z=a[i+2]/32767*s,r=Math.hypot(y,z);if(r>.045){const k=(.045+(r-.045)*.31)/r;v[i+1]=a[i+1]*k;v[i+2]=a[i+2]*k}}let b='';for(const c of new Uint8Array(v.buffer))b+=String.fromCharCode(c);EQ[n+'-small']={...E,p:[s,btoa(b)]}}}''')
     g.evaluate('window.PL=MovePlayer(h)')
     for row, (k, names) in g.evaluate('Object.fromEntries(Object.entries(POSES).map(([r,o])=>[r,[o.ex,Object.keys(o.S)]]))').items():
         if only and k not in only and row not in only: continue
-        mv = G[k]['id']
+        mv = G[k]['id']; small = g.evaluate('r=>!!POSES[r].small', row)
         if not g.evaluate('k=>!!MOVES[k]', mv): g.add_script_tag(url=f'/moves/{mv}.js')
+        if small: g.evaluate("mv=>{if(!MOVES[mv+'~'])MOVES[mv+'~']={...MOVES[mv],eq:MOVES[mv].eq.map(e=>/^bar/.test(e.n)?{...e,n:e.n+'-small'}:e)}}", mv); mv += '~'
         g.evaluate('async mv=>{window.EDIT=null;PL.load(mv);PL.play(false);await new Promise(r=>setTimeout(r,250))}', mv)
         for n in names:
             o = g.evaluate('([r,n])=>{const P=POSES[r],A=Object.entries(P.S).map(([k,run])=>({f:(P.F||{})[k]||P.f,run,form:(P.form||{})[k]})),q=PL.shot({...P,f:(P.F||{})[n]||P.f,run:P.S[n],form:(P.form||{})[n],S:0},A);window.EDIT=null;return q}', [row, n]); g.wait_for_timeout(150)
             Image.open(io.BytesIO(g.screenshot(omit_background=True))).save(ROOT / f'public/moves/pos-{row}_{n}.webp', quality=80, method=6)
-            print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m", 'wrists', o['wrist'], 'twist', o['twist'])
+            print(row, n, 'frame', o['f'], f"{o['tall']:.2f} m", 'wrists', o['wrist'], 'twist', o['twist'], 'foot', o['foot'])
             assert all(-12 <= t <= 110 for t in o['twist']) and all(abs(w[0]) <= 32 for w in o['wrist']), f'{row}_{n}: the forearm or wrist is bent further than a real one goes'
-            marks[f'{row}_{n}'] = overlay(o['marks'])
+            assert all(-55 <= t <= 48 for t in o['foot']), f'{row}_{n}: an ankle is bent further than a real one goes'
+            DREW.add(f'{row}_{n}'); marks[f'{row}_{n}'] = overlay(o['marks'])
     b.close()
+done = {k for k, v in marks.items() if k in DREW}; now = json.loads(file.read_text()) if file.exists() and only else {}; marks = {**now, **{k: marks[k] for k in done}}   # others may have drawn in the meantime
 marks = {k: v for k, v in marks.items() if (ROOT / f'public/moves/pos-{k}.webp').exists()}
 file.write_text(json.dumps(marks, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')

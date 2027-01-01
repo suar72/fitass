@@ -32,6 +32,15 @@ const heels = (bend, flat, more = 0) => B => { const { d } = B.axes(), fl = B.un
 /* the trunk leaning forward from the hips; the arms keep hanging */
 const lean = a => B => { const l = B.axes().l, H = B.mid(B.H), up = B.sub(B.mid(B.S), H), now = Math.atan2(B.len(B.flat(up, B.UP)), up[1]) / deg, f = B.unit(B.flat(B.axes().f, B.UP)), sg = B.dot(B.app(B.spin(l, 5), B.UP), f) > 0 ? 1 : -1, fwd = B.dot(up, f) > 0 ? now : -now, t = sg * (a - fwd); B.go(['pelvis'], B.spin(l, t * .55), H); B.go(B.TOP, B.spin(l, t), H); B.go(['head'], B.spin(l, -t * .6), B.pt('chest', B.NECK)); for (const s of ['L', 'R']) B.go(B.ARM(s), B.spin(l, -t), B.S(s));
   const S = B.mid(B.S), r = B.len(B.sub(S, H)); if (a) mark('angle', [H, B.add(H, B.UP, r), S], a + '°'); else mark('line', [H, B.add(H, B.UP, r)]) };
+/* a row: the trunk this many degrees above level, arms hanging with the weight, so that nothing hides the body. `ahead` is how far the weight hangs in front of the ankles */
+const bow = (t, held) => B => { lean(90 - t)(B); const f = B.unit(B.flat(B.axes().f, B.UP)), A = { L: B.A('L'), R: B.A('R') }, l = B.axes().l, back = B.dot(B.sub(B.mid(B.S), B.mid(B.A)), f) - .16; B.shift(B.mul(f, -back)); const drop = Math.max(0, Math.abs(back) - .1) * .25; B.shift(B.mul(B.UP, -drop)); for (const s of ['L', 'R']) B.leg(s, A[s], f);
+  for (const s of ['L', 'R']) { const S = B.S(s), sg = s === 'R' ? 1 : -1, w = held && held.hands ? held.hands : .22; const W = B.add(B.add(S, B.UP, -.5), l, sg * w - B.dot(B.sub(S, B.mid(B.S)), l)); W[1] = S[1] - Math.sqrt(Math.max(.01, .512 ** 2 - B.len(B.flat(B.sub(W, S), B.UP)) ** 2)); const g = B.grip(s), from = B.W(s); B.reach(s, W, B.add(B.mul(f, -1), l, sg * .4)); B.settle(s) }
+  if (held) B.bar(B.mul(B.add(B.grip('L'), B.grip('R')), .5)); window.MARKS = []; const H = B.H('R'), S = B.S('R'), r = .46; mark('angle', [H, B.add(H, f, r), B.add(H, B.unit(B.flat(B.sub(S, H), l)), r)], t + '°') };
+/* the bench press figure on a bench with this angle. The bench is drawn from boxes */
+const recline = a => B => { const { l } = B.axes(), H = B.mid(B.H), A = { L: B.A('L'), R: B.A('R') }, d0 = B.axes().d, sg = B.app(B.spin(l, 5), d0)[1] > d0[1] ? 1 : -1, now = Math.asin(d0[1]) / deg, T = B.spin(l, sg * (a - now)), U = B.spin(l, -sg * (a - now));
+  B.go(['pelvis', ...B.TOP], T, H); for (const s of ['L', 'R']) { B.leg(s, A[s], B.UP); B.go(B.ARM(s), U, B.S(s)) } B.bar(B.mul(B.add(B.grip('L'), B.grip('R')), .5));
+  const { d, f } = B.axes(), h = B.mid(B.H), p = B.add(B.add(h, f, -.175), d, -.04), q = B.add(p, d, .88), fl = B.unit(B.flat(d, B.UP)), pad = (x, y, w, t) => window.PROPS.push([1, w, t, 0, ...x, ...y]), post = (x, y0) => pad([x[0], y0, x[2]], [x[0], .02, x[2]], .06, .06);
+  pad(p, q, .28, .06); const s0 = [h[0], h[1] - .175, h[2]]; if (a > 8) pad(B.add(s0, fl, -.2), B.add(s0, fl, .05), .28, .06); const m = B.add(p, d, .62), n = B.add(s0, fl, a > 8 ? -.08 : .04); post(n, n[1] - .03); post(m, m[1] - .03); pad([h[0], .03, n[2]], [h[0], .03, m[2]], .06, .05); const o = .36; mark('angle', [B.add(h, f, -.02), B.add(B.add(h, f, -.02), fl, o), B.add(B.add(h, f, -.02), d, o)], a ? a + '°' : ''); if (!a) window.MARKS = [] };
 const dip = a => B => { const { l, d } = B.axes(), S = B.mid(B.S), W = { L: B.W('L'), R: B.W('R') }, f = B.unit(B.flat(B.axes().f, B.UP)), now = Math.atan2(B.dot(d, f), d[1]) / deg, sg = B.dot(B.app(B.spin(l, 5), B.UP), f) > 0 ? 1 : -1; B.whole(B.spin(l, sg * (a - now)), S); const h = B.mid(B.S); B.whole([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0], B.mul(f, Math.sin(a * deg) * .12)); for (const s of ['L', 'R']) B.reach(s, W[s], B.add(B.mul(f, -1), l, (s === 'R' ? 1 : -1) * .25)); for (const s of ['L', 'R']) { B.ease(s); B.roll(s) } const H = B.mid(B.H), T = B.mid(B.S); if (a > 10) mark('angle', [H, B.add(H, B.UP, .45), T], a + '°'); else mark('line', [H, B.add(H, B.UP, .5)]) };
 /* the middle of the pulldown bar this far from the centre, and its direction, read from the model of the machine */
 const lever = (B, x) => {
@@ -96,6 +105,8 @@ const reachLeg = low => B => { const out = Math.abs(B.sub(B.A('L'), B.H('L'))[2]
 /* hands this many shoulder widths apart on a hanging bar */
 const hands = k => B => { const S = B.mid(B.S), half = .2 * k, L = .512, dx = Math.abs(half - Math.abs(B.S('R')[0] - S[0])), y0 = B.mid(B.W)[1], z = B.mid(B.W)[2] - S[2], y = S[1] - Math.sqrt(L * L - dx * dx - z * z), up = y - y0, b = B.barAt();
   for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1; B.reach(s, [S[0] + sg * half, y, B.W(s)[2]], [sg * .6, 0, -1]); B.settle(s) } B.bar(B.add(b, B.UP, up)); const g = ['L', 'R'].map(s => B.add(B.grip(s), B.UP, -.14)); mark('span', g, k === .5 ? '½×' : k + '×') };
+/* palms on the floor keep their direction, whatever the body does */
+const planted = run => B => { const R = { L: B.hand('L'), R: B.hand('R') }; run(B); for (const s of ['L', 'R']) B.level(s, R[s]) };
 window.POSES = {
   ezup_width: { ex: 'ezup', f: ['low', 'W'], from: [0, .04, 1], low: .5, S: { narrow: hands(.5), shoulder: hands(1), wide: hands(2) } },
   ohext_elbow: { ex: 'ohext', f: ['low', 'W'], from: [0, .12, 1], low: .8, S: { in: flare(0), out: flare(45) } },
@@ -109,14 +120,20 @@ window.POSES = {
   outer_set: { ex: 'outer', f: 40, from: [1, .1, .35], S: { ok: B => mark('line', [B.H('R'), B.S('R')]) } },
   mcrunch_set: { ex: 'mcrunch', f: 0, from: [1, .04, .02], S: { ok: B => { mark('ring', [[.12, .665, -.315]]) } } },
   backext_set: { ex: 'backext', f: 0, from: [1, .06, .1], S: { ok: B => { mark('ring', [B.H('R')]); mark('line', [B.H('R'), B.S('R')]) } } },
-  squat_path: { ex: 'squat', f: ['low', 'H'], from: [1, .03, .06], form: { swing: { lean: 1 } }, S: { line: track('good', 'good'), swing: track('lean', 'bad') } },
+  squat_path: { ex: 'squat', f: ['low', 'H'], from: [1, .03, .06], small: 1, form: { swing: { lean: 1 } }, S: { line: track('good', 'good'), swing: track('lean', 'bad') } },
   deadlift_path: { ex: 'deadlift', f: ['high', 'W'], from: [1, .03, .06], form: { swing: { over: 1 } }, S: { line: track('good', 'good'), swing: track('over', 'bad') } },
   sumodl_path: { ex: 'sumodl', f: ['high', 'W'], from: [1, .03, .06], form: { swing: { over: 1 } }, S: { line: track('good', 'good'), swing: track('over', 'bad') } },
   deadlift_hips: { ex: 'deadlift', f: ['low', 'W'], from: [1, .06, .12], S: { mid: hold(20, .06), low: hold(52, -.08), high: hold(0, .16) } },
   sumodl_hips: { ex: 'sumodl', f: ['low', 'W'], from: [1, .06, .3], S: { mid: hold(38, .04), low: hold(66, -.08), high: hold(12, .13) } },
-  rdl_knees: { ex: 'rdl', f: ['low', 'W'], from: [1, .06, .12], S: { soft: hold(17, .05, .04, 'knee'), straight: hold(2, .1, .04, 'knee'), bent: hold(48, 0, .04, 'knee') } },
-  rdl_low: { ex: 'rdl', f: ['low', 'W'], from: [1, .06, .12], S: { knee: hold(15, .05, .06, 'bar'), floor: hold(-6, .1, .24, 'bar') } },
+  rdl_knees: { ex: 'rdl', f: ['low', 'W'], from: [1, .06, .12], small: 1, S: { soft: hold(17, .05, .04, 'knee'), straight: hold(2, .1, .04, 'knee'), bent: hold(48, 0, .04, 'knee') } },
+  rdl_low: { ex: 'rdl', f: ['low', 'W'], from: [1, .06, .12], small: 1, S: { knee: hold(15, .05, .06, 'bar'), floor: hold(-6, .1, .24, 'bar') } },
   dbrdl_knees: { ex: 'dbrdl', f: ['low', 'W'], from: [1, .06, .12], S: { soft: hold(17, .05, 0, 'knee'), straight: hold(2, .1, 0, 'knee'), bent: hold(48, 0, 0, 'knee') } },
+  dbrow_torso: { ex: 'dbrow', f: ['low', 'W'], from: [1, .1, .3], S: { flat: bow(15), mid: bow(45), up: bow(65) } },
+  kbrow_torso: { ex: 'kbrow', f: ['low', 'W'], from: [1, .1, .3], S: { flat: bow(15), mid: bow(45), up: bow(65) } },
+  bbrow_torso: { ex: 'bbrow', f: ['low', 'W'], from: [1, .1, .3], small: 1, S: { flat: bow(15, { hands: .27 }), mid: bow(45, { hands: .27 }), up: bow(65, { hands: .27 }) } },
+  tbar_torso: { ex: 'tbar', f: ['low', 'W'], from: [1, .1, .3], bare: 1, S: Object.fromEntries([['flat', 15], ['mid', 45], ['up', 65]].map(([k, a]) => [k, B => { bow(a, { hands: .1 })(B); const g = B.mul(B.add(B.grip('L'), B.grip('R')), .5), P = [0, .05, g[2] - Math.sign(B.axes().f[2] || 1) * 1.35], d = B.unit(B.sub(g, P)), at = k => B.add(g, d, k); window.PROPS.push([0, .03, .03, 0, ...P, ...at(.3)], [0, .2, .2, 0, ...at(.17), ...at(.21)], [0, .03, .03, 0, ...B.add(g, B.axes().l, -.16), ...B.add(g, B.axes().l, .16)]) }])) },
+  squat_depth: { ex: 'squat', f: ['low', 'H'], from: [1, .1, .3], small: 1, S: { half: sit(38), par: sit(0), deep: sit(-22) } },
+  bench_angle: { ex: 'bench', f: ['high', 'W'], from: [1, .12, .22], small: 1, bare: 1, S: { a0: recline(0), a30: recline(30), a45: recline(45), a60: recline(60) } },
   rear_torso: { ex: 'rear', f: ['low', 'W'], from: [1, .1, .3], S: { level: lean(80), half: lean(45) } },
   kick_arm: { ex: 'kick', f: ['low', 'W'], from: [1, .08, .2], S: { level: upper(0), drop: upper(45) } },
   ezskull_arm: { ex: 'ezskull', f: ['low', 'W'], from: [1, .1, .2], pad: 1.25, S: { up: swing(12, 'up'), back: swing(-18, 'up') } },
@@ -131,17 +148,17 @@ window.POSES = {
   lateral_plane: { ex: 'lateral', f: ['high', 'W'], from: [0, 1, -.02], low: .9, pad: 1.22, S: { fwd: lift(0, 'side', 30), side: lift(0, 'side') } },
   dbpress_elbow: { ex: 'dbpress', f: ['low', 'W'], from: [0, 1, -.02], low: .9, bare: 1, pad: 1.22, S: { fwd: under(30), side: under(0) } },
   bbrow_path: { ex: 'bbrow', f: ['high', 'W'], from: [0, .75, -.7], low: .7, S: { close: row(15, 1), half: row(45, 1), wide: row(80, 1) } },
-  pushup_width: { ex: 'pushup', f: ['high', 'S'], from: [.0, .42, 1], S: { narrow: wide(.5), shoulder: wide(1), wide: wide(1.5) } },
+  pushup_width: { ex: 'pushup', f: ['high', 'S'], from: [.0, .42, 1], S: { narrow: planted(wide(.5)), shoulder: planted(wide(1)), wide: planted(wide(1.5)) } },
   pushup_elbow: { ex: 'pushup', f: ['low', 'S'], from: [.0, 1, .12], low: .85, S: { in: elbow(35), mid: elbow(55), out: elbow(75) } },
   pushup_level: { ex: 'pushup', f: ['high', 'S'], from: [1, .16, .22], S: {
-    knees: B => { const W = { L: B.W('L'), R: B.W('R') }; kneel(B); for (const s of ['L', 'R']) { B.reach(s, W[s], B.mul(B.axes().d, -1)); B.settle(s) } },
-    hands: B => { const W = { L: B.W('L'), R: B.W('R') }, S = B.mid(B.S); tilt(B, toes(B), S[1] + .3); const dz = B.mid(B.S)[2] - S[2]; for (const s of ['L', 'R']) { B.reach(s, B.add(W[s], [0, .3, dz]), B.mul(B.axes().d, -1)); B.settle(s) } box(0, .15 - .012, B.mid(B.W)[2] + .06, .95, .29, .34) },
+    knees: planted(B => { const W = { L: B.W('L'), R: B.W('R') }; kneel(B); for (const s of ['L', 'R']) { B.reach(s, W[s], B.mul(B.axes().d, -1)); B.settle(s) } }),
+    hands: planted(B => { const W = { L: B.W('L'), R: B.W('R') }, S = B.mid(B.S); tilt(B, toes(B), S[1] + .3); const dz = B.mid(B.S)[2] - S[2]; for (const s of ['L', 'R']) { B.reach(s, B.add(W[s], [0, .3, dz]), B.mul(B.axes().d, -1)); B.settle(s) } box(0, .15 - .012, B.mid(B.W)[2] + .06, .95, .29, .34) }),
     floor: () => {},
-    feet: B => { const { l, d } = B.axes(), S = B.mid(B.S), A = B.mid(B.A), r = B.len(B.sub(A, S)), a = (Math.asin((S[1] - A[1]) / r) - Math.asin((S[1] - A[1] - .3) / r)) / deg, W = { L: B.W('L'), R: B.W('R') }, sg = B.app(B.spin(l, 1), B.sub(A, S))[1] > A[1] - S[1] ? 1 : -1; B.whole(B.spin(l, sg * a), S); for (const s of ['L', 'R']) { B.reach(s, W[s], B.mul(d, -1)); B.settle(s) } const t = B.mid(B.A); box(0, .15 - .03, t[2] - .06, .7, .3, .34) } } },
-  plank_lever: { ex: 'plank', f: 0, from: [1, .14, .3], bare: 1, S: { knees: B => { const E = { L: B.E('L'), R: B.E('R') }, W = { L: B.W('L'), R: B.W('R') }; kneel(B); for (const s of ['L', 'R']) B.arm(s, E[s], W[s]) }, under: () => {}, long: far(.17) } },
-  sideplank_legs: { ex: 'sideplank', f: 0, from: [.18, .2, 1], S: { knees: sideknees, feet: () => {}, lift: B => { const s = B.H('L')[1] > B.H('R')[1] ? 'L' : 'R', H = B.H(s), a = B.sub(B.A(s), H), n = B.unit(B.cross(a, B.UP)); B.go(B.LEG(s), B.spin(n, 24), H) } } },
-  bridge_feet: { ex: 'bridge', f: ['high', 'H'], from: [1, .16, .2], S: { far: heels(90), near: heels(135), single: B => { heels(90)(B); const s = 'R', H = B.H(s), K = B.K(s), d = B.sub(K, H), A = B.add(H, B.unit(d), .87); B.leg(s, A); window.MARKS = [] } } },
-  hipthrust_feet: { ex: 'hipthrust', f: ['high', 'H'], from: [1, .16, .2], S: { under: heels(90, 1), away: heels(90, 1, .22) } },
+    feet: planted(B => { const { l, d } = B.axes(), S = B.mid(B.S), A = B.mid(B.A), r = B.len(B.sub(A, S)), a = (Math.asin((S[1] - A[1]) / r) - Math.asin((S[1] - A[1] - .3) / r)) / deg, W = { L: B.W('L'), R: B.W('R') }, sg = B.app(B.spin(l, 1), B.sub(A, S))[1] > A[1] - S[1] ? 1 : -1; B.whole(B.spin(l, sg * a), S); for (const s of ['L', 'R']) { B.reach(s, W[s], B.mul(d, -1)); B.settle(s) } const t = B.mid(B.A); box(0, .15 - .03, t[2] - .06, .7, .3, .34) }) } },
+  plank_lever: { ex: 'plank', f: 0, from: [1, .14, .3], S: { knees: planted(B => { const E = { L: B.E('L'), R: B.E('R') }, W = { L: B.W('L'), R: B.W('R') }; kneel(B); for (const s of ['L', 'R']) B.arm(s, E[s], W[s]) }), under: () => {}, long: planted(far(.17)) } },
+  sideplank_legs: { ex: 'sideplank', f: 0, from: [.18, .2, 1], S: { knees: B => { const s = B.S('L')[1] < B.S('R')[1] ? 'L' : 'R', R = B.hand(s); sideknees(B); B.level(s, R); const K = B.K(s), v = B.sub(B.A(s), K), need = Math.asin((.055 - K[1]) / B.len(v)) / deg - Math.asin(v[1] / B.len(v)) / deg, ax = B.cross(v, B.UP); if (need > 0) for (const q of ['L', 'R']) B.go(['shin' + q, 'foot' + q], B.spin(ax, need), B.K(q)) }, feet: () => {}, lift: B => { const s = B.H('L')[1] > B.H('R')[1] ? 'L' : 'R', H = B.H(s), a = B.sub(B.A(s), H), n = B.unit(B.cross(a, B.UP)); B.go(B.LEG(s), B.spin(n, 24), H) } } },
+  bridge_feet: { ex: 'bridge', f: ['high', 'H'], from: [1, .16, .2], S: { far: heels(90), near: heels(135), single: B => { heels(90)(B); const s = 'R', H = B.H(s), K = B.K(s), d = B.sub(K, H), A = B.add(H, B.unit(d), .87); const v0 = B.sub(B.A(s), B.K(s)); B.leg(s, A); const v1 = B.sub(B.A(s), B.K(s)), ax = B.cross(v0, v1); B.go(['foot' + s], B.spin(ax, Math.atan2(B.len(ax), B.dot(v0, v1)) / deg), B.A(s)); { const l = B.axes().l, p0 = B.point(s), keep = B.skin.now.slice(); B.go(['foot' + s], B.spin(l, 2), B.A(s)); const sg = B.point(s) < p0 ? 1 : -1; B.skin.now.set(keep); B.go(['foot' + s], B.spin(l, sg * Math.max(0, p0 - 8)), B.A(s)) } window.MARKS = [] } } },
+  hipthrust_feet: { ex: 'hipthrust', f: ['high', 'H'], from: [1, .16, .2], small: 1, S: { under: heels(90, 1), away: heels(90, 1, .22) } },
   lunge_torso: { ex: 'lunge', f: ['low', 'H'], from: [1, .08, .18], S: { up: lean(0), fwd: lean(30) } },
   revlunge_torso: { ex: 'revlunge', f: ['low', 'H'], from: [1, .08, .18], S: { up: lean(0), fwd: lean(30) } },
   cdip_torso: { ex: 'cdip', f: [.5, 'S'], from: [1, .1, .25], S: { up: dip(5), fwd: dip(30) } },
@@ -153,7 +170,7 @@ window.POSES = {
   dbbench_elbow: { ex: 'dbbench', f: ['low', 'W'], from: [0, 1, .12], low: .8, S: { in: elbow(45, -1), mid: elbow(70, -1), out: elbow(90, -1) } },
   goblet_depth: { ex: 'goblet', f: ['low', 'H'], from: [1, .1, .3], S: { half: sit(38), par: sit(0), deep: sit(-22) } },
   sumosq_depth: { ex: 'sumosq', f: ['low', 'H'], from: [.6, .12, 1], S: { half: sit(38, 1), par: sit(4, 1), deep: sit(-14, 1) } },
-  frontsq_depth: { ex: 'frontsq', f: ['low', 'H'], from: [1, .1, .3], S: { half: sit(38), par: sit(0), deep: sit(-22) } },
+  frontsq_depth: { ex: 'frontsq', f: ['low', 'H'], from: [1, .1, .3], small: 1, S: { half: sit(38), par: sit(0), deep: sit(-22) } },
   crunch_arms: { ex: 'crunch', f: ['high', 'S'], from: [1, .16, .25], S: { front: arms(-1), ears: () => {}, over: arms(1) } },
   situp_arms: { ex: 'situp', f: [.45, 'S'], from: [1, .16, .25], S: { front: arms(-1), ears: () => {}, over: arms(1) } },
   legraise_knees: { ex: 'legraise', f: [.55, 'KH'], from: [1, .16, .2], S: { straight: () => {}, bent: B => { for (const s of ['L', 'R']) B.go(['shin' + s, 'foot' + s], B.spin(B.axes().l, 75), B.K(s)) } } },
