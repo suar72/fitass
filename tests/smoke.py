@@ -88,6 +88,9 @@ with sync_playwright() as p:
       wo=[W1(30,'Bench Press: 12×40.0kg · 12×40.0kg'),W1(20,'Bench Press: 12×20.0kg · 5×20.0kg · 12×20.0kg'),W1(10,'Bench Press: 12×bw · 0×10.0kg'),W1(5,'Bench Press: 80×60.0kg\\nBicep Curl (EZ Bar): 12×12.5kg\\nSquat (Smith Machine): 12×30.0kg\\nShoulder Press (Machine): 12×25.0kg')];
       const t=target('bench'),r=[past('bench').map(p=>p.sets.length+':'+p.n).join(),t.best.kg,t.best.r,past('ezcurl').length,past('curl').length,past('squat').length,past('mpress').length,past('dbpress').length,muscleOf('Bicep Curl (EZ Bar)')];wo=keep;return r}""")
     assert read == ['1:0,2:1,3:3,2:2', 20, 12, 1, 0, 0, 1, 0, 'arms'], f'the log is read wrongly: {read}'
+    core = page.evaluate("""()=>{const c=(o,n)=>({kind:'Core',core:n,...o});
+      return [isStr(c({legs:4,chest:4},12)),isStr(c({legs:3},12)),isStr(c({},15)),kindName({log:'Goblet Squat: 10×10kg · 10×10kg · 10×10kg\\nLunge: 10×10kg · 10×10kg · 10×10kg\\nRomanian Deadlift: 10×10kg · 10×10kg · 10×10kg\\nShoulder Press: 10×10kg · 10×10kg · 10×10kg\\nPlank: 30s×bw · 30s×bw · 30s×bw'})]}""")
+    assert core == [True, False, False, 'legs'], f'a core session with other muscles counts as strength, and mostly legs is legs, {core}'
     sets = page.evaluate("""()=>{const v=[['Date','Time','Workout','Set','Exercise','Equipment','Kind','Reps','Seconds','Weight (kg)','Body weight (kg)','As exported'],
       ['2026-03-02','9:05','Strength','2','Pull Up','','Working','8','','40','70',''],['2026-03-02','9:05','Strength','1','Plank','','Warm-up','','30','','',''],['2026-03-02','9:05','Strength','3','Curl','EZ bar','Drop set','10','','12.5','','']];
       const W1=withSets([{date:'2026-03-02',time:'09:05',type:'Strength',log:'old'},{date:'2026-03-03',time:'09:05',type:'Strength',log:'kept'}],v);

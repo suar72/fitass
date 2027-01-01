@@ -7,7 +7,8 @@ function mergeW(){
 }
 const stamp=(d,t)=>Date.parse(`${d}T${t||'00:00'}:00Z`)/DAY;
 mergeW();
-const isHard=w=>w.kind==='Hard cardio',isStr=w=>w.kind==='Strength',nowNo=()=>{const n=new Date();return (Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes()))/DAY};
+/* a watch calls it core training even when half of it is squats, presses and rows: from 8 sets for other muscles on, it is strength training too */
+const isHard=w=>w.kind==='Hard cardio',isStr=w=>w.kind==='Strength'||w.kind==='Core'&&MUSCLES.reduce((s,[k])=>s+(k==='core'?0:+w[k]||0),0)>=8,nowNo=()=>{const n=new Date();return (Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes()))/DAY};
 /* the log counts as complete up to its last workout, or up to today if that is under 10 days ago */
 const logEnd=()=>{const l=stamp(wo[wo.length-1].date,'23:59'),n=nowNo();return n-l<10?n:l};
 function load(a,b){
