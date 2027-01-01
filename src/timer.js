@@ -34,7 +34,7 @@ const Timer=(()=>{
     if(!next){R.ph='end';keep();run();return}
     R.next=next.k;go(ph,s);if(next.k!==k&&$('dex').open)openEx(next,C)}
   function undo(){const h=R.H.pop();if(!h)return;if(!HOLD_S.has(h.k))R.aim[h.k]=h.r;idle();const y=C.L.find(z=>z.k===h.k);if(y&&y.k!==x.k)openEx(y,C)}
-  function main(){wake();const k=x.k;if(R&&R.ph==='end'&&did(k)){$('dex').close();showLog();return}if(!live())R=fresh(C);
+  function main(){wake();const k=x.k;if($('dexnext').classList.contains('up')){$('dexnext').click();return}if(R&&R.ph==='end'&&did(k)){$('dex').close();showLog();return}if(!live())R=fresh(C);
     if(/^(ready|turn|hold)$/.test(R.ph)){if(R.ph==='ready'){R.side=0;idle()}else done(R.k,R.ph==='hold'&&R.side!==2?Math.max(1,R.hold-left()):R.hold);return}
     if(R.ph==='rest'||R.ph==='swap'){idle();return}
     if(HOLD_S.has(k)){R.k=k;R.hold=aim(k);R.side=SIDES.has(k)?1:0;go('ready',3)}else done(k,aim(k))}
@@ -46,11 +46,11 @@ const Timer=(()=>{
     const on=$('dex').open&&C&&x,tm=$('tm');tm.hidden=!on;const time=running();
     if(on){const k=x.k,n=x.s||3,d=did(k),h=HOLD_S.has(k),end=!!(R&&R.ph==='end'&&d),ph=live()?R.ph:'',full=d>=n,busy=/^(ready|turn|hold)$/.test(ph),rest=ph==='rest'||ph==='swap',ready=!busy&&!rest&&!full&&!end,set=`set ${d+1} of ${n}`,a=aim(k);
       tm.dataset.ph=ph;if(!time)text($('tmb'),end?'Workout done':full?`${n} set${n===1?'':'s'} done`:'S'+set.slice(1));if(!time)$('tmbar').style.transform='scaleX(0)';
-      const sub=end?'Copy your log next':ph==='ready'?'Get into position':ph==='turn'?'Swap sides':ph==='hold'?(R.side?`Hold, side ${R.side} of 2`:'Hold, and keep breathing'):ph==='swap'?'Change over, no long rest':rest?(full?'Rest':`Then ${set}`):full?'Go to the next exercise':h&&SIDES.has(k)?'Each side':'';
+      const sub=end?'Copy your log next':ph==='ready'?'Get into position':ph==='turn'?'Swap sides':ph==='hold'?(R.side?`Hold, side ${R.side} of 2`:'Hold, and keep breathing'):ph==='swap'?'Change over, no long rest':rest?(full?'Rest':`Then ${set}`):full?'':h&&SIDES.has(k)?'Each side':'';
       text($('tms'),sub);$('tmu').hidden=!(live()||end)||!R.H.length||busy;
       $('tmr').hidden=!ready;if(ready){text($('tmr').querySelector('b'),String(a));text($('tmr').querySelector('small'),h?'s':'reps');$('tmr').classList.toggle('less',a<plan(k))}
-      const g=$('tmgo');g.hidden=full&&!rest&&!end;g.className='btn big'+(rest||busy?' ghost':'');text(g,end?'See log':rest?'Skip':busy?'Stop':h?'Start':'Set done');
-      $('tmadd').hidden=!rest;$('tmq').hidden=!rest&&!busy;$('tmq').setAttribute('aria-pressed',String(!W.mute));$('dexnext').className='btn big'+(g.hidden?'':' ghost')}
+      const g=$('tmgo');const on=full&&!rest&&!end;g.hidden=false;g.className='btn big'+(rest||busy?' ghost':'');text(g,on?$('dexnext').textContent:end?'See log':rest?'Skip':busy?'Stop':h?'Start':'Set done');
+      $('tmadd').hidden=!rest;$('tmq').hidden=!rest&&!busy;$('tmq').setAttribute('aria-pressed',String(!W.mute));$('dexnext').className='btn big ghost'+(on?' up':'')}
     /* with the sheet closed, a small button over the tabs keeps the time in view */
     const mini=time&&!$('dex').open&&!!C;$('tmini').hidden=!mini;if(mini){const k=/^(rest|swap)$/.test(R.ph)?R.next:R.k;text($('tmini').querySelector('span'),EX[k]?EX[k].n:'')}
     const has=!!(R&&R.H.length);$('wlog').hidden=!has;if(has)text($('wlog').querySelector('small'),`${R.H.length} set${R.H.length===1?'':'s'}, ${shortDate(iso(R.at))}`);

@@ -663,7 +663,6 @@ Set # of #|เซ็ตที่ # จาก #
 Then set # of #|ต่อไป เซ็ต # จาก #
 Rest|พัก
 Change over, no long rest|เปลี่ยนท่า ไม่ต้องพักนาน
-Go to the next exercise|ไปท่าถัดไป
 Get into position|จัดท่าให้พร้อม
 Swap sides|สลับข้าง
 Hold, side # of #|ค้างไว้ ข้างที่ # จาก #
