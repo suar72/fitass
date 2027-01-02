@@ -28,7 +28,7 @@ try:
     js = subprocess.run([str(ROOT / 'node_modules/.bin/esbuild'), str(tmp[0]), '--bundle', '--format=iife', '--log-level=error'], capture_output=True, text=True, check=True, cwd=ROOT).stdout
 finally:
     for t in tmp: t.unlink()
-G = json.loads((ROOT / 'data/guide.json').read_text())['ex']
+G = {**json.loads((ROOT / 'data/guide.json').read_text())['ex'], **json.loads((ROOT / 'data/logmoves.json').read_text())['ex']}
 only, DREW = sys.argv[1:], set()
 
 
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     for q in ['bend.js', 'poses.js']: g.add_script_tag(content=(ROOT / 'tools/player' / q).read_text())
     g.add_script_tag(content=js)
     # the same bar with plates of 20 cm: a full plate seen from the side hides the body
-    g.evaluate('''()=>{for(const n of ['bar','bar-heavy']){const E=EQ[n],[s,d]=E.p,a=new Int16Array(Uint8Array.from(atob(d),c=>c.charCodeAt(0)).buffer),v=a.slice();for(let i=0;i<a.length;i+=3){const y=a[i+1]/32767*s,z=a[i+2]/32767*s,r=Math.hypot(y,z);if(r>.045){const k=(.045+(r-.045)*.31)/r;v[i+1]=a[i+1]*k;v[i+2]=a[i+2]*k}}let b='';for(const c of new Uint8Array(v.buffer))b+=String.fromCharCode(c);EQ[n+'-small']={...E,p:[s,btoa(b)]}}}''')
+    g.evaluate('''()=>{for(const n of ['bar','bar-heavy','bar-light']){const E=EQ[n],[s,d]=E.p,a=new Int16Array(Uint8Array.from(atob(d),c=>c.charCodeAt(0)).buffer),v=a.slice();for(let i=0;i<a.length;i+=3){const y=a[i+1]/32767*s,z=a[i+2]/32767*s,r=Math.hypot(y,z);if(r>.045){const k=(.045+(r-.045)*.31)/r;v[i+1]=a[i+1]*k;v[i+2]=a[i+2]*k}}let b='';for(const c of new Uint8Array(v.buffer))b+=String.fromCharCode(c);EQ[n+'-small']={...E,p:[s,btoa(b)]}}}''')
     g.evaluate('window.PL=MovePlayer(h)')
     for row, (k, names) in g.evaluate('Object.fromEntries(Object.entries(POSES).map(([r,o])=>[r,[o.ex,Object.keys(o.S)]]))').items():
         if only and k not in only and row not in only: continue

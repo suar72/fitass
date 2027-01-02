@@ -116,7 +116,39 @@ const touch = z => B => { const d = B.axes().d, b = B.add(B.barAt(), d, z), W = 
 const armline = B => { const S = B.S('R'), E = B.E('R'), W = B.W('R'), u = B.unit(B.sub(S, E)), v = B.unit(B.sub(W, E)); if (B.dot(u, v) < -.93) mark('line', [S, W]); else mark('angle', [E, B.add(E, u, .24), B.add(E, v, .24)]) };
 /* the elbows of a dip turned out to the sides by this much, or in towards the body below 0 */
 const winged = a => B => { if (a) for (const s of ['L', 'R']) { const keep = B.skin.now.slice(), S = B.S(s), l = B.axes().l, out = () => Math.abs(B.dot(B.sub(B.E(s), S), l)), was = out(); B.swivel(s, a); if ((out() < was) === (a > 0)) { B.skin.now.set(keep); B.swivel(s, -a) } } for (const s of ['L', 'R']) mark('line', [B.S(s), B.E(s), B.W(s)]) };
+/* arms hanging straight with a bar in front of the thighs */
+const hang = B => { const f = B.unit(B.flat(B.axes().f, B.UP)); for (const s of ['L', 'R']) { const S = B.S(s), v = B.sub(B.W(s), S), u = B.unit(v); B.reach(s, B.add(S, u, .516), B.add(B.mul(f, -1), B.UP, -.1)); B.roll(s, 20) } B.bar(B.mul(B.add(B.grip('L'), B.grip('R')), .5)); armline(B) };
+/* the upper arm at this angle to the trunk of a figure on an incline, forearm upright. `slope` turns the dumbbells in */
+const tuck = (a, bar, slope) => B => { const { d, l, f } = B.axes(); for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1, S = B.S(s), LU = B.len(B.sub(B.E(s), S)), LF = B.len(B.sub(B.W(s), B.E(s))), E = B.add(S, B.unit(B.add(B.add(B.mul(d, -Math.cos(a * deg)), l, sg * Math.sin(a * deg)), f, -.12)), LU); B.arm(s, E, B.add(E, B.UP, LF));
+    if (slope !== undefined) { const ll = B.unit(B.flat(l, B.UP)), u = B.unit(B.flat(d, B.UP)), h = B.unit(B.flat(B.handle(s), B.UP)), t = B.add(B.mul(ll, -sg * Math.cos(slope * deg)), u, Math.sin(slope * deg)), k = B.dot(h, ll) * -sg < 0 ? B.mul(h, -1) : h; B.arm(s, B.E(s), B.W(s), B.spin(B.UP, Math.atan2(B.dot(B.cross(k, t), B.UP), B.dot(k, t)) / deg)); const g = B.grip(s); mark('line', [B.add(g, t, -.2), B.add(g, t, .2)]) } }
+  if (bar) B.bar(B.mul(B.add(B.grip('L'), B.grip('R')), .5)); if (slope === undefined) { const S = B.S('R'); mark('angle', [S, B.add(S, d, -.27), B.E('R')], a + '°') } };
+/* a seated pull or press: the upper arm this far from the trunk, forearm level and forwards. `handle` draws what the hands hold */
+const level = (a, back, handle) => B => { const { d, l, f } = B.axes(), ff = B.unit(B.flat(f, B.UP)); for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1, S = B.S(s), LU = B.len(B.sub(B.E(s), S)), LF = B.len(B.sub(B.W(s), B.E(s))), E = B.add(S, B.unit(B.add(B.add(B.mul(d, -Math.cos(a * deg)), l, sg * Math.sin(a * deg)), ff, -back)), LU); B.arm(s, E, B.add(E, ff, LF)); B.untwist(s, a > 30 ? 110 : 60); B.straight(s) }
+  if (handle === 2) for (const s of ['L', 'R']) { const g = B.grip(s), h = B.unit(B.handle(s)); window.PROPS.push([1, .032, .032, 0, ...B.add(g, h, -.075), ...B.add(g, h, .075)]) } else if (handle) { const g = s => B.add(B.grip(s), l, (s === 'R' ? 1 : -1) * .07); window.PROPS.push([1, .03, .03, 0, ...g('L'), ...g('R')]) } const S = B.S('R'); mark('angle', [S, B.add(S, d, -.27), B.E('R')], '') };
+/* a T-bar held with the elbows close or wide: the handle, and the bar that leads back between the legs */
+const tpath = a => B => { row(a, 1)(B); for (const s of ['L', 'R']) { B.untwist(s, a > 30 ? 110 : 60); B.straight(s) } const l = B.axes().l, g = B.mul(B.add(B.grip('L'), B.grip('R')), .5), e = s => B.add(B.grip(s), l, (s === 'R' ? 1 : -1) * .07), f = B.unit(B.flat(B.axes().f, B.UP)), P = B.add(B.add(g, f, -1.2), B.UP, .06 - g[1]), d = B.unit(B.sub(g, P)); window.PROPS.push([0, .03, .03, 0, ...e('L'), ...e('R')], [0, .035, .035, 0, ...P, ...B.add(g, d, .3)], [0, .2, .2, 0, ...B.add(g, d, .17), ...B.add(g, d, .21)]) };
+/* a lunge at the bottom: the front foot this many leg lengths ahead of the back one, the back knee just above the floor */
+const stride = k => B => { const f = B.unit(B.flat(B.axes().f, B.UP)), front = B.dot(B.sub(B.A('L'), B.A('R')), f) > 0 ? 'L' : 'R', back = front === 'L' ? 'R' : 'L', A = B.A(front), T = B.A(back), L = .87 * k, to = B.add(T, f, B.dot(B.sub(A, T), f) - L), place = H => { B.leg(front, A, f); B.leg(back, B.add(to, B.UP, .03), B.add(f, B.UP, -1), H) };
+  const h = B.mid(B.H); B.shift(B.mul(f, B.dot(B.sub(A, h), f) - L * .5)); for (let i = 0; i < 40; i++) { place(); const e = B.K(back)[1] - .1; if (Math.abs(e) < .004) break; B.shift(B.mul(B.UP, -e * .5)) } place(B.spin(B.cross(B.UP, f), 22)); const a = [...A], b = [...to]; a[1] = b[1] = .01; mark('span', [b, a], k === .5 ? '½' : '' + k) };
 window.POSES = {
+  barcurl_elbow: { ex: 'barbell-curl', f: [.8, 'W'], from: [1, .08, .35], low: .7, small: 1, S: { side: swing(0), fwd: swing(40) } },
+  barcurl_bottom: { ex: 'barbell-curl', f: ['low', 'W'], F: { full: ['low', 'W'], half: [.22, 'W'] }, from: [1, .08, .35], low: .7, small: 1, S: { full: hang, half: armline } },
+  widecurl_elbow: { ex: 'wide-grip-barbell-curl', f: [.8, 'W'], from: [1, .08, .35], low: .7, small: 1, S: { side: swing(0), fwd: swing(40) } },
+  widecurl_bottom: { ex: 'wide-grip-barbell-curl', f: ['low', 'W'], F: { full: ['low', 'W'], half: [.22, 'W'] }, from: [1, .08, .35], low: .7, small: 1, S: { full: hang, half: armline } },
+  ezcurl_bottom: { ex: 'ezcurl', f: ['low', 'W'], F: { full: ['low', 'W'], half: [.22, 'W'] }, from: [1, .08, .35], low: .7, small: 1, S: { full: hang, half: armline } },
+  standpress_elbow: { ex: 'standpress', f: ['low', 'W'], from: [0, 1, -.02], low: .9, pad: 1.22, S: { fwd: under(30), side: under(0) } },
+  military_elbow: { ex: 'military', f: ['low', 'W'], from: [.55, .25, 1], low: .8, small: 1, S: { fwd: B => { for (const s of ['L', 'R']) mark('line', [B.E(s), B.W(s)]) } } },
+  mpress_elbow: { ex: 'mpress', f: ['low', 'W'], from: [0, 1, .25], low: .7, pad: 1.2, S: { fwd: B => mark('line', [B.S('R'), B.E('R')]) } },
+  tbar_path: { ex: 'tbar', f: ['high', 'W'], from: [0, .75, -.7], low: .7, bare: 1, S: { close: tpath(15), half: tpath(45), wide: tpath(80) } },
+  row_path: { ex: 'row', f: ['high', 'W'], from: [0, .28, -1], low: .8, bare: 1, S: { close: level(12, .75, 1), half: level(45, .6, 1), wide: level(80, .5, 1) } },
+  incline_elbow: { ex: 'incline', f: ['low', 'W'], from: [0, .8, .6], low: .85, S: { in: tuck(45, 1), mid: tuck(70, 1), out: tuck(88, 1) } },
+  dbinc_elbow: { ex: 'dumbbell-incline-bench-press', f: ['low', 'W'], from: [0, .8, .6], low: .85, S: { in: tuck(45), mid: tuck(70), out: tuck(88) } },
+  dbinc_slant: { ex: 'dumbbell-incline-bench-press', f: ['low', 'W'], from: [0, .9, .45], low: .85, S: { a: tuck(60, 0, 40), line: tuck(75, 0, 0) } },
+  dbinc_angle: { ex: 'dbbench', f: ['high', 'W'], from: [1, .12, .22], bare: 1, S: { a0: recline(0), a30: recline(30), a45: recline(45), a60: recline(60) } },
+  chestpress_elbow: { ex: 'chestpress', f: ['low', 'W'], from: [0, .55, 1], low: .85, bare: 1, S: { in: level(45, .25, 2), mid: level(70, .25, 2), out: level(88, .25, 2) } },
+  mdip_elbow: { ex: 'mdip', f: [.1, 'S'], from: [0, .15, 1], low: .6, S: { in: winged(0), out: winged(30) } },
+  lunge_step: { ex: 'lunge', f: ['low', 'H'], from: [1, .06, .1], S: { short: stride(.5), leg: stride(1), long: stride(1.3) } },
+  dbcalf_knee: { ex: 'dbcalf', f: ['high', 'H'], from: [1, .06, .15], S: { straight: B => mark('line', [B.H('R'), B.A('R')]) } },
   dbbench_slant: { ex: 'dbbench', f: ['low', 'W'], from: [0, 1, .12], low: .8, S: { a: slant(40), line: slant(0) } },
   bench_touch: { ex: 'bench', f: ['low', 'W'], from: [1, .14, .25], low: .7, small: 1, S: { low: touch(0), high: touch(.15) } },
   pullup_hang: { ex: 'pullup', f: ['low', 'S'], F: { full: ['low', 'S'], half: [.3, 'S'] }, from: [1, .08, .5], low: .6, S: { full: armline, half: armline } },

@@ -10,7 +10,8 @@
 - After replacing a squat or deadlift clip, run `node tools/barpath.js`, then `node tools/wrists.js --check`.
 - After replacing any other clip, run `node tools/form.js` (straight arms at the end of presses, leg press depth) and `node tools/form.js --check`.
 - Open hands: `tools/wrist.py` smooths the wrist of fresh `rig-palm*` files. Exercises with a palm on the floor use the rig `palm-flat` and are listed in `ONFLOOR` or `HEEL` in `tools/form.js`.
-- `tools/hands.py` gives fresh rig files their hands; `tools/hand/render.py` draws the grip pictures, one for each instrument (`TOOL` in `src/workout.js` says which exercise uses which).
+- `tools/hands.py` gives fresh rig files their hands; `tools/hand/render.py` draws the grip pictures, with both hands (`two-...`) and one up close for the thumb, one for each instrument (`TOOL` in `src/workout.js` says which exercise uses which).
+- After replacing the T-bar row clip, run `node tools/tbar.js`, then `node tools/form.js landmine-t-bar-rows`: the hands must not turn around the handle. Every position picture must show the equipment of its own exercise (the smoke test checks this).
 - Exercises that are only in a log get their page and picture from `tools/logpics.py` (`WANT`: which clip, `PAGE`: what it says) into `data/logmoves.json`. They are hidden from lists of `EX`, so the planner does not use them. Names without a clip show the figure with their muscles lit.
 - Keep the credits and `public/moves/LICENSES.txt`.
 - After changing Thai in `data/th/`, run `tools/thai_breaks.py` (needs `iapp-ai[nlp]`) and fix wrong breaks in `WORDS` in `src/lang.js`. If the split is right, add it to `data/th-breaks-ok.txt`. The tab bar, workout names and exercise names stay in English.

@@ -293,6 +293,10 @@ with sync_playwright() as p:
     import pathlib as _p
     heads = page.evaluate("Object.values(POS).flat().filter(t=>t.t==='Head and eyes').flatMap(t=>t.S.map(x=>[x[0],!!OV[x[0]],!!KINDS[x[4]],t.src.every(k=>!!SRC[k])]))")
     assert page.evaluate("Object.entries(POS).every(([k,L])=>L.filter(t=>t.t==='Head and eyes').every(t=>t.S.every(x=>x[0].startsWith('head_'+k+'_'))))"), 'each exercise shows its own movement'
+    # a barbell exercise shows a barbell, a machine shows the machine: every position picture is drawn with the equipment of its card
+    import re; drawn = dict(re.findall(r"^\s*(\w+): \{ ex: '([\w-]+)'", (ROOT / 'tools/player/poses.js').read_text(), re.M))
+    odd = page.evaluate("d=>Object.entries(POS).flatMap(([k,L])=>L.filter(t=>t.t!=='Standing or seated').flatMap(t=>t.S.map(x=>d[x[0].replace(/_[^_]+$/,'')]).filter(e=>e&&EX[e].k!==EX[k].k).map(e=>k+' | '+t.t+' | '+e)))", drawn)
+    assert not odd, f'pictures with other equipment: {sorted(set(odd))}'
     assert len(heads) > 60 and all(all(h[1:]) for h in heads), 'a head position is not complete'
     assert all((_p.Path(__file__).resolve().parent.parent / f'public/moves/pos-{h[0]}.webp').exists() for h in heads), 'a picture of a head position is missing'
 

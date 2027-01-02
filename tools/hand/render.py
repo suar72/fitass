@@ -1,5 +1,5 @@
 """The grip pictures: python3 tools/hand/render.py SIZE SAMPLES [name ...]   needs bpy (Blender as a Python module). Writes public/moves/hand-NAME.webp
-One hand, closed around the instrument that each exercise really uses. Centimetres; the bar runs along x with the thumb at -x, fingers point to +y, the palm faces -z."""
+Hands closed around the instrument that each exercise really uses: both hands (two-...), or one up close for the thumb. Centimetres; the bar runs along x with the thumb at -x, fingers point to +y, the palm faces -z."""
 import bpy,numpy as np,sys,math
 from mathutils import Matrix,Vector
 from pathlib import Path
@@ -14,7 +14,8 @@ def mat(name,col,rough,metal=0,sss=0,coat=0):
     if sss:I['Subsurface Weight'].default_value=sss;I['Subsurface Radius'].default_value=(.25,.6,.55);I['Subsurface Scale'].default_value=.5
     if coat:I['Coat Weight'].default_value=coat;I['Coat Roughness'].default_value=.35
     return m
-def scene(pose,bar,tint):
+def scene(pose,bar,tint,two=None):
+    """two=(axis, g, tilt): the hand sits at +g on that axis, turned by tilt degrees, and its mirror image on the other side"""
     t_only=tint!='none'   # the thumb pictures show one hand's half only
     bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene
     V=(d[pose]-C)@RR.T
@@ -44,6 +45,9 @@ def scene(pose,bar,tint):
         bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=x1-x0,vertices=96,location=((x0+x1)/2,0,0),rotation=(0,math.pi/2,0));o=bpy.context.object
         for p in o.data.polygons:p.use_smooth=abs(p.normal.z)<.5
         o.data.materials.append(mt);return o
+    hand=ob;T=Matrix()
+    if two:
+        ax,g_,tilt=two;T=Matrix.Translation((g_,abs(math.sin(math.radians(tilt))*g_)*(1 if bar=='ez2' else -1) if tilt else 0,0) if ax=='x' else (0,0,g_))@Matrix.Rotation(math.radians(tilt),4,'Z')
     if bar=='hold':
         o=cylr(1.4,-60,60,mat('b',(1,1,1),.5));o.is_holdout=True
     else:
@@ -83,7 +87,14 @@ def scene(pose,bar,tint):
             """the rubber grip of a machine handle, with a collar at both ends"""
             cylr(1.5,-6.6,6.6,rub).location[2]=z
             for x in (-6.9,6.9):disc(x,2.05,.7,rub,.25,(0,z))
-        if bar=='db':
+        if bar=='bar2':cylr(1.38,-60,60,sh);cylr(1.42,5,24,k);cylr(1.42,-24,-5,k)
+        elif bar=='ez2':
+            a_=math.radians(17);f_=lambda x:(x,(abs(x))*math.sin(a_),0) ;w0=abs(two[1])
+            bent([(-60,1.2,0),(-w0-15,1.2,0),f_(-w0-8),f_(-3),f_(3),f_(w0+8),(w0+15,1.2,0),(60,1.2,0)],1.36,sh)
+        elif bar=='lat2':
+            a_=math.radians(abs(two[2]));w0=abs(two[1]);f_=lambda x:(x,-abs(x)*math.sin(a_),0);bent([f_(-w0-15),f_(-4),f_(4),f_(w0+15)],1.32,paint,5)
+            bpy.ops.mesh.primitive_torus_add(major_radius=1.9,minor_radius=.5,major_segments=64,location=(0,2.6,0),rotation=(0,0,0));bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(sh)
+        elif bar=='db':
             cylr(1.4,-7.2,7.2,k)
             for a in (-1,1):
                 disc(a*7.4,2.3,.8,sh,.2);disc(a*10.4,5.6,5.2,iron,.7);disc(a*13.05,3.9,.3,mat('ring',(.10,.17,.19),.35,.6),.1)
@@ -97,9 +108,14 @@ def scene(pose,bar,tint):
         elif bar=='mh':
             sleeve();bent([(-6.5,0,0),(-12,0,0),(-12,14,-3),(-12,60,-12)],1.15,sh,4);disc(7.5,1.7,.6,sh,.25)
         elif bar=='v':
-            for z in ((0,) if t_only else (0,-11)):
-                sleeve(z);bent([(-6.5,0,z),(-9.6,0,z),(-4.5,15,-5.5)],1.0,sh,3);bent([(6.5,0,z),(9.6,0,z),(4.5,15,-5.5)],1.0,sh,3)
-            bent([(-5,15,-5.5),(5,15,-5.5)],1.15,sh);bpy.ops.mesh.primitive_torus_add(major_radius=1.9,minor_radius=.5,major_segments=64,location=(0,17.6,-5.5),rotation=(math.pi/2,math.pi/2,0));bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(sh)
+            zc=0 if two else -5.5
+            for z in ((0,) if t_only else (zc+5.5,zc-5.5)):
+                sleeve(z);bent([(-6.5,0,z),(-9.6,0,z),(-4.5,15,zc)],1.0,sh,3);bent([(6.5,0,z),(9.6,0,z),(4.5,15,zc)],1.0,sh,3)
+            bent([(-5,15,zc),(5,15,zc)],1.15,sh);bpy.ops.mesh.primitive_torus_add(major_radius=1.9,minor_radius=.5,major_segments=64,location=(0,17.6,zc),rotation=(math.pi/2,math.pi/2,0));bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(sh)
+        elif bar=='tb':
+            cylr(1.38,-60,60,sh);cylr(2.1,-22,-17,sh);cylr(2.5,-60,-22,sh);disc(-25,15,3.4,iron,.6);disc(-22.9,5,.5,mat('ring',(.10,.17,.19),.35,.6),.1)
+            for z in (7,-7):sleeve(z)
+            for x in (-8.6,8.6):bent([(x*.8,0,7),(x,0,7),(x,2.6,0),(x,0,-7),(x*.8,0,-7)],1.0,sh,2)
         elif bar=='kb':
             bent([(-5.6,13,0),(-7.4,3,0),(-5.2,0,0),(5.2,0,0),(7.4,3,0),(5.6,13,0)],1.5,iron,3);ball((0,19.5,0),9.6,iron,(1,.96,1))
         elif bar=='rope':
@@ -113,13 +129,22 @@ def scene(pose,bar,tint):
                     for i in range(n):
                         t_=(P_[min(i+1,n-1)]-P_[max(i-1,0)]).normalized();e1=t_.cross(Vector((0,.3,1))).normalized();e2=t_.cross(e1);w_=d_[-1]*i/(n-1)*1.05+h_*2*math.pi/3;p.points[i].co=(*(P_[i]+e1*.66*math.cos(w_)+e2*.66*math.sin(w_)),1)
                     o=bpy.data.objects.new('r',c);S.collection.objects.link(o);c.materials.append(br)
-            arc=[(-7-13*math.sin(t),3.5*(1-math.cos(t))*1.2,-4.5+4.5*math.cos(t)) for t in np.linspace(0,math.pi/2,8)]
-            strand([(9,0,0),(-7,0,0)]+arc[1:]);far=[(x,y,-9-z) for x,y,z in arc]
-            if not t_only:strand([(9,3,-17),(-6,0,-9.6)]+far[1:])
-            for y,z in ((0,0),(3,-17))[:1 if t_only else 2]:ball((9.6,y,z),2.7,rub,(.85,1,1));disc(7.2,1.75,1.4,rub,.4,(y,z))
-            bpy.ops.mesh.primitive_torus_add(major_radius=1.7,minor_radius=.45,major_segments=64,location=(-21.6,4.4,-4.5),rotation=(math.pi/2,0,0));bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(sh);bent([(-23,4.6,-4.5),(-60,8,-4.5)],.4,sh)
+            if two:
+                for a_ in (1,-1):
+                    strand([(9,0,7.5*a_),(-7,0,7.5*a_)]+[(-7-15*math.sin(t),3*(1-math.cos(t)),7.5*a_*math.cos(t)) for t in np.linspace(0,math.pi/2,9)][1:]);ball((9.6,0,7.5*a_),2.7,rub,(.85,1,1));disc(7.2,1.75,1.4,rub,.4,(0,7.5*a_))
+                bpy.ops.mesh.primitive_torus_add(major_radius=1.7,minor_radius=.45,major_segments=64,location=(-23.4,3,0),rotation=(math.pi/2,0,0));bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(sh);bent([(-25,3,0),(-60,4,0)],.4,sh)
+            else:
+                arc=[(-7-13*math.sin(t),3.5*(1-math.cos(t))*1.2,-4.5+4.5*math.cos(t)) for t in np.linspace(0,math.pi/2,8)]
+                strand([(9,0,0),(-7,0,0)]+arc[1:]);far=[(x,y,-9-z) for x,y,z in arc]
+                if not t_only:strand([(9,3,-17),(-6,0,-9.6)]+far[1:])
+                for y,z in ((0,0),(3,-17))[:1 if t_only else 2]:ball((9.6,y,z),2.7,rub,(.85,1,1));disc(7.2,1.75,1.4,rub,.4,(y,z))
+                bpy.ops.mesh.primitive_torus_add(major_radius=1.7,minor_radius=.45,major_segments=64,location=(-21.6,4.4,-4.5),rotation=(math.pi/2,0,0));bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(sh);bent([(-23,4.6,-4.5),(-60,8,-4.5)],.4,sh)
         else:
             cylr(1.4,-5.6,40,k);cylr(1.36,-40,-5.6,sh)
+    if two:
+        bpy.context.view_layer.update();F=Matrix.Scale(-1,4,(1,0,0) if two[0]=='x' else (0,0,1));one=bar in('bar2','ez2','lat2','plain','v','tb','rope')
+        for o in list(S.collection.objects):
+            if o is hand or not one:o.matrix_world=T@o.matrix_world;c=o.copy();S.collection.objects.link(c);c.matrix_world=F@o.matrix_world
     return S
 def light(loc,e,size,col):
     l=bpy.data.lights.new('l','AREA');l.energy=e;l.size=size;l.color=col;o=bpy.data.objects.new('l',l);o.location=loc;bpy.context.scene.collection.objects.link(o);o.rotation_euler=(Vector((0,0,0))-Vector(loc)).to_track_quat('-Z','Y').to_euler()
@@ -134,21 +159,25 @@ def shoot(S,frm,up,scale,res,fn,at=(0,0,0),tint='mint'):
     S.render.resolution_x,S.render.resolution_y=res;S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA';S.view_settings.view_transform='AgX' if 0 else 'Standard'
     S.render.filepath=fn;bpy.ops.render.render(write_still=True)
 R=(RES,RES);Y,YD,XU=(0,1,0),(0,-1,0),(-1,0,0)
-V6=(-1,.55,-.75);VD=(-.42,.5,-1);PRON=(-.3,.3,1);SUP=(.12,.25,-1)
+V6=(-1,.55,-.75);VD=(-.42,.5,-1)
 # name: pose, instrument, thumb colour, seen from, up, width of the picture, centre
 J={
-'pron':('closed','bar','none',PRON,Y,17.5,(0,-2.9,0)),'sup':('closed','bar','none',SUP,Y,17.5,(0,-2.9,0)),
-'pron-db':('closed','db','none',PRON,Y,29,(0,-2.4,0)),'sup-db':('closed','db','none',SUP,Y,29,(0,-2.4,0)),'neu':('closed','db','none',(-.8,.25,.62),Y,25,(0,-1.6,0)),
-'pron-mh':('closed','mh','none',PRON,Y,24,(-2,0,0)),'sup-mh':('closed','mh','none',SUP,Y,24,(-2,0,0)),'neu-mh':('closed','mh','none',(-.35,.35,1),XU,24,(0,0,0)),
-'pron-ez':('closed','ez','none',PRON,Y,30,(0,-1,0)),'sup-ez':('closed','ez','none',SUP,Y,30,(0,-1,0)),
-'pron-lat':('closed','lat','none',PRON,(-.3,1,0),27,(-1,-2.5,0)),'pron-plain':('closed','plain','none',PRON,Y,19,(0,-2.9,0)),
-'neu-v':('closed','v','none',(-.45,.4,1),XU,29,(0,5,-3)),'neu-kb':('closed','kb','none',(-.7,.15,.7),YD,38,(0,10,0)),'neu-dip':('closed','dip','none',(-.75,-.3,.6),YD,24,(0,-2,0)),'neu-rope':('closed','rope','none',(-.3,.35,1),XU,36,(-2,0,-2)),
 **{'closed'+x:('closed',b,'mint',VD if x in('-db','-v') else V6,(0,.8,.6),w,c) for x,b,w,c in [('','bar',14.5,(-1,-1,0)),('-db','db',24,(-1,-.5,0)),('-mh','mh',17,(-1,0,0)),('-ez','ez',19,(-1,0,0)),('-lat','lat',16,(-1,-1,0)),('-plain','plain',14.5,(-1,-1,0)),('-v','v',21,(0,2.5,-1)),('-kb','kb',21,(-1,3,0)),('-dip','dip',15,(-1.5,-1,0)),('-rope','rope',18,(-1.5,0,0))]},
 **{'open'+x:('open',b,'coral',VD if x in('-db','-mh') else V6,(0,.8,.6),w,c) for x,b,w,c in [('','bar',14.5,(-1,-1,0)),('-db','db',24,(-1,-.5,0)),('-mh','mh',17,(-1,0,0)),('-ez','ez',19,(-1,0,0))]},
 'on-pron':('closed','hold','none',(0,.0,1),Y,18,(0,-3.5,0)),'on-sup':('closed','hold','none',(0,.0,-1),Y,18,(0,-3.5,0)),
 }
-def finish(fn,name,size=420):
+# both hands: pose, instrument, (axis, distance, tilt), seen from, up, width, centre. 4 : 3
+J2={
+'pron':('closed','bar2',('x',11,0),(0,.3,1),Y,44,(0,-3,0)),'sup':('closed','bar2',('x',-11,0),(0,.25,-1),Y,44,(0,-3,0)),
+'pron-db':('closed','db',('x',16,0),(0,.3,1),Y,62,(0,-3,0)),'sup-db':('closed','db',('x',-16,0),(0,.25,-1),Y,62,(0,-3,0)),'neu':('closed','db',('z',11,0),(-.8,.3,.62),Y,46,(0,-2,0)),
+'pron-mh':('closed','mh',('x',17,0),(0,.3,1),Y,56,(0,2,0)),'sup-mh':('closed','mh',('x',-11,0),(0,.25,-1),Y,50,(0,2,0)),'neu-mh':('closed','mh',('z',10,0),(-1,.45,.3),Y,46,(0,0,0)),
+'pron-ez':('closed','ez2',('x',13,17),(0,.3,1),Y,52,(0,1,0)),'sup-ez':('closed','ez2',('x',-13,-17),(0,.25,-1),Y,52,(0,1,0)),
+'pron-lat':('closed','lat2',('x',16,-14),(0,.3,1),Y,58,(0,-7,0)),'pron-plain':('closed','plain',('x',13,0),(0,.3,1),Y,48,(0,-3,0)),
+'neu-v':('closed','v',('z',5.5,0),(-1,.5,.35),Y,38,(0,3,0)),'neu-tb':('closed','tb',('z',7,0),(-.3,1,.25),XU,50,(-5,0,0)),'neu-kb':('closed','kb',('z',11,0),(-1,.1,.4),YD,56,(0,8,0)),'neu-dip':('closed','dip',('z',11,0),(-1,-.25,.3),YD,44,(0,-2,0)),'neu-rope':('closed','rope',('z',7.5,0),(-.25,1,.1),XU,50,(-4,0,0)),
+}
+def finish(fn,name,size=(420,420)):
     a=np.asarray(Image.open(fn).convert('RGBA')).astype(float);h,w=a.shape[:2];e=lambda t,f:(lambda g:g*g*(3-2*g))(np.clip(np.minimum(t,1-t)/f,0,1));a[...,3]*=e(np.linspace(0,1,h),.13)[:,None]*e(np.linspace(0,1,w),.13)[None]
-    Image.fromarray(a.round().astype('u1')).resize((size,size),Image.LANCZOS).save(OUT/f'hand-{name}.webp' if RES>=600 else f'/tmp/hand-{name}.webp',quality=86,method=6)
-for j in (jobs or [n for n in J if not n.startswith('on-')]):
+    Image.fromarray(a.round().astype('u1')).resize(size,Image.LANCZOS).save(OUT/f'hand-{name}.webp' if RES>=600 else f'/tmp/hand-{name}.webp',quality=86,method=6)
+for j in (jobs or [n for n in J if not n.startswith('on-')]+['two-'+n for n in J2]):
+    if j.startswith('two-'):p,b,T2,f,u,s,a=J2[j[4:]];S=scene(p,b,'none',T2);shoot(S,f,u,s,(RES,RES*3//4),f'/tmp/hand_{j}.png',a);finish(f'/tmp/hand_{j}.png',j,(560,420));continue
     p,b,t,f,u,s,a=J[j];S=scene(p,b,t);shoot(S,f,u,s,R,f'/tmp/hand_{j}.png',a,'mint');finish(f'/tmp/hand_{j}.png',j)
