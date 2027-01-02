@@ -119,6 +119,8 @@ W.MovePlayer = function (host: HTMLElement) {
   }
   /** the direction from which the body hides the hands least, over the whole movement. A small turn is better than a big one */
   function look() {
+    // a weight in one hand only: that hand
+    const J = cur.skin.propJoints, only = J.length === 1 ? cur.skin.joints[J[0]].name.slice(-1) : ''
     let gap = 0; const N = cur.skin.frames, P = cur.skin.points, now = Math.atan2(cam.f[0], cam.f[2]) + yaw, all: any[] = []
     for (let k = -11; k <= 12; k++) for (const b of [.15, .4, .7]) { const y = k * Math.PI / 12, c = now + y; all.push({ y, b, f: [Math.sin(c) * Math.cos(b), Math.sin(b), Math.cos(c) * Math.cos(b)], L: 0, R: 0 }) }
     for (const q of [0, .17, .33, .5]) {
@@ -129,7 +131,7 @@ W.MovePlayer = function (host: HTMLElement) {
       }
     }
     let best: any = null
-    for (const o of all) for (const s of gap < .45 ? [''] : ['L', 'R']) { const c = (s ? o[s] * 2 : o.L + o.R) + 14 * Math.abs(o.y) + 12 * Math.abs(o.b - .25); if (!best || c < best.c) best = { c, o, s } }
+    for (const o of all) for (const s of only ? [only] : gap < .45 ? [''] : ['L', 'R']) { const c = (s ? o[s] * 2 : o.L + o.R) + 14 * Math.abs(o.y) + 12 * Math.abs(o.b - .25); if (!best || c < best.c) best = { c, o, s } }
     swing = best.o.y; tilt = best.o.b; side = best.s; shown = -1
   }
   function draw() {
