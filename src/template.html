@@ -231,7 +231,7 @@ table.s tbody tr:hover td,table.s tbody tr.on td{background:var(--soft)}
 #moveseg{display:flex;width:100%}#moveseg button{flex:1;padding:10px 6px;font-size:14px;line-height:1.25}
 #movestage{position:relative;height:min(92vw,400px);margin:10px 0 12px;touch-action:pan-y;cursor:grab;background:radial-gradient(58% 50% at 50% 52%,rgba(92,220,194,.10),rgba(92,220,194,0))}#movestage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;transition:opacity .2s;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}#movestage.busy canvas{opacity:.25}
 #movewait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0;color:var(--muted);font-size:14px}#movewait[hidden]{display:none}#movewait button{border:0;background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}
-#moveplay{position:absolute;right:0;bottom:0;width:44px;height:44px;border:1px solid #35505a;border-radius:50%;background:rgba(12,22,26,.72);cursor:pointer;display:grid;place-content:center;z-index:1}#moveplay[hidden]{display:none}#moveplay svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#moveplay{position:absolute;right:0;bottom:0;width:44px;height:44px;border:1px solid #35505a;border-radius:50%;background:rgba(12,22,26,.72);cursor:pointer;display:grid;place-content:center;z-index:1}#moveplay[hidden],#movegrip[hidden]{display:none}#movegrip{position:absolute;right:54px;bottom:0;height:44px;padding:0 18px;border:1px solid #35505a;border-radius:22px;background:rgba(12,22,26,.72);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;z-index:1}#movegrip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}#moveplay svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #moveneed{color:var(--muted);margin:0 0 12px;font-size:15px}
 #formbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;min-height:40px}#formbar[hidden]{display:none}#formname{font-weight:600;font-size:15px}#formname.bad{color:#ff9c74}#formname.good{color:var(--good)}
 #cardseg{display:flex;width:100%;margin-bottom:14px}#cardseg button{flex:1;padding:10px 4px}
@@ -256,7 +256,7 @@ table.s tbody tr:hover td,table.s tbody tr.on td{background:var(--soft)}
   <h3 class="sh">Weekly sets by muscle</h3><p class="sub1" id="mussay"></p>
   <div id="mus"></div><button class="lnk" id="mushow">How sets are counted</button>
   <div id="movebox" hidden><p id="moveneed" hidden></p><div class="seg" id="moveseg" role="group" aria-label="Exercise"></div>
-    <div id="movestage" role="img" tabindex="0"><p id="movewait" role="status"></p><button id="moveplay" hidden></button></div>
+    <div id="movestage" role="img" tabindex="0"><p id="movewait" role="status"></p><button id="movegrip" aria-pressed="false" hidden></button><button id="moveplay" hidden></button></div>
     <div id="formbar" hidden><span id="formname" role="status"></span><div class="seg" role="group" aria-label="Compare"><button data-f="wrong">Wrong</button><button data-f="right">Right</button></div></div>
     <div id="cardslot"></div>
     <div class="seg" id="cardseg" role="group" aria-label="About this exercise"><button data-c="how">How to</button><button data-c="mis">Mistakes</button><button data-c="log">Your log</button></div>

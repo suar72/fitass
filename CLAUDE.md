@@ -11,7 +11,8 @@
 - After replacing any other clip, run `node tools/form.js` (straight arms at the end of presses, leg press depth) and `node tools/form.js --check`.
 - Open hands: `tools/wrist.py` smooths the wrist of fresh `rig-palm*` files. Exercises with a palm on the floor use the rig `palm-flat` and are listed in `ONFLOOR` or `HEEL` in `tools/form.js`.
 - `tools/hands.py` gives fresh rig files their hands; `tools/hand/render.py` draws the grip pictures, with both hands (`two-...`) and one up close for the thumb, one for each instrument (`TOOL` in `src/workout.js` says which exercise uses which).
-- After replacing the T-bar row clip, run `node tools/tbar.js`, then `node tools/form.js landmine-t-bar-rows`: the hands must not turn around the handle. Every position picture must show the equipment of its own exercise (the smoke test checks this).
+- After replacing the T-bar row clip, run `node tools/tbar.js`, then `node tools/form.js landmine-t-bar-rows`, then `node tools/tbar.js --handle` (the close handle): the hands must not turn around the handle. Every position picture must show the equipment of its own exercise (the smoke test checks this).
+- "See the grip" (`grip()` in `tools/player/player.ts`) goes close to the hands and turns to where the body hides them least. Equipment is glass, but solid near the hands. Part colour 1 is rubber, 2 stays glass. Build with `tools/player/build.sh`.
 - Exercises that are only in a log get their page and picture from `tools/logpics.py` (`WANT`: which clip, `PAGE`: what it says) into `data/logmoves.json`. They are hidden from lists of `EX`, so the planner does not use them. Names without a clip show the figure with their muscles lit.
 - An artifact holds 512 files at most and the page uses all of them. New pictures have to replace or share old ones, or be packed together.
 - Keep the credits and `public/moves/LICENSES.txt`.

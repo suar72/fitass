@@ -863,3 +863,4 @@ Training day before|วันฝึกก่อนหน้า
 Training day after|วันฝึกถัดไป
 Front and back of the body.|ด้านหน้าและด้านหลังของร่างกาย
 All # muscles|กล้ามเนื้อทั้ง # ส่วน
+See the grip|ดูการจับ
