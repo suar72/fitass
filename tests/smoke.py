@@ -218,6 +218,13 @@ with sync_playwright() as p:
     print('sync line:', page.evaluate("[...document.querySelectorAll('.sync')].map(e=>e.textContent).join('|')"))
     assert not errors, errors
 
+    # a bar without plates is not "your own weight"
+    for kg, said in [('0', 'Bar weight, no plates.'), ('10', 'A weight you set.')]:
+        page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); page.wait_for_timeout(300)
+        page.evaluate("openEx({k:'military'},null)"); page.fill('#cardslot input', kg); page.dispatch_event('#cardslot input', 'change')
+        assert said in page.inner_text('#cardslot'), page.inner_text('#cardslot')
+    page.click('#cardslot [data-own]')
+
     # the week as a lit figure with bars, and a day with its own summary
     page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());showTab('progress');gk='week';gi=0;gallery()"); page.wait_for_timeout(800)
     assert page.locator('#built canvas').is_visible() and page.locator('#built .mb li').count() == 5, 'the week should show what was built'

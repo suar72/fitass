@@ -287,7 +287,8 @@ Suggested weights|น้ำหนักที่แนะนำ
 Improve|พัฒนา
 Repeat last|เท่าครั้งก่อน
 Use suggestion|ใช้ค่าที่แนะนำ
-Your own weight.|น้ำหนักที่คุณตั้งเอง
+A weight you set.|น้ำหนักที่คุณตั้งเอง
+Bar weight, no plates.|น้ำหนักบาร์ ไม่ใส่แผ่น
 Upper, lower|Upper, lower
 # days|# วัน
 Each muscle is trained twice a week.|กล้ามเนื้อแต่ละส่วนได้ฝึกสองครั้งต่อสัปดาห์
