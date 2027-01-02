@@ -702,3 +702,5 @@ You took out:|คุณเอาออก:
 You added:|คุณเพิ่ม:
 Your own sets or order.|จำนวนเซ็ตหรือลำดับที่คุณปรับเอง
 and # more|และอีก # ท่า
+Last done # #, with two # kg dumbbells.|ทำล่าสุดเมื่อ # # ด้วย dumbbell # kg สองอัน
+Last done # #, with one # kg dumbbell.|ทำล่าสุดเมื่อ # # ด้วย dumbbell # kg หนึ่งอัน

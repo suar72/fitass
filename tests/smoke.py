@@ -147,6 +147,11 @@ with sync_playwright() as p:
       const at=(k,kit)=>{W.kit=kit;const t=shownW(k,'');return goalText(k,t)};const r=[at('dbrow',{dumbbell:{'10':2}}),at('dbrow',{dumbbell:{'8':2}}),at('dbrow',{dumbbell:{'8':1}}),at('dbrow',{dumbbell:{'3':2}}),at('goblet',{dumbbell:{'10':2}}),at('goblet',{kettlebell:{'16':1},dumbbell:{'5':2}}),at('dbrow',{dumbbell:{'40':2}}),at('dbrow',{})];
       wo=keep;W.kg=o;W.t=t0;W.pick=p0;W.kit=k0;return r}""")
     assert kit == ['3 × 13, two 10 kg', '3 × 23, two 8 kg', '3 × 23 each side, one 8 kg', '3 × 20, two 3 kg, slow', '3 × 11, two 10 kg', '3 × 21, one 16 kg kettlebell', '3 × 3, two 40 kg', '3 × 13, two 10 kg'], f'home weights are fitted wrongly: {kit}'
+    # after a long break the reps still follow from what he did then, and a kettlebell shows up only for who has one
+    owns = page.evaluate("""()=>{const keep=wo,o=W.kg,t0=W.t,p0=W.pick,k0=W.kit,m0=W.min,x0=W.mix,c0=W.cu,e0=W.ed;W.kg={};W.cu={};W.ed={};W.mix={};W.t='home';W.pick=null;W.kit={dumbbell:{'7.5':2}};wo=[{date:dayStr(Math.floor(nowNo())-120),time:'10:00',type:'Strength',kind:'Strength',min:40,log:'Dumbbell Row: 16×16kg · 16×16kg · 16×16kg'}];
+      const t=shownW('dbrow',''),gap=goalText('dbrow',t)+(t.big?' too heavy':''),uses=()=>{let n=0;for(const min of [0,15,30,45,60])for(const fill of ['one','all'])for(const turn of [0,1,2,3])for(const pick of [...Object.keys(NM).map(id=>({k:'g',id})),...goals().map(o=>({k:'o',id:o.id}))]){W.min=min;W.fill=fill;W.mix={};const c=build(pick);W.mix[c.mixKey]=turn;if(build(pick).L.some(x=>EX[x.k].eq.some(q=>/kettlebell/.test(q))))n++}return n},a=uses();
+      W.kit={dumbbell:{'7.5':2},kettlebell:{'8':2}};const b=uses();wo=keep;W.kg=o;W.t=t0;W.pick=p0;W.kit=k0;W.min=m0;W.mix=x0;W.cu=c0;W.ed=e0;W.fill='one';keepW();return [gap,a,b>0]}""")
+    assert owns == ['3 × 14, two 7.5 kg', 0, True], f'a plan for what he does not own, or too few reps after a break: {owns}'
     swap = page.evaluate("""()=>{const t0=W.t,p0=W.pick,q0=picking;W.pick=null;const at=(t,k)=>{W.t=t;picking={swap:k,have:[k]};return likeIt(k)};
       const none=ORDER.filter(k=>['machine','home'].some(t=>!at(t,k).length)),lost=ORDER.filter(k=>moveOf(k)<0),b=at('machine','bench'),h=at('home','pushup');W.t=t0;W.pick=p0;picking=q0;
       return [none,lost,new Set(b.map(x=>kitClass(x.k))).size,b.slice(0,3).every(x=>x.same),h.some(x=>x.far)]}""")

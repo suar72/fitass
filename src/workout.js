@@ -400,7 +400,9 @@ const SLOTS=Object.fromEntries(Object.entries({
 const obj=id=>LIB.obj.find(o=>o[0]===id),SOLO=/^(sit|once|abs)$/,isSit=id=>!!obj(id)&&obj(id)[2]==='Situation',isGoal=id=>/^(strong|lean)$/.test(id),partName=p=>p[0]==='g'?NM[p.slice(2)]:obj(p.slice(2))[1];
 const onlyDb=k=>EX[k].eq.every(q=>/^(dumbbell|goblet-dumbbell)$/.test(q))&&atHome(k);
 /* may this exercise be used today? `near`: it only has to be a fair swap, so any equipment of a gym will do */
-function allow(k,s,near){const t=EX[k].k;return s==='standbw'?STAND.has(k)&&t==='w':s==='stand'?STAND.has(k)&&onlyDb(k):s==='travel'?t==='w'&&atHome(k):s==='busy'?onlyDb(k):W.t==='home'?atHome(k):near?true:W.t==='free'?!/[mp]/.test(t)&&!/^(apull|mdip)$/.test(k):!/[be]/.test(t)&&k!=='cdip'&&k!=='pullup'}
+/* at home with a list of weights: a kettlebell exercise needs a kettlebell on that list */
+const ownsIt=k=>!EX[k].eq.some(q=>/kettlebell/.test(q))||!kitOn()||!!kitList('kettlebell').length;
+function allow(k,s,near){const t=EX[k].k;return s==='standbw'?STAND.has(k)&&t==='w':s==='stand'?STAND.has(k)&&onlyDb(k):s==='travel'?t==='w'&&atHome(k):s==='busy'?onlyDb(k):W.t==='home'?atHome(k)&&ownsIt(k):near?true:W.t==='free'?!/[mp]/.test(t)&&!/^(apull|mdip)$/.test(k):!/[be]/.test(t)&&k!=='cdip'&&k!=='pullup'}
 /* one session from what was chosen, or in `no` why these do not go together */
 function mixUp(p,s,g){
   const S=s&&goals().find(o=>o.id===s),G=g&&goals().find(o=>o.id===g);let L,no='',why='';
@@ -427,7 +429,7 @@ const KITS={busy:'dumbbells',travel:'no equipment',abs:'no equipment',stand:'dum
 /* other exercises for the same workout: the same main muscle, allowed by the same place, situation and goal. A machine gives way to another machine when there is one. `n` is how often he shuffled: every exercise
    moves that many places along its own list, closest first, and round again. An exercise without another choice stays */
 let ALTS={};const altsOf=(k,s,g,bare)=>{const at=[k,s,g,bare,W.t].join();return ALTS[at]||(ALTS[at]=findAlts(k,s,g,bare))},findAlts=(k,s,g,bare)=>{const A=altList(k,s,g,bare,true);return A.length||kitClass(k)!=='machine'?A:altList(k,s,g,bare,false)},altList=(k,s,g,bare,same)=>{const e=EX[k],G=groupOf(k),cls=x=>kitClass(x)==='machine',easy=/^(bwsquat|sqcalf)$/;
-  return ORDER.filter(y=>y!==k&&groupOf(y)===G&&(!same||cls(y)===cls(k))&&(EX[y].mu[0]===e.mu[0]||moveOf(y)>=0&&moveOf(y)===moveOf(k))&&allow(y,s)&&(e.k==='e')===(EX[y].k==='e')&&(!bare||EX[y].k==='w')&&(!easy.test(y)||e.k==='w')&&(g!=='strong'||BIG.has(y)&&/[bmp]/.test(EX[y].k))&&!(/^d/.test(EX[y].k)&&kitOn()&&(EX[y].eq.some(q=>/kettlebell/.test(q))&&!kitList('kettlebell').length||waysOf(y).length&&shownW(y,'').big)))
+  return ORDER.filter(y=>y!==k&&groupOf(y)===G&&(!same||cls(y)===cls(k))&&(EX[y].mu[0]===e.mu[0]||moveOf(y)>=0&&moveOf(y)===moveOf(k))&&allow(y,s)&&(e.k==='e')===(EX[y].k==='e')&&(!bare||EX[y].k==='w')&&(!easy.test(y)||e.k==='w')&&(g!=='strong'||BIG.has(y)&&/[bmp]/.test(EX[y].k))&&!(/^d/.test(EX[y].k)&&kitOn()&&(!ownsIt(y)||waysOf(y).length&&shownW(y,'').big)))
     .map(y=>({y,s:overlap(k,y)+(moveOf(y)>=0&&moveOf(y)===moveOf(k)?.5:0)+(BIG.has(y)===BIG.has(k)?.3:0)})).sort((a,b)=>b.s-a.s).map(x=>x.y).filter((y,i,A)=>!BIG.has(k)||(A.some(z=>BIG.has(z))?BIG.has(y):overlap(k,y)>=.6))};   // a big move gives way to another big one when there is one
 function swapped(L,n,s,g,bare,used=new Set()){if(!n)return L;const keep=new Set(L.filter(x=>!altsOf(x.k,s,g,bare).length).map(x=>x.k));
   return L.map(x=>{if(keep.has(x.k)){used.add(x.k);return x}const A=[x.k,...altsOf(x.k,s,g,bare)];for(let i=0;i<A.length;i++){const k=A[(n+i)%A.length];if(!used.has(k)&&!keep.has(k)){used.add(k);return k===x.k?x:{...x,k}}}return null}).filter(Boolean)}
@@ -444,6 +446,8 @@ function build(p){
   const Q=parts(p),bare0=c.kit==='no equipment',turn=(W.mix||{})[my?'e:'+c.key:c.id]||0,used=new Set(),mix=L=>swapped(L,turn,Q.s,Q.g,bare0,used);c.mixKey=my?'e:'+c.key:c.id;c.turn=turn;if(turn)c.edited=true;
   c.stay=L=>L.filter(x=>!altsOf(x.k,Q.s,Q.g,bare0).length).map(x=>x.k);
   if(my){c.B=[];for(const x of mix(my.filter(x=>EX[x.k]))){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
+  /* what he does not own gives way to the closest exercise that he can do, if there is one that is not in the list yet */
+  if(more)more=more.filter(ownsIt);if(!c.L.every(x=>ownsIt(x.k))){const has=new Set(c.L.map(x=>x.k));c.L=c.L.map(x=>{if(ownsIt(x.k))return x;const k=altsOf(x.k,Q.s,Q.g,bare0).find(k=>!has.has(k));if(k)has.add(k);return k?{...x,k}:null}).filter(Boolean)}
   const e=W.ed[c.id],seen=new Set();if(e)c.edited=true;
   if(e)c.L=c.L.map(x=>e[x.k]!==undefined?(e[x.k]?{k:e[x.k],was:x.k}:null):x).filter(Boolean);
   c.L=c.L.filter(x=>!seen.has(x.k)&&seen.add(x.k));
@@ -542,13 +546,15 @@ const wayKg=(e,o)=>+(o.L*(e.k==='d2'?half(e):1)).toFixed(2),wayText=o=>`${o.n===
 function fitKit(k,t,own){
   const e=EX[k],O=waysOf(k);if(!O.length)return t;const near=x=>O.reduce((a,b)=>Math.abs(b.L-x)<Math.abs(a.L-x)-1e-6?b:a);
   if(t.kg==null){const o=own==null?O[0]:near(own/(e.k==='d2'?half(e):1));return {...t,kit:o,kg:wayKg(e,o),why:o===O[0]?'New for you, so this is your lightest. Stop while you could still do 2 or 3 more.':'New for you. Stop while you could still do 2 or 3 more.'}}
+  /* after a break, what he could do then less a tenth says how many reps to expect, not the rounded lighter weight */
+  const gap=t.old&&t.best&&t.best.kg>0;if(gap)t={...t,kg:t.best.kg*.9,r:Math.min(30,t.best.r)};
   const h=t.kg/(e.k==='d2'?half(e):1),legs=/^(lunge|split)$/.test(k)&&t.r>=14?2:1,r0=t.r/legs,one=h*(1+r0/30),top=legs>1?20:30,rr=o=>Math.abs(o.L/h-1)<.03?r0:Math.floor(30*(one/o.L-1)+1e-6);
   const cost=o=>{const r=rr(o);return Math.abs(Math.log(Math.max(1,r)/r0))+(r<5?2:r>top?1:0)+o.cost},o=own==null?O.reduce((a,b)=>cost(b)<cost(a)-1e-6?b:a):near(own/(e.k==='d2'?half(e):1)),r=rr(o),out={...t,kit:o,kg:wayKg(e,o)};
   if(HOLD_S.has(k)||r===r0&&Math.abs(o.L/h-1)<.03)return out;
-  const says=`Your log suggests ${num(h)} kg${e.k==='d2'?' in each hand':''}. `;out.r=Math.max(3,Math.min(top,r))*legs;
+  const less=gap&&wayKg(e,o)<t.best.kg-.05,says=!gap?`Your log suggests ${num(h)} kg${e.k==='d2'?' in each hand':''}. `:less?t.why+' ':`Last done ${shortDate(t.last.date)}, with ${wtOf(e,t.best.kg)}. `;out.r=Math.max(3,Math.min(top,r))*legs;
   if(r>top){out.slow=true;out.r=legs>1?30:20;out.why=says+'Yours are much lighter, so lower over 3 seconds and pause for 1 where it is hardest. Stop when you could do only 1 more.'}
   else if(r<5){out.big=true;out.why=says+'Yours are much heavier, so swap this one, or do a few careful reps.'}
-  else out.why=says+(r>r0?'Yours are lighter, so do more reps. Stop when you could do only 1 more.':'Yours are heavier, so do fewer reps.');
+  else if(less)out.why=t.why;else out.why=says+(r>r0?'Yours are lighter, so do more reps. Stop when you could do only 1 more.':'Yours are heavier, so do fewer reps.');
   return out}
 /* the choices behind "Your weights" */
 function kitRow(){const b=$('wkit'),home=W.t==='home'&&sitNow()!=='busy',txt=kind=>kitList(kind).map(([w,c])=>`${c} × ${num(w)}`).join(', '),d=txt('dumbbell'),q=txt('kettlebell');b.hidden=!home||$('wfit').hidden||/^(travel|abs|standbw)$/.test(sitNow());
