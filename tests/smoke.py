@@ -218,6 +218,13 @@ with sync_playwright() as p:
     print('sync line:', page.evaluate("[...document.querySelectorAll('.sync')].map(e=>e.textContent).join('|')"))
     assert not errors, errors
 
+    # the week as a lit figure with bars, and a day with its own summary
+    page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());showTab('progress');gk='week';gi=0;gallery()"); page.wait_for_timeout(800)
+    assert page.locator('#built canvas').is_visible() and page.locator('#built .mb li').count() == 5, 'the week should show what was built'
+    page.evaluate("document.querySelector('#cgrid .cd.on').click()"); page.wait_for_timeout(300)
+    assert page.locator('#dinfob .dayfig').is_visible() and page.locator('#dinfob .mb li').count() > 0 and page.locator('#dinfob .rows .wx').count() > 0, 'a day should sum up its workouts'
+    day = page.inner_text('#dinfot'); page.click('#dinfob .ar[aria-label="Training day before"]'); assert page.inner_text('#dinfot') != day, 'the arrow should go to another day'
+
     # every muscle in 3D
     page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());showTab('progress')")
     page.wait_for_timeout(500)

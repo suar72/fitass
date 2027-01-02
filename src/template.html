@@ -388,6 +388,10 @@ dialog.dl{border:0;padding:0;color:var(--ink);background:#0f1b20;width:100%;max-
 #dshare .seg{display:flex;margin-bottom:8px}#dshare .seg button{flex:1}#snote{min-height:22px;margin:0 0 10px;text-align:center;color:var(--muted);font-size:14px}#ssave{width:100%}
 @media (min-width:900px),(min-width:740px) and (max-height:520px){#pbody{display:contents}#pbody>*{grid-column:2}#pbody>#chead{margin-top:0}#gal{--out:0px;margin:0;--cw:min(36vw,max(150px,calc((100dvh - 430px)*.8)))}}
 #pbody[hidden]{display:none}
+.dstat{display:flex;margin:14px 0 0}.dstat div{flex:1 1 0}.dstat div:first-child{flex-grow:1.35}.dstat div+div{border-left:1px solid var(--hair);padding-left:16px}.dstat b{display:block;white-space:nowrap;font-size:24px;font-weight:600;line-height:1.2}.dstat small{font-size:15px;font-weight:500;margin-left:2px;color:var(--muted)}.dstat span{font-size:14px;color:var(--muted)}
+#built canvas,.dayfig{display:block;width:100%;height:min(300px,76vw);margin:12px 0 14px}#built h3:not(.sh){font-size:18px;margin:26px 0 4px}#dinfob>.stepd{margin:0 -12px}#dinfob>.stepd b{text-align:center;text-wrap:balance}
+.hlf{font-size:14px;margin:8px 0 12px!important}.mb{list-style:none;margin:0;padding:0}.mb li{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 70px;align-items:center;gap:12px;min-height:34px;font-size:15px}.mb b{font-weight:500}.mb i{height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}.mb em{display:block;height:100%;border-radius:4px;background:var(--accent)}.mb span{text-align:right;color:var(--muted);white-space:nowrap}
+.wkh{display:flex;align-items:center;gap:10px}.wkh i{width:10px;height:10px;border-radius:50%;flex:none}.wx .end.up{color:var(--good);font-size:14px;font-weight:500}#dinfob .rows .wx .pic,#built .rows .wx .pic{width:52px;height:52px}
 </style>
 <section class="blk" id="progress" data-tab="progress">
   <p class="sub1" id="pempty" hidden>Add your workout history export to see your progress here.</p>
@@ -397,6 +401,7 @@ dialog.dl{border:0;padding:0;color:var(--ink);background:#0f1b20;width:100%;max-
     <div class="hb"><button class="btn big shr" id="pshare"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.200M5 5l3-2.900L11 5M3.500 8.500v4.300h9V8.500"/></svg>Share</button><button class="btn ghost big" id="pread">How to read it</button></div></div>
   <div id="pbody"><h3 class="sh" id="chead"></h3><p class="sub1" id="csum"></p>
     <div id="cstat"></div><div id="cgrid"></div><div class="key" id="ckey"><span><i style="background:#5cdcc2"></i>Strength</span><span><i style="background:#f7ad72"></i>Hard cardio</span><span><i style="background:#54747f"></i>Everything else</span></div>
+    <div id="built" hidden></div>
     <h3 class="sh">Where you stand today</h3>
     <div class="rows"><button class="wx" id="goready"><span><b id="rtitle"></b><small id="rsub"></small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button><button class="wx" id="golift"><span><b>Strength on each lift</b><small id="ssub0"></small></span><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></div></div>
 </section>

@@ -121,6 +121,7 @@ function calendar(){if(!GP)return;
   const a0=wk?P.a-7:yr?null:dayNo(new Date(Date.UTC(+P.id.slice(0,4),+P.id.slice(5)-2,1)).toISOString().slice(0,10)),b4=a0==null?0:wo.filter(w=>{const d=dayNo(w.date);return d>=a0&&d<P.a}).length;
   $('csum').textContent=yr?'Tap a month to open it.':`${many1(b4,'workout')} the ${wk?'week':'month'} before. Tap a coloured day for details.`;
   $('cstat').innerHTML=[[c,c===1?'workout':'workouts'],[dur(P.min),'trained'],[P.sets.toLocaleString('en-GB'),P.sets===1?'set':'sets']].map(([v,n])=>`<div><b>${v}</b><span>${n}</span></div>`).join('');
+  built();
   const g=$('cgrid');g.classList.toggle('yr',yr);$('ckey').hidden=yr;
   if(yr){const mx=Math.max(...P.rows.map(r=>r.L.length),1);g.innerHTML=P.rows.map((r,i)=>`<button class="cm" data-m="${P.M[i]}"${r.L.length?'':' disabled'} aria-label="${fmtDate(P.M[i]+'-01',{day:undefined,month:'long'})}: ${many1(r.L.length,'workout')}">${fmtDate(P.M[i]+'-01',{day:undefined,year:undefined})}<b>${r.L.length}</b><i style="width:${(r.L.length/mx*100).toFixed(1)}%"></i></button>`).join('');
     g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ids=periodsOf('month');gk='month';gi=Math.max(0,ids.length-1-ids.indexOf(b.dataset.m));gallery();$('pcard').scrollIntoView({behavior:'smooth',block:'start'})});return}
@@ -140,8 +141,33 @@ function setsText({n,sets}){
 function readyRow(){const a=pday,m=pmode,h=pah;pday=null;pah=0;pmode='rec';pstate=stateAt(atNow());const H=headline();pday=a;pmode=m;pah=h;$('rtitle').textContent=H.h;$('rsub').textContent=H.s}
 function openReady(d){pday=d;pah=0;pmode='rec';show($('dready'));mapCard();document.querySelector('#dready .db').scrollTop=0}
 const hm=m=>m>=60?`${Math.floor(m/60)} h ${Math.round(m%60)} min`:`${Math.round(m)} min`;
-function dayInfo(k){const L=wo.filter(w=>w.date===k);
-  info(fmtDate(k,{weekday:'long',month:'long',year:undefined}),L.map(w=>{const x=lines(w);return `<h3>${esc(w.type)}</h3><p class="mut">${w.time}, ${hm(w.min)}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<ul class="plain">${x.map(l=>`<li><b>${esc(l.n)}</b><span>${esc(setsText(l))}</span></li>`).join('')}</ul>`:''}`}).join('')+(L.some(w=>lines(w).length)?`<button class="btn ghost big" id="dmapgo" style="width:100%;margin-top:20px">Show on the muscle map</button>`:''));
+/* ---- what was built: the muscles that had sets in some workouts, as a lit figure and as bars ---- */
+const setsOf=L=>{const s=PARTS.map(()=>0);for(const w of L)for(const x of lines(w))lightOf(x.n).forEach((v,j)=>s[j]+=v*x.sets.length);return s};
+const mostOf=s=>s.map((v,j)=>({v,j})).filter(x=>x.v).sort((a,b)=>b.v-a.v);
+/* the brightest muscle is the one with the most sets, so a light day is as easy to read as a full week */
+async function builtFig(cv,s){const W=cv.clientWidth,H=cv.clientHeight,top=Math.max(...s);if(!W||!top)return;const d=Math.min(3,devicePixelRatio||1),n=cv.turn=(cv.turn||0)+1,o=document.createElement('canvas');o.width=W*d;o.height=H*d;
+  const cx=o.getContext('2d');cx.scale(d,d);cx.imageSmoothingQuality='high';const gap=Math.min(24,W-H),w=H/2;
+  try{await figure2(cx,(W-2*w-gap)/2,0,H,j=>s[j]?blend('#2f6f69','#74f0d4',s[j]/top):null,gap)}catch(e){cv.hidden=true;return}
+  if(n!==cv.turn)return;cv.width=o.width;cv.height=o.height;cv.getContext('2d').drawImage(o,0,0)}
+const barsOf=(M,n)=>{const top=M.length?M[0].v:1;return `<ul class="mb">${M.slice(0,n).map(x=>`<li><b>${PARTS[x.j][0]}</b><i><em style="width:${(x.v/top*100).toFixed(1)}%"></em></i><span>${setTxt(x.v)}</span></li>`).join('')}</ul>`};
+const mostly=M=>`Mostly ${listOf(M.slice(0,3).map(x=>lowr(PARTS[x.j][0])))}`;
+/* lifts that beat every earlier session of the last six months, after at least three of them */
+const bests=(a,n)=>lifts().flatMap(l=>{let b=null;l.S.forEach((s,i)=>{const d=dayNo(s.date);if(d>=a&&d<a+n&&i>2&&s.v>Math.max(...l.S.slice(0,i).map(x=>x.v))*1.005)b={k:l.k,n:l.n,s,i}});return b?[b]:[]});
+const bestRows=B=>`<div class="rows">${B.map(b=>`<button class="wx" data-k="${b.k}">${pic(b.k)}<span><b data-en>${esc(b.n)}</b><small>${b.s.r} × ${kgOf(b.k,b.s.kg)}</small></span><span class="end up">Best of ${b.i+1} sessions</span></button>`).join('')}</div>`;
+const goLifts=el=>el.querySelectorAll('.wx[data-k]').forEach(b=>b.onclick=()=>openEx({k:b.dataset.k},null));
+function built(){const s=setsOf(GP.L),M=mostOf(s),B=GP.k==='year'?[]:bests(GP.a,GP.n),el=$('built');el.hidden=!M.length;if(!M.length)return;
+  el.innerHTML=`<h3 class="sh">What you built</h3><p class="sub1">${mostly(M)}. Brighter means more sets.</p><canvas role="img" aria-label="Front and back of the body. ${mostly(M)}."></canvas>${barsOf(M,5)}<p class="mut hlf">A muscle that only helps counts as half a set.</p>${M.length>5?`<button class="more">All ${M.length} muscles</button>`:''}${B.length?`<h3>New bests</h3>${bestRows(B)}`:''}`;
+  builtFig(el.querySelector('canvas'),s);goLifts(el);const m=el.querySelector('.more');if(m)m.onclick=()=>{el.querySelector('.mb').outerHTML=barsOf(M,99);m.remove()}}
+const until=w=>{const t=Math.round(stamp(w.date,w.time)%1*1440+w.min)%1440;return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
+/* one day: what was worked, how long, new bests, then every workout */
+function dayInfo(k){const L=wo.filter(w=>w.date===k),D=[...new Set(wo.map(w=>w.date))].sort(),at=D.indexOf(k),s=setsOf(L),M=mostOf(s),B=bests(dayNo(k),1),sum=f=>L.reduce((a,w)=>a+(+w[f]||0),0),kcal=sum('kcal'),km=sum('km'),n=L.reduce((a,w)=>a+lines(w).reduce((b,x)=>b+(musOf(x.n).length?x.sets.length:0),0),0);
+  const S=[[dur(sum('min')),'trained'],kcal&&[nf(kcal),'active kcal'],n?[n,n===1?'set':'sets']:km?[`${+km.toFixed(2)}<small>km</small>`,'distance']:0].filter(Boolean),arrow=(d,to,t,p)=>`<button class="ar" data-d="${to||''}"${to?'':' disabled'} aria-label="${t}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${p}"/></svg></button>`;
+  info(fmtDate(k,{weekday:'long',month:'long',year:undefined}),`<div class="stepd">${arrow(-1,D[at-1],'Training day before','M7.5 2.5 4 6l3.5 3.5')}<b>${M.length?mostly(M):[...new Set(L.map(w=>esc(w.kind)))].join(', ')}</b>${arrow(1,D[at+1],'Training day after','M4.5 2.5 8 6l-3.5 3.5')}</div>
+    ${M.length?`<canvas class="dayfig" role="img" aria-label="Front and back of the body. ${mostly(M)}."></canvas>`:''}<div class="dstat">${S.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>
+    ${M.length?`<h3>Muscles worked</h3>${barsOf(M,6)}<p class="mut hlf">A muscle that only helps counts as half a set.</p>`:''}${B.length?`<h3>New bests</h3>${bestRows(B)}`:''}
+    ${L.map(w=>{const x=lines(w);return `<h3 class="wkh"><i style="background:${KC(w)}"></i>${esc(w.type)}</h3><p class="mut">${w.time}–${until(w)}, ${hm(w.min)}${w.km?`, ${+w.km} km`:''}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<div class="rows">${x.map(l=>{const q=keyOf(l.n)[0],t=`<span><b data-en>${esc(l.n)}</b><small>${esc(setsText(l))}</small></span>`;return q?`<button class="wx" data-k="${q}">${pic(q)}${t}</button>`:`<div class="wx"><span class="pic"></span>${t}</div>`}).join('')}</div>`:''}`}).join('')}
+    ${M.length?`<button class="btn ghost big" id="dmapgo" style="width:100%;margin-top:20px">Show on the muscle map</button>`:''}`);
+  const el=$('dinfob'),c=el.querySelector('.dayfig');if(c)builtFig(c,s);goLifts(el);el.querySelectorAll('.ar').forEach(b=>b.onclick=()=>dayInfo(b.dataset.d));
   const b=$('dmapgo');if(b)b.onclick=()=>{$('dinfo').close();const d=Math.floor(stamp(k));openReady(d>=Math.floor(nowNo())?null:d)}}
 /* strength: estimated one-rep max (Epley) from the best set of each session, reps counted up to 20. Circuit sets of more than 30 reps are no test of strength */
 const epley=(kg,r)=>kg*(1+Math.min(r,20)/30);

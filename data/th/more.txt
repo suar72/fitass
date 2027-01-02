@@ -855,3 +855,15 @@ The traps and rear shoulders were most active near #°, with less from the lats 
 Stop at chin height if lower hurts your shoulders.|หากลงต่ำกว่านั้นแล้วเจ็บไหล่ ให้หยุดที่ระดับคาง
 Wrap the thumb around: with it beside the fingers, nothing stops the bar rolling off.|ใช้นิ้วโป้งโอบรอบบาร์ หากวางนิ้วโป้งไว้ข้างนิ้วอื่น จะไม่มีสิ่งใดกันบาร์กลิ้งหลุดจากมือ
 Head back|เงยหน้า
+What you built|กล้ามเนื้อที่ได้ฝึก
+Brighter means more sets.|ยิ่งสว่าง ยิ่งฝึกหลายเซ็ต
+A muscle that only helps counts as half a set.|กล้ามเนื้อที่ช่วยออกแรงนับเป็นครึ่งเซ็ต
+New bests|สถิติใหม่
+Best of # sessions|ดีที่สุดใน # ครั้ง
+Muscles worked|กล้ามเนื้อที่ใช้
+active kcal|active kcal
+distance|ระยะทาง
+Training day before|วันฝึกก่อนหน้า
+Training day after|วันฝึกถัดไป
+Front and back of the body.|ด้านหน้าและด้านหลังของร่างกาย
+All # muscles|กล้ามเนื้อทั้ง # ส่วน
