@@ -74,7 +74,7 @@ const TOOL={kbrow:'kb',row:'v',tbar:'mh',pulldown:'lat',pullup:'plain',apull:'pl
 /* the same with both hands: how the two sit on one bar, or on two handles */
 const bothOf=(t,e)=>cardKey==='tbar'?'moves/hand-two-neu-tb.webp':handOf(t,e).replace('hand-','hand-two-'),
 /* the part of each picture that a closed tile shows: middle across and down, and zoom. Open, the tile shows all of it */
- HZ={'neu-kb':[220,150,1.15],'neu-rope':[220,175,1.3],'neu-tb':[220,190,1.35],'neu-dip':[220,150,1.25],'pron-db':[220,150,1.2],'sup-db':[220,150,1.2],'pron-lat':[220,145,1.2]},
+ HZ={'neu-kb':[220,150,1.15],'neu-rope':[220,175,1.3],'neu-tb':[215,165,1.25],'neu-dip':[220,150,1.25],'pron-db':[220,150,1.2],'sup-db':[220,150,1.2],'pron-lat':[220,145,1.2]},
  handPic=src=>`<img src="${src}" alt="" width="440" height="330" loading="lazy">`,
  handTile=src=>zoomed(HZ[src.slice(15,-5)]||[220,150,1.3],handPic(src));
 function holdHtml(e){
@@ -292,24 +292,21 @@ function cardBody(){
   else{const P=past(cardKey).slice(0,6);b.innerHTML=P.length?`<table class="plog"><tbody>${P.map(p=>`<tr><td>${shortDate(p.date)}</td><td>${p.sets.map(s=>s.r>SUM?`<span>${s.r} in all${s.kg?', '+num(s.kg)+' kg':''}</span>`:`<span>${s.s?s.s+' s':s.r||'–'}${s.kg?'×'+num(s.kg):e.k==='b'?'×bar':e.k==='w'||s.bw&&s.s?'':'×–'}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table><p class="mut">Working sets as reps × kg.${P.some(p=>p.sets.some(s=>s.s))?' Timed sets are in seconds.':''}${P.some(p=>p.sets.some(s=>!s.r&&!s.s||!s.kg&&!s.s&&!'wb'.includes(e.k)))?' A dash was not logged.':''}${P.some(p=>p.sets.some(s=>s.r>SUM))?' More than 30 reps is the sum of a circuit and does not count towards the suggested weight.':''}${e.k==='b'?' The kg is the plates only, without the bar.':''}${e.k==='d2'?(W.db==='each'?' The weight is for each dumbbell.':' Dumbbell weights are both hands together.'):''}${e.f?' Dumbbell and machine sets share a name in your log, so they are told apart by their weights.':''}${e.k==='w'&&P.some(p=>p.sets.some(s=>s.kg))?' The kg is the machine setting or the added weight, without your body weight.':''}</p>`:'<p class="mut">No sets with reps in your log yet.</p>'}
 }
 function showForm(id,wrong){
-  wrongId=id;const bar=$('formbar');bar.hidden=!id;if(player&&cardKey){player.form(id||null,wrong);gripView(false)}
+  wrongId=id;const bar=$('formbar');bar.hidden=!id;if(player&&cardKey)player.form(id||null,wrong);
   if(id){const m=EX[cardKey].mis.find(x=>x[0]===id);$('formname').textContent=wrong?m[1]:'Done right';$('formname').className=wrong?'bad':'good';bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.f==='wrong')===wrong));if(player&&!player.playing&&!matchMedia('(prefers-reduced-motion:reduce)').matches)playMove(true);
     $('movestage').scrollIntoView({block:'nearest',behavior:'smooth'})}
   if(cardTab==='mis')$('movetext').querySelectorAll('.mis button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===id));
 }
 async function openCard(key,tabTo){
   cardKey=key;cardTab=tabTo||'how';wrongId='';const e=EX[key],st=$('movewait');$('formbar').hidden=true;cardBody();
-  $('movestage').setAttribute('aria-label',e.n+', animated. Working muscles: '+e.mu.map(m=>PLAIN[m]||m.toLowerCase()).join(', '));st.textContent='Loading the movement…';st.hidden=false;$('movegrip').hidden=true;$('movestage').classList.add('busy');
+  $('movestage').setAttribute('aria-label',e.n+', animated. Working muscles: '+e.mu.map(m=>PLAIN[m]||m.toLowerCase()).join(', '));st.textContent='Loading the movement…';st.hidden=false;$('movestage').classList.add('busy');
   try{await Promise.all(['moves/player.js',`moves/rig-${e.rig}-male.js`,`moves/${e.id}.js`,...e.eq.map(n=>`moves/eq-${n}.js`)].map(script));if(cardKey!==key)return;
-    if(!player)player=window.MovePlayer($('movestage'));player.load(e.id);playMove(!matchMedia('(prefers-reduced-motion:reduce)').matches);if(wrongId)player.form(wrongId,true);gripView(false);st.hidden=true}
+    if(!player)player=window.MovePlayer($('movestage'));player.load(e.id);playMove(!matchMedia('(prefers-reduced-motion:reduce)').matches);if(wrongId)player.form(wrongId,true);st.hidden=true}
   catch(x){if(cardKey!==key)return;st.innerHTML=/webgl/.test(x.message)?'This device cannot draw the movement.':'The movement did not load. <button>Try again</button>';const b=st.querySelector('button');if(b)b.onclick=()=>openCard(key)}
   $('movestage').classList.remove('busy');
 }
 function closeCard(){cardKey='';$('movebox').hidden=true;if(player)player.play(false)}
 function playMove(on){player.play(on);const b=$('moveplay');b.hidden=false;b.setAttribute('aria-label',on?'Pause':'Play');b.innerHTML=on?'<svg viewBox="0 0 16 16"><path d="M5.2 3.5v9M10.8 3.5v9"/></svg>':'<svg viewBox="0 0 16 16"><path d="M5 3.2 12.4 8 5 12.8Z"/></svg>'}
-/* close to the hands and back. Only where the hands hold something */
-function gripView(on){const b=$('movegrip');b.hidden=!(player&&player.holds&&EX[cardKey]&&EX[cardKey].h);if(player&&!b.hidden)player.grip(!!on);b.textContent=on?'Whole body':'See the grip';b.setAttribute('aria-pressed',!!on)}
-$('movegrip').onclick=()=>gripView(!player.close);
 $('moveplay').onclick=()=>playMove(!player.playing);
 $('movestage').onkeydown=e=>{if(player&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){player.turn(e.key==='ArrowLeft'?.25:-.25);e.preventDefault()}};
 $('cardseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{cardTab=b.dataset.c;if(cardTab!=='mis'&&wrongId)showForm('',false);cardBody()});

@@ -193,8 +193,6 @@ with sync_playwright() as p:
     page.wait_for_timeout(1200)
     assert page.evaluate('dex.open')
     assert page.locator('#moveplay').is_visible()
-    # the close view of the hands: there and back, and only where the hands hold something
-    assert page.evaluate("(()=>{const k=cardKey,b=$('movegrip');if(b.hidden)return !(EX[k].h&&player.holds);b.click();const on=player.close&&b.textContent==='Whole body';b.click();return on&&!player.close&&b.textContent==='See the grip'})()"), 'the close view of the grip'
     page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     SAID = "()=>[...document.querySelectorAll('nav.tabs button,#dfit button,#wlist b,#wtitle,.wx b')].map(e=>e.textContent).join('|')"
     english = page.evaluate(SAID)

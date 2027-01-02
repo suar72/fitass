@@ -112,10 +112,11 @@ def scene(pose,bar,tint,two=None):
             for z in ((0,) if t_only else (zc+5.5,zc-5.5)):
                 sleeve(z);bent([(-6.5,0,z),(-9.6,0,z),(-4.5,15,zc)],1.0,sh,3);bent([(6.5,0,z),(9.6,0,z),(4.5,15,zc)],1.0,sh,3)
             bent([(-5,15,zc),(5,15,zc)],1.15,sh);bpy.ops.mesh.primitive_torus_add(major_radius=1.9,minor_radius=.5,major_segments=64,location=(0,17.6,zc),rotation=(math.pi/2,math.pi/2,0));bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(sh)
-        elif bar=='tb':
-            cylr(1.38,-60,60,sh);cylr(2.1,-22,-17,sh);cylr(2.5,-60,-22,sh);disc(-25,15,3.4,iron,.6);disc(-22.9,5,.5,mat('ring',(.10,.17,.19),.35,.6),.1)
+        elif bar=='tb':   # the bar hangs under the grips, on the side of the fingers
+            for o in (cylr(1.38,-60,60,sh),cylr(2.1,-22,-17,sh),cylr(2.5,-60,-22,sh)):o.location.y=6
+            disc(-25,15,3.4,iron,.6,(6,0))
             for z in (7,-7):sleeve(z)
-            for x in (-8.6,8.6):bent([(x*.8,0,7),(x,0,7),(x,2.6,0),(x,0,-7),(x*.8,0,-7)],1.0,sh,2)
+            for x in (-8.6,8.6):bent([(x*.8,0,7),(x,0,7),(x,7.4,1.2),(x,7.4,-1.2),(x,0,-7),(x*.8,0,-7)],1.0,sh,2)
         elif bar=='kb':
             bent([(-5.6,13,0),(-7.4,3,0),(-5.2,0,0),(5.2,0,0),(7.4,3,0),(5.6,13,0)],1.5,iron,3);ball((0,19.5,0),9.6,iron,(1,.96,1))
         elif bar=='rope':
@@ -173,7 +174,7 @@ J2={
 'pron-mh':('closed','mh',('x',17,0),(0,.3,1),Y,56,(0,2,0)),'sup-mh':('closed','mh',('x',-11,0),(0,.25,-1),Y,50,(0,2,0)),'neu-mh':('closed','mh',('z',10,0),(-1,.45,.3),Y,46,(0,0,0)),
 'pron-ez':('closed','ez2',('x',13,17),(0,.3,1),Y,52,(0,1,0)),'sup-ez':('closed','ez2',('x',-13,-17),(0,.25,-1),Y,52,(0,1,0)),
 'pron-lat':('closed','lat2',('x',16,-14),(0,.3,1),Y,58,(0,-7,0)),'pron-plain':('closed','plain',('x',13,0),(0,.3,1),Y,48,(0,-3,0)),
-'neu-v':('closed','v',('z',5.5,0),(-1,.5,.35),Y,38,(0,3,0)),'neu-tb':('closed','tb',('z',7,0),(-.3,1,.25),XU,50,(-5,0,0)),'neu-kb':('closed','kb',('z',11,0),(-1,.1,.4),YD,56,(0,8,0)),'neu-dip':('closed','dip',('z',11,0),(-1,-.25,.3),YD,44,(0,-2,0)),'neu-rope':('closed','rope',('z',7.5,0),(-.25,1,.1),XU,50,(-4,0,0)),
+'neu-v':('closed','v',('z',5.5,0),(-1,.5,.35),Y,38,(0,3,0)),'neu-tb':('closed','tb',('z',7,0),(1,-.28,.22),YD,44,(0,0,0)),'neu-kb':('closed','kb',('z',11,0),(-1,.1,.4),YD,56,(0,8,0)),'neu-dip':('closed','dip',('z',11,0),(-1,-.25,.3),YD,44,(0,-2,0)),'neu-rope':('closed','rope',('z',7.5,0),(-.25,1,.1),XU,50,(-4,0,0)),
 }
 def finish(fn,name,size=(420,420)):
     a=np.asarray(Image.open(fn).convert('RGBA')).astype(float);h,w=a.shape[:2];e=lambda t,f:(lambda g:g*g*(3-2*g))(np.clip(np.minimum(t,1-t)/f,0,1));a[...,3]*=e(np.linspace(0,1,h),.13)[:,None]*e(np.linspace(0,1,w),.13)[None]

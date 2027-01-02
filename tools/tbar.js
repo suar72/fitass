@@ -35,20 +35,20 @@ function save() { const i = text.indexOf(`["${ID}"]=`) + ID.length + 5; fs.write
 /* the close handle that is on the grip picture: two rubber grips, and a steel crosspiece over the bar at both ends.  node tools/tbar.js --handle, after tools/form.js */
 function handle() {
   if (M.handle) return;
-  const B = window.BEND.make({ joints: [], now: [], clip: { header: M }, bar: {} }), n0 = M.parts.length, EDGE = .066, UPON = .016;
+  const B = window.BEND.make({ joints: [], now: [], clip: { header: M }, bar: {} }), n0 = M.parts.length, EDGE = .066, DROP = .06, UNDER = .016;
   for (const p in M.m) {
     const P = unpack(M.q[p + 'Parts']), out = [], was = M.q[p + 'Parts'];
     for (let i = 0; i < P.length; i += 6 * n0) {
-      const at = (k, e) => [...P.subarray(i + 6 * k + 3 * e, i + 6 * k + 3 * e + 3)], bar = [at(0, 0), at(0, 1)], u = B.unit(B.sub(bar[1], bar[0]));
+      const at = (k, e) => [...P.subarray(i + 6 * k + 3 * e, i + 6 * k + 3 * e + 3)], bar = [at(0, 0), at(0, 1)], old = B.unit(B.sub(bar[1], bar[0])), low = B.spin([1, 0, 0], DROP / 1.4 * 180 / Math.PI), turn = p => B.add(B.app(low, B.sub(p, bar[0])), bar[0]), u = B.app(low, old); // the bar hangs under the grips
       const ends = [3, 4].map(k => { const a = at(k, 0), b = at(k, 1), [f, r] = B.dot(a, u) > B.dot(b, u) ? [a, b] : [b, a], m = B.mul(B.add(a, b), .5), d = B.unit(B.sub(f, r)); return [B.add(m, d, EDGE), B.add(m, d, -EDGE), d] });
-      const joint = []; for (const k of [0, 1, 2]) out.push(...at(k, 0), ...at(k, 1));
+      const joint = []; for (const k of [0, 1, 2]) out.push(...turn(at(k, 0)), ...turn(at(k, 1)));
       for (const [f, r] of ends) out.push(...r, ...f);
-      for (const e of [0, 1]) { const m = B.mul(B.add(ends[0][e], ends[1][e]), .5), q = B.add(B.add(bar[0], u, B.dot(B.sub(m, bar[0]), u)), B.UP, UPON); for (const g of ends) out.push(...B.add(g[e], g[2], e ? -.012 : .012), ...q); joint.push(...B.add(q, B.UP, -.0125), ...B.add(q, B.UP, .0125)) }
+      for (const e of [0, 1]) { const m = B.mul(B.add(ends[0][e], ends[1][e]), .5), q = B.add(B.add(bar[0], u, B.dot(B.sub(m, bar[0]), u)), B.UP, -UNDER); for (const g of ends) out.push(...B.add(g[e], g[2], e ? -.012 : .012), ...q); joint.push(...B.add(q, B.UP, -.0125), ...B.add(q, B.UP, .0125)) }
       for (const g of ends) for (const e of [0, 1]) { const c = B.add(g[e], g[2], e ? -.012 : .012); out.push(...B.add(c, B.UP, -.012), ...B.add(c, B.UP, .012)) }
       for (const g of ends) for (const e of [0, 1]) { const s = e ? -1 : 1; out.push(...B.add(g[e], g[2], -.003 * s), ...B.add(g[e], g[2], .004 * s)) }
       out.push(...joint);
     }
     M.q[p + 'Parts'] = [...pack(out), ...was.slice(2)];
   }
-  M.parts = [M.parts[0], [0, .05, .05, 2], M.parts[2], [0, .033, .033, 1], [0, .033, .033, 1], ...Array(4).fill([0, .021, .021, 0]), ...Array(4).fill([2, .024, .024, 0]), ...Array(4).fill([0, .045, .045, 1]), ...Array(2).fill([2, .027, .027, 0])]; M.handle = 1; save();
+  M.parts = [[0, .028, .028, 3], [0, .05, .05, 3], [0, .4, .4, 2], [0, .033, .033, 1], [0, .033, .033, 1], ...Array(4).fill([0, .021, .021, 0]), ...Array(4).fill([2, .024, .024, 0]), ...Array(4).fill([0, .045, .045, 1]), ...Array(2).fill([2, .027, .027, 0])]; M.handle = 1; save();
 }
