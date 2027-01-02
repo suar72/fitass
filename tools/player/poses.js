@@ -133,8 +133,6 @@ const stride = k => B => { const f = B.unit(B.flat(B.axes().f, B.UP)), front = B
 window.POSES = {
   barcurl_elbow: { ex: 'barbell-curl', f: [.8, 'W'], from: [1, .08, .35], low: .7, small: 1, S: { side: swing(0), fwd: swing(40) } },
   barcurl_bottom: { ex: 'barbell-curl', f: ['low', 'W'], F: { full: ['low', 'W'], half: [.22, 'W'] }, from: [1, .08, .35], low: .7, small: 1, S: { full: hang, half: armline } },
-  widecurl_elbow: { ex: 'wide-grip-barbell-curl', f: [.8, 'W'], from: [1, .08, .35], low: .7, small: 1, S: { side: swing(0), fwd: swing(40) } },
-  widecurl_bottom: { ex: 'wide-grip-barbell-curl', f: ['low', 'W'], F: { full: ['low', 'W'], half: [.22, 'W'] }, from: [1, .08, .35], low: .7, small: 1, S: { full: hang, half: armline } },
   ezcurl_bottom: { ex: 'ezcurl', f: ['low', 'W'], F: { full: ['low', 'W'], half: [.22, 'W'] }, from: [1, .08, .35], low: .7, small: 1, S: { full: hang, half: armline } },
   standpress_elbow: { ex: 'standpress', f: ['low', 'W'], from: [0, 1, -.02], low: .9, pad: 1.22, S: { fwd: under(30), side: under(0) } },
   military_elbow: { ex: 'military', f: ['low', 'W'], from: [.55, .25, 1], low: .8, small: 1, S: { fwd: B => { for (const s of ['L', 'R']) mark('line', [B.E(s), B.W(s)]) } } },
