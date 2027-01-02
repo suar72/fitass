@@ -234,8 +234,16 @@ with sync_playwright() as p:
 
     # every exercise of a day has a picture: of its page, of its own, or of its muscles
     assert page.evaluate("fetch('moves/thumbs-log.webp').then(r=>r.ok)"), 'the pictures for the log are missing'
-    got = page.evaluate("['Bench Press (Barbell)','Incline Bench Press (Dumbbell)','Cable Chest Press (Cable)','Bicep Curl (Barbell)','Stretching','Pull Up (Bodyweight)'].map(n=>{const l={n,sets:['12×bw']},q=pageOf(l);return q||(ownPic(l).includes('pic own')?'own':'muscles')})")
-    assert got == ['bench', 'own', 'own', 'own', 'muscles', 'pullup'], got
+    got = page.evaluate("['Bench Press (Barbell)','Incline Bench Press (Dumbbell)','Cable Chest Press (Cable)','Bicep Curl (Barbell)','Stretching','Pull Up (Bodyweight)'].map(n=>{const l={n,sets:['12×bw']},q=pageOf(l);return q||'muscles'})")
+    assert got == ['bench', 'dumbbell-incline-bench-press', 'cable-chest-press', 'barbell-curl', 'muscles', 'pullup'], got
+
+    # pages for exercises that are only in a log: they open and load, and stay out of the planner
+    assert page.evaluate("Object.keys(LM.ex).length>30&&!Object.keys(EX).some(k=>EX[k].lo)&&!ORDER.some(k=>EX[k].lo)"), 'log pages should stay out of the planner'
+    page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); page.wait_for_timeout(300)
+    page.evaluate("openEx({k:'cable-chest-press'},null)"); page.wait_for_function("$('movewait').hidden", timeout=20000)
+    assert page.locator('#movetext .steps li').count() == 3, 'the steps should show'
+    page.click('#cardseg [data-c=mis]'); assert page.locator('#movetext .mis button').count() == 3
+    page.click('#dex [data-x]')
 
     # every muscle in 3D
     page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());showTab('progress')")

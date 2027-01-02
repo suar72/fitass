@@ -158,14 +158,13 @@ const goLifts=el=>el.querySelectorAll('.wx[data-k]').forEach(b=>b.onclick=()=>op
 function built(){const s=setsOf(GP.L),M=mostOf(s),B=GP.k==='year'?[]:bests(GP.a,GP.n),el=$('built');el.hidden=!M.length;if(!M.length)return;
   el.innerHTML=`<h3 class="sh">What you built</h3><p class="sub1">${mostly(M)}. Brighter means more sets.</p><canvas role="img" aria-label="Front and back of the body. ${mostly(M)}."></canvas>${barsOf(M,5)}<p class="mut hlf">A muscle that only helps counts as half a set.</p>${M.length>5?`<button class="more">All ${M.length} muscles</button>`:''}${B.length?`<h3>New bests</h3>${bestRows(B)}`:''}`;
   builtFig(el.querySelector('canvas'),s);goLifts(el);const m=el.querySelector('.more');if(m)m.onclick=()=>{el.querySelector('.mb').outerHTML=barsOf(M,99);m.remove()}}
-/* exercises in a log: the page that belongs to one, or a picture of its own (tools/logpics.py), or the muscles it trains */
-const LPIC=/*LOGPICS*/{},PAGE={'squat (bodyweight)':'bwsquat','air bike crunch':'bicycle','one arm triceps kickback':'kick'};
+/* exercises in a log: the page that belongs to one, or else a figure with the muscles it trains */
+const PAGE={'squat (bodyweight)':'bwsquat','hip abduction (machine)':'outer','air bike crunch':'bicycle','one arm triceps kickback':'kick'};
 const pageOf=l=>{const K=keyOf(l.n),f=flat(l.n),heavy=l.sets.some(t=>setOf(t).kg>=30);
   /* with a machine setting it was the assisted machine, else the free one */
   if(f==='pull up'&&K.includes('pullup'))return heavy?'apull':'pullup';if(f==='tricep dip'&&!/machine/.test(kitOf(l.n)))return heavy?'mdip':'cdip';
-  return K[0]||PAGE[String(l.n).toLowerCase()]||PAGE[f]};
-const ownPic=l=>{const i=LPIC.at[String(l.n).toLowerCase()]??LPIC.at[String(l.n).replace(KIT_RE,'').toLowerCase()];if(i!=null)return `<span class="pic own" aria-hidden="true" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/Math.max(1,Math.ceil(LPIC.n/8)-1)*100}%;background-size:800% ${Math.ceil(LPIC.n/8)*100}%"></span>`;
-  return `<canvas class="pic mus" aria-hidden="true" data-n="${esc(l.n)}"></canvas>`};
+  return K[0]||PAGE[String(l.n).toLowerCase()]||PAGE[f]||loOf(l.n)};
+const ownPic=l=>`<canvas class="pic mus" aria-hidden="true" data-n="${esc(l.n)}"></canvas>`;
 /* one side of the figure, the one that shows the main muscle */
 const musPics=el=>el.querySelectorAll('.mus').forEach(async cv=>{const v=lightOf(cv.dataset.n),top=v.indexOf(1),back=top>=0&&PARTS[top][1].every(m=>!MAP.at[m+'|front']),d=Math.min(3,devicePixelRatio||1),S=52,H=47;cv.width=cv.height=S*d;const cx=cv.getContext('2d');cx.scale(d,d);cx.imageSmoothingQuality='high';
   try{await figure2(cx,(S-H/2)/2-(back?60+H/2:0),(S-H)/2,H,j=>v[j]?blend('#2f6f69','#74f0d4',v[j]):null,60)}catch(e){}});

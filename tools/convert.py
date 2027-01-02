@@ -10,7 +10,7 @@ import numpy as np
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'public/moves'
 HEAD = '/* Motion data from TalktoFit 3D Exercises (https://github.com/cihataykas/talktofit-3d-exercises), MIT License, Copyright (c) 2026 Mustafa Cihat Aykas. Machines from gym3d, MIT License, Copyright (c) 2026 devteamdrew. Converted and reduced. Full licence texts: moves/LICENSES.txt */\n'
-FIXED = {'set-5e4bc2c22910': 'thrust-bench'}   # scenery made for one clip that the move makes no sense without
+FIXED = {'set-5e4bc2c22910': 'thrust-bench', 'set-2b0c1e184e58': 'squat-box', 'set-752cf8baf93a': 'hang-bar', 'set-62c565e52cc9': 'band-post', 'set-baca686c69cd': 'kick-frame', 'set-f55eba17ca66': 'elliptical-frame', 'set-25f93fb736e0': 'cable-frame'}   # scenery made for one clip that the move makes no sense without
 b64 = lambda a: base64.b64encode(a.tobytes()).decode()
 
 
