@@ -107,7 +107,23 @@ const hands = k => B => { const S = B.mid(B.S), half = .2 * k, L = .512, dx = Ma
   for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1; B.reach(s, [S[0] + sg * half, y, B.W(s)[2]], [sg * .6, 0, -1]); B.settle(s) } B.bar(B.add(b, B.UP, up)); const g = ['L', 'R'].map(s => B.add(B.grip(s), B.UP, -.14)); mark('span', g, k === .5 ? '½×' : k + '×') };
 /* palms on the floor keep their direction, whatever the body does */
 const planted = run => B => { const R = { L: B.hand('L'), R: B.hand('R') }; run(B); for (const s of ['L', 'R']) B.level(s, R[s]) };
+/* dumbbells over a lying body, seen from above: the thumb ends turned this far towards the head. 0 is one straight line */
+const slant = a => B => { elbow(a ? 60 : 75, -1)(B); window.MARKS = []; const { d, l } = B.axes(), u = B.unit(B.flat(d, B.UP)), ll = B.unit(B.flat(l, B.UP)); for (const s of ['L', 'R']) { const sg = s === 'R' ? 1 : -1, h = B.unit(B.flat(B.handle(s), B.UP)), t = B.add(B.mul(ll, -sg * Math.cos(a * deg)), u, Math.sin(a * deg)), k = B.dot(h, ll) * -sg < 0 ? B.mul(h, -1) : h; B.arm(s, B.E(s), B.W(s), B.spin(B.UP, Math.atan2(B.dot(B.cross(k, t), B.UP), B.dot(k, t)) / deg));
+    const g = B.grip(s); mark('line', [B.add(g, t, -.2), B.add(g, t, .2)]) } };
+/* the bar touching the chest this much further towards the head */
+const touch = z => B => { const d = B.axes().d, b = B.add(B.barAt(), d, z), W = { L: B.W('L'), R: B.W('R') }; if (z) { for (const s of ['L', 'R']) { B.reach(s, B.add(W[s], d, z), B.sub(B.E(s), B.S(s))); B.roll(s, 15) } B.bar(b) } mark('ring', [b]) };
+/* the elbow angle of the nearer arm, or a line through a straight one */
+const armline = B => { const S = B.S('R'), E = B.E('R'), W = B.W('R'), u = B.unit(B.sub(S, E)), v = B.unit(B.sub(W, E)); if (B.dot(u, v) < -.93) mark('line', [S, W]); else mark('angle', [E, B.add(E, u, .24), B.add(E, v, .24)]) };
+/* the elbows of a dip turned out to the sides by this much, or in towards the body below 0 */
+const winged = a => B => { if (a) for (const s of ['L', 'R']) { const keep = B.skin.now.slice(), S = B.S(s), l = B.axes().l, out = () => Math.abs(B.dot(B.sub(B.E(s), S), l)), was = out(); B.swivel(s, a); if ((out() < was) === (a > 0)) { B.skin.now.set(keep); B.swivel(s, -a) } } for (const s of ['L', 'R']) mark('line', [B.S(s), B.E(s), B.W(s)]) };
 window.POSES = {
+  dbbench_slant: { ex: 'dbbench', f: ['low', 'W'], from: [0, 1, .12], low: .8, S: { a: slant(40), line: slant(0) } },
+  bench_touch: { ex: 'bench', f: ['low', 'W'], from: [1, .14, .25], low: .7, small: 1, S: { low: touch(0), high: touch(.15) } },
+  pullup_hang: { ex: 'pullup', f: ['low', 'S'], F: { full: ['low', 'S'], half: [.3, 'S'] }, from: [1, .08, .5], low: .6, S: { full: armline, half: armline } },
+  apull_hang: { ex: 'apull', f: ['low', 'S'], F: { full: ['low', 'S'], half: [.3, 'S'] }, from: [1, .08, .5], low: .6, S: { full: armline, half: armline } },
+  hammer_bottom: { ex: 'hammer', f: ['low', 'W'], F: { full: ['low', 'W'], half: [.22, 'W'] }, from: [1, .08, .35], low: .7, S: { full: armline, half: armline } },
+  curl_bottom: { ex: 'curl', f: ['low', 'W'], F: { full: ['low', 'W'], half: [.22, 'W'] }, from: [1, .08, .35], low: .7, S: { full: armline, half: armline } },
+  cdip_elbow: { ex: 'cdip', f: [.2, 'S'], from: [0, .1, -1], low: .5, S: { in: winged(-9), out: winged(30) } },
   ezup_width: { ex: 'ezup', f: ['low', 'W'], from: [0, .04, 1], low: .5, S: { narrow: hands(.5), shoulder: hands(1), wide: hands(2) } },
   ohext_elbow: { ex: 'ohext', f: ['low', 'W'], from: [0, .12, 1], low: .8, S: { in: flare(0), out: flare(45) } },
   ohstand_elbow: { ex: 'ohstand', f: ['low', 'W'], from: [0, .12, 1], low: .8, S: { in: flare(0), out: flare(45) } },

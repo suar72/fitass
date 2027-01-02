@@ -354,11 +354,9 @@ Tested with heavy barbell squats, so expect less growth from body weight alone.|
 The authors suggest a step as long as your leg, measured from hip to ankle.|ผู้วิจัยแนะนำให้ก้าวยาวเท่าขา วัดจากสะโพกถึงข้อเท้า
 The hip did more and the knee did less.|สะโพกทำงานมากขึ้นและเข่าทำงานน้อยลง
 Past about # leg lengths, balance gets harder and the front foot can slip.|หากก้าวเกินประมาณ # เท่าของความยาวขา จะทรงตัวยากขึ้นและเท้าหน้าอาจลื่น
-The lats were more active, and people pulled hardest, with the elbows close to the body.|Lats ทำงานมากกว่าและดึงได้แรงที่สุดเมื่อข้อศอกชิดลำตัว
 The study used a # kg bar on a flat barbell bench, not a machine, and recommends no single angle.|งานวิจัยใช้บาร์ # kg บนเบาะราบ ไม่ใช่เครื่อง และไม่ได้แนะนำมุมใดเป็นพิเศษ
 The study used a # kg bar on a flat bench and recommends no single angle.|งานวิจัยใช้บาร์ # kg บนเบาะราบ และไม่ได้แนะนำมุมใดเป็นพิเศษ
 The study used a # kg bar on a flat bench, not an incline, and recommends no single angle.|งานวิจัยใช้บาร์ # kg บนเบาะราบ ไม่ใช่เบาะเอียง และไม่ได้แนะนำมุมใดเป็นพิเศษ
-The traps and rear shoulders were most active near #°, with less from the lats and less total force.|Traps และไหล่ด้านหลังทำงานมากที่สุดใกล้ #° ส่วน lats และแรงรวมน้อยลง
 The triceps worked about the same at every angle.|Triceps ทำงานใกล้เคียงกันทุกมุม
 The weight hangs further from your hips, so your lower back has to hold more.|น้ำหนักห่างจากสะโพกมากขึ้น หลังส่วนล่างจึงรับภาระมากขึ้น
 Use less weight, or support your chest.|ใช้น้ำหนักน้อยลง หรือหาที่พยุงอก
@@ -807,3 +805,53 @@ No need to count.|ไม่ต้องนับจังหวะ
 Keep the weight under control in both directions.|ควบคุมน้ำหนักทั้งขาขึ้นและขาลง
 # trained men, three grip widths|ชายที่ฝึกประจำ # คน จับสามความกว้าง
 # untrained adults, one leg each way|ผู้ใหญ่ที่ไม่เคยฝึก # คน ฝึกขาละแบบ
+Where the bar lands|จุดที่บาร์ลง
+Lower chest|อกล่าง
+Touch between the lower chest and the bottom of the breastbone. With a narrow grip it lands a little lower, with a wide grip a little higher.|ให้บาร์แตะระหว่างอกล่างกับปลายล่างของกระดูกอก หากจับแคบบาร์จะลงต่ำกว่าเล็กน้อย หากจับกว้างจะสูงกว่าเล็กน้อย
+Elbows tend to flare|ข้อศอกมักกางออก
+On a flat bench this pushes the elbows out to the sides. Keep it for the incline bench.|บนม้านั่งราบ ตำแหน่งนี้ทำให้ข้อศอกกางออกด้านข้าง ควรใช้กับม้านั่งเอียงเท่านั้น
+Lower the bar to the lower part of your chest, touch lightly, then press up and slightly back.|ลดบาร์ลงที่อกส่วนล่าง แตะเบา ๆ แล้วดันขึ้นและเฉียงไปทางศีรษะเล็กน้อย
+Dumbbell angle|มุมของดัมเบล
+Seen from above. This is about comfort: no study checked here shows that one grows more muscle.|ภาพมองจากด้านบน เป็นเรื่องของความสบาย งานวิจัยที่ตรวจสอบไม่พบว่าแบบใดสร้างกล้ามเนื้อได้มากกว่า
+Like an A|คล้ายตัว A
+Turn the thumb ends towards your head, up to about #°. Your elbows come in by themselves, which many people find easier on the shoulders.|หันปลายดัมเบลด้านนิ้วโป้งไปทางศีรษะ ไม่เกินประมาณ #° ข้อศอกจะหุบเข้ามาเอง ซึ่งหลายคนรู้สึกสบายไหล่กว่า
+One straight line|เป็นเส้นตรงเดียวกัน
+Palms face your feet, as with a barbell, and the elbows go further out.|ฝ่ามือหันไปทางเท้าเหมือนจับบาร์เบล และข้อศอกจะกางออกมากกว่า
+At the top, bring the dumbbells close together but do not knock them.|ที่จุดสูงสุด ให้ดัมเบลเข้ามาใกล้กันแต่ไม่กระแทกกัน
+For the incline press with dumbbells, drawn here on a flat bench. At the top, bring them close together but do not knock them.|สำหรับ incline press ด้วยดัมเบล ภาพวาดบนม้านั่งราบ ที่จุดสูงสุด ให้ดัมเบลเข้ามาใกล้กันแต่ไม่กระแทกกัน
+Turned in, like an A|หันเข้า คล้ายตัว A
+Turn the thumb ends a little towards your head, so the dumbbells look like the letter A from above.|หันปลายดัมเบลด้านนิ้วโป้งไปทางศีรษะเล็กน้อย ให้ดัมเบลดูคล้ายตัว A เมื่อมองจากด้านบน
+Bottom position|ตำแหน่งต่ำสุด
+Full hang|ห้อยตัวจนสุด
+Begin every rep with straight arms. Stay tight and do not drop into it.|เริ่มทุกครั้งด้วยแขนเหยียดตรง เกร็งตัวไว้และไม่ทิ้งตัวลง
+Half way down|ลงครึ่งทาง
+Shorter pull|ระยะดึงสั้นลง
+Stopping with bent arms skips the part where your lats are stretched. If you cannot get back up from a full hang, use more help.|การหยุดขณะแขนยังงอทำให้ขาดช่วงที่ lats ถูกยืด หากดึงตัวขึ้นจากท่าห้อยสุดไม่ได้ ให้เพิ่มแรงช่วย
+Start every rep with your arms completely straight.|เริ่มทุกครั้งด้วยแขนที่เหยียดตรงเต็มที่
+Level|ระดับตรง
+Look straight ahead and lift your whole body until your chin clears the bar.|มองตรงไปข้างหน้า แล้วยกทั้งตัวขึ้นจนคางพ้นบาร์
+Looks higher than it is|ดูเหมือนสูงกว่าความจริง
+Reaching with the chin bends the neck back and ends the pull early.|การยื่นคางไปหาบาร์ทำให้คอแหงน และทำให้หยุดดึงเร็วเกินไป
+Keep your neck long and lift until your chin clears the bar.|ยืดคอไว้ แล้วยกตัวขึ้นจนคางพ้นบาร์
+Straight arms|แขนเหยียดตรง
+Lower until your elbows are straight, then curl up until your hands are near shoulder height.|ลดลงจนข้อศอกเหยียดตรง แล้วงอขึ้นจนมืออยู่ใกล้ระดับไหล่
+Still bent|แขนยังงอ
+Shorter curl|ระยะงอสั้นลง
+The biceps never get fully stretched, and the weight feels lighter than it is.|biceps จะไม่ถูกยืดเต็มที่ และน้ำหนักจะรู้สึกเบากว่าความจริง
+Drawn with dumbbells. The same goes for a straight bar or an EZ bar.|ภาพวาดด้วยดัมเบล ใช้หลักเดียวกันกับบาร์ตรงหรือ EZ bar
+Lower until your elbows are straight before the next rep.|ลดลงจนข้อศอกเหยียดตรงก่อนเริ่มครั้งถัดไป
+The study filmed how far the shoulder goes back. Where to point the elbows is coaching advice.|งานวิจัยถ่ายภาพวัดว่าไหล่ไปด้านหลังได้ไกลเพียงใด ส่วนทิศทางของข้อศอกเป็นคำแนะนำจากผู้ฝึกสอน
+Pointing back|ชี้ไปด้านหลัง
+Keep the elbows close to your sides. Stop when they are bent to about #°, or sooner if the front of your shoulder hurts.|ให้ข้อศอกอยู่ใกล้ลำตัว หยุดเมื่อข้อศอกงอประมาณ #° หรือก่อนหน้านั้นหากเจ็บหน้าไหล่
+Out to the sides|กางออกด้านข้าง
+The shoulders turn in while they carry your weight.|ไหล่จะหมุนเข้าด้านในขณะรับน้ำหนักตัว
+At the bottom of a bar dip the shoulder is already close to as far back as it goes, so do not go deeper to chase a stretch, least of all with added weight.|ที่จุดต่ำสุดของ dip บนบาร์ ไหล่ไปด้านหลังเกือบสุดช่วงอยู่แล้ว จึงไม่ควรลงลึกขึ้นเพื่อให้รู้สึกยืด โดยเฉพาะเมื่อเพิ่มน้ำหนัก
+Drawn on dip bars. The same goes for the machine.|ภาพวาดบนบาร์ dip ใช้หลักเดียวกันกับเครื่อง
+Keep your elbows close to your sides as you lower.|ให้ข้อศอกอยู่ใกล้ลำตัวขณะลดตัวลง
+Pull the chin back, not up. Tilting your head back bends the neck and tends to arch the lower back.|ดึงคางไปด้านหลัง ไม่ใช่เงยขึ้น การเงยหน้าทำให้คอแหงนและมักทำให้หลังล่างแอ่น
+Seen from above, the two dumbbells make a wide V. Keep it from start to finish. At the top, bring them close together but do not knock them.|เมื่อมองจากด้านบน ดัมเบลทั้งสองเป็นรูปตัว V กว้าง ให้คงไว้ตั้งแต่ต้นจนจบ ที่จุดสูงสุดให้เข้ามาใกล้กันแต่ไม่กระแทกกัน
+The lats were more active, and people pulled hardest, with the elbows close to the body. Pull towards your belly button.|lats ทำงานมากกว่าและออกแรงดึงได้มากที่สุดเมื่อข้อศอกอยู่ใกล้ลำตัว ให้ดึงเข้าหาสะดือ
+The traps and rear shoulders were most active near #°, with less from the lats and less total force. Pull towards your lower chest and touch it lightly.|traps และไหล่ด้านหลังทำงานมากที่สุดที่ประมาณ #° ส่วน lats ทำงานน้อยลงและแรงรวมน้อยลง ให้ดึงเข้าหาอกล่างและแตะเบา ๆ
+Stop at chin height if lower hurts your shoulders.|หากลงต่ำกว่านั้นแล้วเจ็บไหล่ ให้หยุดที่ระดับคาง
+Wrap the thumb around: with it beside the fingers, nothing stops the bar rolling off.|ใช้นิ้วโป้งโอบรอบบาร์ หากวางนิ้วโป้งไว้ข้างนิ้วอื่น จะไม่มีสิ่งใดกันบาร์กลิ้งหลุดจากมือ
+Head back|เงยหน้า

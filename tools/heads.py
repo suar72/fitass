@@ -35,15 +35,15 @@ finally:
 
 # every exercise with its own movement and equipment: family, moment (0 to 1, or None for the lowest point of the neck)
 G = json.loads((ROOT / 'data/guide.json').read_text())['ex']
-FAM = {'sq': 'squat frontsq goblet bwsquat sumosq', 'dl': 'deadlift sumodl rdl dbrdl bbrow dbrow kbrow tbar rear kick hinge1', 'bp': 'bench incline dbbench ezskull', 'op': 'military', 'cr': 'crunch situp bicycle', 'pl': 'plank pushup'}
-AT = {'sq': None, 'dl': None, 'bp': .5, 'cr': .5, 'pl': 0}
+FAM = {'sq': 'squat frontsq goblet bwsquat sumosq', 'dl': 'deadlift sumodl rdl dbrdl bbrow dbrow kbrow tbar rear kick hinge1', 'bp': 'bench incline dbbench ezskull', 'op': 'military', 'pu': 'pullup apull', 'cr': 'crunch situp bicycle', 'pl': 'plank pushup'}
+AT = {'pu': .5, 'sq': None, 'dl': None, 'bp': .5, 'cr': .5, 'pl': 0}
 # where the eyes look: `rel` is the angle between the line of sight and the back (90 is straight out from the chest), `level` the angle with the horizon, `turn` a plain turn of the head
 WANT = {'sq': {'ok': {'level': -4}, 'down': {'level': -58}, 'up': {'level': 24}}, 'dl': {'ok': {'rel': 90}, 'down': {'rel': 124}, 'up': {'rel': 50}}, 'bp': {'ok': {'rel': 101}, 'lift': {'rel': 134}},
-        'cr': {'ok': {'rel': 122}, 'pull': {'rel': 150}, 'up': {'rel': 98}}, 'pl': {'ok': {'rel': 96}, 'down': {'rel': 122}, 'up': {'rel': 52}}, 'op': {'back': {'turn': 16}, 'thru': {'turn': 0}}}
+        'cr': {'ok': {'rel': 122}, 'pull': {'rel': 150}, 'up': {'rel': 98}}, 'pl': {'ok': {'rel': 96}, 'down': {'rel': 122}, 'up': {'rel': 52}}, 'op': {'back': {'turn': 16}, 'thru': {'turn': 0}, 'up': {'turn': 44}}, 'pu': {'ok': {'level': 4}, 'up': {'level': 52}}}
 # how far down the body the picture goes, in metres above the ground when standing
-LOW = {'sq': .30, 'dl': .55, 'bp': .80, 'op': .95, 'cr': .35, 'pl': .80}
+LOW = {'sq': .30, 'dl': .55, 'bp': .80, 'op': .95, 'pu': .95, 'cr': .35, 'pl': .80}
 FRONT = {'sumosq': .75}          # turned towards the front, in radians, where the weight hides behind a leg
-S = {f'{k}_{w}': (G[k]['id'], {'back': .25, 'thru': .5}.get(w, AT.get(f)), want, .02 if k in FRONT else LOW[f], [x for y, x in WANT[f].items() if f != 'op' or y == w], FRONT.get(k, 0)) for f, ks in FAM.items() for k in ks.split() for w, want in WANT[f].items()}
+S = {f'{k}_{w}': (G[k]['id'], {'back': .25, 'thru': .5}.get(w if f == 'op' else '', .25 if f == 'op' else AT.get(f)), want, .02 if k in FRONT else LOW[f], [x for y, x in WANT[f].items() if f != 'op' or y == w], FRONT.get(k, 0)) for f, ks in FAM.items() for k in ks.split() for w, want in WANT[f].items()}
 HOOK = """
 window.DEG=0;
 window.HEAD=skin=>{const R=skin.rest,P=skin.points,N=skin.normals,n=P.length/3,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     g.add_script_tag(content=js)
     g.evaluate("window.PL=MovePlayer(h)")
     for name, (mv, at, want, low, every, front) in S.items():
-        if only and name.split('_')[0] not in only: continue
+        if only and name.split('_')[0] not in only and name not in only: continue
         if not g.evaluate("k=>!!MOVES[k]", mv): g.add_script_tag(url=f'/moves/{mv}.js')
         out = g.evaluate("""async([mv,at,want,low,every,front])=>{PL.load(mv);PL.play(false);await new Promise(r=>setTimeout(r,250));return PL.side(at,want,low,every,front)}""", [mv, at, want, low, every, front]); print(name, out['frame'], out['deg'], out['rel'], out['tall'])
         g.wait_for_timeout(200)
@@ -87,4 +87,5 @@ with sync_playwright() as p:
 for k, o in eyes.items():
     (x0, y0), (x1, y1) = o['eye'], o['look']; d = max(1, ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** .5); ux, uy = (x1 - x0) / d, (y1 - y0) / d; a, b = x0 + ux * 8, y0 + uy * 8; q = f'M{x1 - ux * 9 - uy * 6:.0f} {y1 - uy * 9 + ux * 6:.0f}L{x1} {y1}L{x1 - ux * 9 + uy * 6:.0f} {y1 - uy * 9 - ux * 6:.0f}'
     eyes[k] = f'<path d="M{a:.0f} {b:.0f}L{x1} {y1}" stroke="#9bf3da" stroke-dasharray="4 5"/><path d="{q}" stroke="#9bf3da"/>'
-if not only: (ROOT / 'data/heads.json').write_text(json.dumps(eyes, separators=(',', ':')) + '\n')
+if only: eyes = {**json.loads((ROOT / 'data/heads.json').read_text()), **eyes}
+(ROOT / 'data/heads.json').write_text(json.dumps(eyes, separators=(',', ':')) + '\n')

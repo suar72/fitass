@@ -65,7 +65,7 @@ Overhand grip, # to # times shoulder width.|จับแบบ overhand กว�
 Wider than that adds little.|กว้างกว่านี้ได้ประโยชน์เพิ่มเพียงเล็กน้อย
 In front of the face to the top of the chest.|ผ่านหน้าใบหน้าลงมาถึงอกบน
 Not behind the neck.|ไม่ดึงหลังคอ
-Pull the elbows down towards the ribs, then let the bar rise until the arms are nearly straight.|ดึงข้อศอกลงหาซี่โครง แล้วผ่อนบาร์ขึ้นจนแขนเกือบตรง
+Pull the elbows down towards the ribs, then let the bar rise until the arms are straight.|ดึงข้อศอกลงหาซี่โครง แล้วผ่อนบาร์ขึ้นจนแขนเหยียดตรง
 Leaning far back|เอนหลังมากเกินไป
 Lean back # to #° and stay there.|เอนหลัง #–#° และคงไว้
 Bar stops too high|บาร์หยุดสูงเกินไป
@@ -85,7 +85,7 @@ Kneel or stand on the pad.|คุกเข่าหรือยืนบนแ�
 More weight on the stack means more help, so progress by using less.|น้ำหนักบนเครื่องยิ่งมากยิ่งช่วยมาก การพัฒนาจึงคือการใช้น้อยลง
 Overhand, a little wider than the shoulders, thumbs around the bar.|จับแบบ overhand กว้างกว่าไหล่เล็กน้อย นิ้วโป้งกำรอบบาร์
 The body travels straight up between the hands.|ลำตัวเคลื่อนขึ้นตรง ๆ ระหว่างมือทั้งสอง
-Start from nearly straight arms, pull the elbows down until the chin clears the bar, then lower with control.|เริ่มจากแขนเกือบตรง ดึงข้อศอกลงจนคางพ้นบาร์ แล้วลดตัวลงอย่างควบคุม
+Start from straight arms, pull the elbows down until the chin clears the bar, then lower with control.|เริ่มจากแขนเหยียดตรง ดึงข้อศอกลงจนคางพ้นบาร์ แล้วลดตัวลงอย่างควบคุม
 Chin stays below the bar|คางไม่พ้นบาร์
 Pull until the chin clears the bar, with more help if needed.|ดึงจนคางพ้นบาร์ เพิ่มแรงช่วยหากจำเป็น
 Chin reaches for the bar|ยื่นคางหาบาร์
@@ -269,9 +269,9 @@ With no handle, one hand in front of the other.|หากไม่มีด้�
 An arc up to the lower chest or upper stomach.|เป็นแนวโค้งขึ้นหาอกล่างหรือท้องส่วนบน
 Pull the elbows back past the body, then lower until the arms are straight.|ดึงข้อศอกผ่านลำตัว แล้วลดลงจนแขนตรง
 Up and back towards the hips, not straight up to the chest.|ขึ้นและไปด้านหลังหาสะโพก ไม่ใช่ขึ้นตรงหาอก
-Hang with nearly straight arms, abs tight, legs still.|ห้อยตัวด้วยแขนเกือบตรง เกร็งหน้าท้อง ขานิ่ง
+Hang with straight arms, abs tight, legs still.|ห้อยตัวด้วยแขนเหยียดตรง เกร็งหน้าท้อง ขานิ่ง
 The body travels straight up until the chin clears the bar.|ลำตัวเคลื่อนขึ้นตรงจนคางพ้นบาร์
-Pull the elbows down towards the ribs, then lower with control to nearly straight arms.|ดึงข้อศอกลงหาซี่โครง แล้วลดตัวอย่างควบคุมจนแขนเกือบตรง
+Pull the elbows down towards the ribs, then lower with control to straight arms.|ดึงข้อศอกลงหาซี่โครง แล้วลดตัวอย่างควบคุมจนแขนเหยียดตรง
 Pull until the chin clears the bar.|ดึงจนคางพ้นบาร์
 Use the assisted machine if you cannot.|หากทำไม่ได้ ให้ใช้เครื่องช่วย
 Legs kick to help|เตะขาช่วย
