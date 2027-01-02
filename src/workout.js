@@ -339,17 +339,19 @@ function queue(){const q=seqOf(),l=lastStrong(),k=l?kindName(l):'',as=W.plan==='
 const goals=()=>LIB.obj.filter(o=>o[6][W.t]||o[6].any).map(([id,n,tag,sub,m,scheme,by,tip,more])=>({id,n,tag,sub,m,scheme,tip:tip||'',more,any:!by[W.t],L:by[W.t]||by.any,sit:tag==='Situation'})).sort((a,b)=>b.sit-a.sit);
 /* rest in seconds. Heavy: over 2 minutes for trained lifters (Grgic 2018). Big moves 2 minutes (Iversen 2021), small ones 90 seconds (Singer 2024). Floor moves use little weight, so 60 is a coaching choice */
 const BIG=new Set('chestpress mincline mpress mdip pulldown row apull legpress bench incline dbpress standpress arnold military cdip kbrow bbrow tbar dbrow pullup squat deadlift sumodl rdl dbrdl split lunge sumosq goblet thruster hipthrust frontsq dbbench'.split(' ')),MAT=new Set('sideplank sqcalf revlunge cossack hinge1 bwsquat bridge plank russian bicycle legraise deadbug situp crunch revcrunch'.split(' '));
-const restOf=(k,scheme)=>MAT.has(k)?60:scheme==='heavy'?180:BIG.has(k)?120:90,mins=s=>s<120&&s!==60?`${s} s`:`${num(s/60)} min`,SETT=40,SWAP=20;
+const restOf=(k,scheme)=>MAT.has(k)?60:scheme==='heavy'?180:BIG.has(k)?120:90,mins=s=>s<120&&s!==60?`${s} s`:`${num(s/60)} min`,SWAP=20;
+/* seconds for one set: about 3 a rep, 5 for slow ones, and 10 to get ready. Both sides count when each has its turn. Kept until something it depends on changes */
+let SECS={},secsOf='';const setSec=(k,scheme)=>{const key=JSON.stringify([W.t,W.kit,W.kg,W.db,W.eff,W.mode,W.tr,sitNow(),wo.length]);if(key!==secsOf){secsOf=key;SECS={}}return SECS[k+scheme]||(SECS[k+scheme]=(()=>{const t=shownW(k,scheme||''),two=t.kit&&t.kit.how==='side'||/^(sideplank|carry)$/.test(k)?2:1;return 10+two*(HOLD_S.has(k)?t.sec||30:Math.max(5,t.r)*(t.slow?5:3))})())};
 /* two moves share a pair only if neither leans on the other's main muscle */
 const clash=(a,b)=>{const A=EX[a].mu,B=EX[b].mu;return A.includes(B[0])||B.includes(A[0])||EX[a].k==='b'&&EX[b].k==='b'};
 function blocksOf(L,sets,scheme,pair){
-  const left=L.map(x=>({...x,s:sets,rest:x.k?restOf(x.k,scheme):90})),B=[];
+  const left=L.map(x=>({...x,s:sets,rest:x.k?restOf(x.k,scheme):90,t:x.k?setSec(x.k,scheme):45})),B=[];
   while(left.length){const a=left.shift(),i=pair&&a.k?left.findIndex(b=>b.k&&!clash(a.k,b.k)):-1;B.push(i<0?[a]:[a,left.splice(i,1)[0]])}
   return B;
 }
 const between=(a,b)=>a.concat(b).every(x=>MAT.has(x.k))?60:120;
 /* seconds for a session: a warm-up, every set, every rest and the walk to the next place */
-function secs(B){let t=B.flat().some(x=>x.k&&EX[x.k].k!=='w')?(W.min===15?120:180):0;B.forEach((b,i)=>{const n=Math.max(...b.map(x=>x.s));t+=(b.length>1?n*(2*SETT+SWAP):n*SETT)+(n-1)*Math.max(...b.map(x=>x.rest));if(i)t+=between(B[i-1],b)});return t}
+function secs(B){let t=B.flat().some(x=>x.k&&EX[x.k].k!=='w')?(W.min===15?120:180):0;B.forEach((b,i)=>{const n=Math.max(...b.map(x=>x.s));t+=n*(b.reduce((a,x)=>a+x.t,0)+(b.length>1?SWAP:0))+(n-1)*Math.max(...b.map(x=>x.rest));if(i)t+=between(B[i-1],b)});return t}
 /* fit a list to the minutes there are: the most sets that fit, first moves first. Pairs only at 30 minutes or less, when they fit more in, and never for heavy sets.
    When the whole list fits and time is left, moves from `pool` are added. No muscle is filled up past CAP sets: the time goes to other muscles instead */
 const CAP={chest:12,back:15,shoulders:12,arms:12,legs:18,core:12};
@@ -445,9 +447,9 @@ function build(p){
   c.at=M;c.short=short;c.key=c.id+(M?':'+M:'');const my=c.own&&!M?c.own.L:W.cu[c.key];c.edited=!c.own&&!!my||!!(c.own&&M&&my);
   const Q=parts(p),bare0=c.kit==='no equipment',turn=(W.mix||{})[my?'e:'+c.key:c.id]||0,used=new Set(),mix=L=>swapped(L,turn,Q.s,Q.g,bare0,used);c.mixKey=my?'e:'+c.key:c.id;c.turn=turn;if(turn)c.edited=true;
   c.stay=L=>L.filter(x=>!altsOf(x.k,Q.s,Q.g,bare0).length).map(x=>x.k);
-  if(my){c.B=[];for(const x of mix(my.filter(x=>EX[x.k]))){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
+  if(my){c.B=[];for(const x of mix(my.filter(x=>EX[x.k]))){if(!EX[x.k])continue;const y={k:x.k,s:x.s||3,p:x.p,rest:restOf(x.k,c.scheme),t:setSec(x.k,c.scheme)},l=c.B[c.B.length-1];if(x.p!=null&&l&&l.length===1&&l[0].p===x.p)l.push(y);else c.B.push([y])}if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=c.L.length?Math.max(5,Math.round(secs(c.B)/300)*5):0;return c}
   /* what he does not own gives way to the closest exercise that he can do, if there is one that is not in the list yet */
-  if(more)more=more.filter(ownsIt);if(!c.L.every(x=>ownsIt(x.k))){const has=new Set(c.L.map(x=>x.k));c.L=c.L.map(x=>{if(ownsIt(x.k))return x;const k=altsOf(x.k,Q.s,Q.g,bare0).find(k=>!has.has(k));if(k)has.add(k);return k?{...x,k}:null}).filter(Boolean)}
+  if(more)more=more.filter(k=>ownsIt(k)&&!(/^d/.test(EX[k].k)&&kitOn()&&waysOf(k).length&&shownW(k,'').big));if(!c.L.every(x=>ownsIt(x.k))){const has=new Set(c.L.map(x=>x.k));c.L=c.L.map(x=>{if(ownsIt(x.k))return x;const k=altsOf(x.k,Q.s,Q.g,bare0).find(k=>!has.has(k));if(k)has.add(k);return k?{...x,k}:null}).filter(Boolean)}
   const e=W.ed[c.id],seen=new Set();if(e)c.edited=true;
   if(e)c.L=c.L.map(x=>e[x.k]!==undefined?(e[x.k]?{k:e[x.k],was:x.k}:null):x).filter(Boolean);
   c.L=c.L.filter(x=>!seen.has(x.k)&&seen.add(x.k));
@@ -457,8 +459,14 @@ function build(p){
   if(other&&!(G0.has('legs')&&(G0.has('chest')||G0.has('shoulders')))){c.fill=true;if(W.fill!=='all'){other=false;const s=parts(p).s,bare=c.kit==='no equipment';c.B=fit(c.L,M,c.scheme,stir([...(more||[]).filter(own),...(c.id.startsWith('o:ez')?['ezrevp']:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].flatMap(i=>[...G0].map(g=>MOREOF[g][i])).filter(k=>k&&own(k)&&allow(k,s)&&(!bare||EX[k].k==='w')))]),M<45?CAP:(G0.size===1?ALONE:MOST)[M<60?45:60])}}
   /* an easy day stays as short as it was */
   if(turn&&c.scheme==='easy'){const m=W.mix;W.mix={};try{c.B=c.B.slice(0,build(p).B.length)}finally{W.mix=m}}
+  /* still more than 4 minutes short: a fourth set for the first moves, then core work at the end. A core session stays core, and an easy day stays short */
+  let extra='';if(M&&c.scheme!=='easy'&&effOf(c.scheme)!=='easy'){const s=parts(p).s,bare=c.kit==='no equipment',T=M*60+60,cap=M<45?CAP:(G0.size===1?ALONE:MOST)[M<60?45:60],cnt=g=>c.B.flat().reduce((a,x)=>a+(groupOf(x.k)===g?x.s:0),0),low=()=>secs(c.B)<M*60-240,core=/^[go]:core/.test(c.id)||L0.every(x=>groupOf(x.k)==='core');
+    const sets=()=>{for(const b of c.B){if(!low())return;if(b.some(x=>x.s>3||cnt(groupOf(x.k))+b.filter(y=>groupOf(y.k)===groupOf(x.k)).length>cap[groupOf(x.k)]))continue;b.forEach(x=>x.s++);if(secs(c.B)>T)b.forEach(x=>x.s--)}};sets();
+    if(low()&&!core){const A=['plank','deadbug','bicycle','sideplank',...MOREOF.core].filter((k,i,A)=>A.indexOf(k)===i&&allow(k,s)&&(!bare||EX[k].k==='w')),n=A.length?turn%A.length:0;
+      for(const k of [...A.slice(n),...A.slice(0,n)]){if(!low())break;if(c.B.flat().some(x=>x.k===k)||cnt(groupOf(k))+3>cap[groupOf(k)])continue;const b=blocksOf([{k,add:true,end:true}],3,c.scheme)[0];c.B.push(b);if(secs(c.B)>T){b[0].s=2;if(secs(c.B)>T){c.B.pop();continue}}extra='Core work fills the last minutes, so your main muscles do not get too many sets.'}
+      sets()}}
   if(effOf(c.scheme)==='easy')ease(c);c.L=c.B.flat();c.min=Math.max(5,Math.round(secs(c.B)/300)*5);
-  if(M&&c.min<M-8)c.why=`Complete at about ${c.min} min. ${c.scheme==='easy'||effOf(c.scheme)==='easy'?'An easy day stays short.':'More sets of these same moves would add little.'}`;else if(other)c.why='Other muscles fill the time, so none gets too many sets.';if(other&&c.kit==='EZ bar')c.kit+=' and '+TP.find(t=>t[0]===W.t)[1].toLowerCase();
+  if(M&&c.min<M-8)c.why=`Complete at about ${c.min} min. ${c.scheme==='easy'||effOf(c.scheme)==='easy'?'An easy day stays short.':'More sets of these same moves would add little.'}`;else if(extra)c.why=extra;else if(other)c.why='Other muscles fill the time, so none gets too many sets.';if(other&&c.kit==='EZ bar')c.kit+=' and '+TP.find(t=>t[0]===W.t)[1].toLowerCase();
   return c;
 }
 const current=()=>build(W.pick);

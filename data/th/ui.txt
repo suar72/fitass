@@ -704,3 +704,4 @@ Your own sets or order.|จำนวนเซ็ตหรือลำดับ�
 and # more|และอีก # ท่า
 Last done # #, with two # kg dumbbells.|ทำล่าสุดเมื่อ # # ด้วย dumbbell # kg สองอัน
 Last done # #, with one # kg dumbbell.|ทำล่าสุดเมื่อ # # ด้วย dumbbell # kg หนึ่งอัน
+Core work fills the last minutes, so your main muscles do not get too many sets.|ช่วงท้ายเติมด้วยท่า core กล้ามเนื้อหลักจึงไม่ได้รับเซ็ตมากเกินไป
