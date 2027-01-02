@@ -11,5 +11,6 @@
 - After replacing any other clip, run `node tools/form.js` (straight arms at the end of presses, leg press depth) and `node tools/form.js --check`.
 - Open hands: `tools/wrist.py` smooths the wrist of fresh `rig-palm*` files. Exercises with a palm on the floor use the rig `palm-flat` and are listed in `ONFLOOR` or `HEEL` in `tools/form.js`.
 - `tools/hands.py` gives fresh rig files their hands; `tools/hand/render.py` draws the grip pictures, one for each instrument (`TOOL` in `src/workout.js` says which exercise uses which).
+- Exercises in a log that have no page of their own get a picture from `tools/logpics.py` (`WANT` says which clip), or else the figure with their muscles lit.
 - Keep the credits and `public/moves/LICENSES.txt`.
 - After changing Thai in `data/th/`, run `tools/thai_breaks.py` (needs `iapp-ai[nlp]`) and fix wrong breaks in `WORDS` in `src/lang.js`. If the split is right, add it to `data/th-breaks-ok.txt`. The tab bar, workout names and exercise names stay in English.

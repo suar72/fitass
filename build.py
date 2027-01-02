@@ -39,6 +39,7 @@ parts = {
     '/*HEADS*/{}': read('data/heads.json').strip(),
     '/*POSES*/{}': read('data/poses.json').strip(),
     '/*RANKS*/{}': read('data/ranks.json').strip(),
+    '/*LOGPICS*/{}': read('data/logpics.json').strip(),
     '/*STEPS*/{}': json.dumps({l.split('|')[0]: l.split('|')[1:] for l in read('data/steps.txt').splitlines()}, separators=(',', ':'), ensure_ascii=False),
     '/*NAMES*/{}': read('data/names.json'),
     '/*MAP*/{w:460,h:920,at:{}}': read('data/map.json'),

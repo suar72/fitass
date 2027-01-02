@@ -158,6 +158,19 @@ const goLifts=el=>el.querySelectorAll('.wx[data-k]').forEach(b=>b.onclick=()=>op
 function built(){const s=setsOf(GP.L),M=mostOf(s),B=GP.k==='year'?[]:bests(GP.a,GP.n),el=$('built');el.hidden=!M.length;if(!M.length)return;
   el.innerHTML=`<h3 class="sh">What you built</h3><p class="sub1">${mostly(M)}. Brighter means more sets.</p><canvas role="img" aria-label="Front and back of the body. ${mostly(M)}."></canvas>${barsOf(M,5)}<p class="mut hlf">A muscle that only helps counts as half a set.</p>${M.length>5?`<button class="more">All ${M.length} muscles</button>`:''}${B.length?`<h3>New bests</h3>${bestRows(B)}`:''}`;
   builtFig(el.querySelector('canvas'),s);goLifts(el);const m=el.querySelector('.more');if(m)m.onclick=()=>{el.querySelector('.mb').outerHTML=barsOf(M,99);m.remove()}}
+/* exercises in a log: the page that belongs to one, or a picture of its own (tools/logpics.py), or the muscles it trains */
+const LPIC=/*LOGPICS*/{},PAGE={'squat (bodyweight)':'bwsquat','air bike crunch':'bicycle','one arm triceps kickback':'kick'};
+const pageOf=l=>{const K=keyOf(l.n),f=flat(l.n),heavy=l.sets.some(t=>setOf(t).kg>=30);
+  /* with a machine setting it was the assisted machine, else the free one */
+  if(f==='pull up'&&K.includes('pullup'))return heavy?'apull':'pullup';if(f==='tricep dip'&&!/machine/.test(kitOf(l.n)))return heavy?'mdip':'cdip';
+  return K[0]||PAGE[String(l.n).toLowerCase()]||PAGE[f]};
+const ownPic=l=>{const i=LPIC.at[String(l.n).toLowerCase()]??LPIC.at[String(l.n).replace(KIT_RE,'').toLowerCase()];if(i!=null)return `<span class="pic own" aria-hidden="true" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/Math.max(1,Math.ceil(LPIC.n/8)-1)*100}%;background-size:800% ${Math.ceil(LPIC.n/8)*100}%"></span>`;
+  return `<canvas class="pic mus" aria-hidden="true" data-n="${esc(l.n)}"></canvas>`};
+/* one side of the figure, the one that shows the main muscle */
+const musPics=el=>el.querySelectorAll('.mus').forEach(async cv=>{const v=lightOf(cv.dataset.n),top=v.indexOf(1),back=top>=0&&PARTS[top][1].every(m=>!MAP.at[m+'|front']),d=Math.min(3,devicePixelRatio||1),S=52,H=47;cv.width=cv.height=S*d;const cx=cv.getContext('2d');cx.scale(d,d);cx.imageSmoothingQuality='high';
+  try{await figure2(cx,(S-H/2)/2-(back?60+H/2:0),(S-H)/2,H,j=>v[j]?blend('#2f6f69','#74f0d4',v[j]):null,60)}catch(e){}});
+/* "Dumbbell Row (Dumbbell)" says it twice */
+const shortN=n=>{const q=kitOf(n);return q&&(flat(n).includes(q)||/^body/.test(q)&&/pull up|push up|plank|crunch|dead bug|sit up/.test(flat(n)))?String(n).replace(KIT_RE,''):String(n)};
 const until=w=>{const t=Math.round(stamp(w.date,w.time)%1*1440+w.min)%1440;return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
 /* one day: what was worked, how long, new bests, then every workout */
 function dayInfo(k){const L=wo.filter(w=>w.date===k),D=[...new Set(wo.map(w=>w.date))].sort(),at=D.indexOf(k),s=setsOf(L),M=mostOf(s),B=bests(dayNo(k),1),sum=f=>L.reduce((a,w)=>a+(+w[f]||0),0),kcal=sum('kcal'),km=sum('km'),n=L.reduce((a,w)=>a+lines(w).reduce((b,x)=>b+(musOf(x.n).length?x.sets.length:0),0),0);
@@ -165,9 +178,9 @@ function dayInfo(k){const L=wo.filter(w=>w.date===k),D=[...new Set(wo.map(w=>w.d
   info(fmtDate(k,{weekday:'long',month:'long',year:undefined}),`<div class="stepd">${arrow(-1,D[at-1],'Training day before','M7.5 2.5 4 6l3.5 3.5')}<b>${M.length?mostly(M):[...new Set(L.map(w=>esc(w.kind)))].join(', ')}</b>${arrow(1,D[at+1],'Training day after','M4.5 2.5 8 6l-3.5 3.5')}</div>
     ${M.length?`<canvas class="dayfig" role="img" aria-label="Front and back of the body. ${mostly(M)}."></canvas>`:''}<div class="dstat">${S.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>
     ${M.length?`<h3>Muscles worked</h3>${barsOf(M,6)}<p class="mut hlf">A muscle that only helps counts as half a set.</p>`:''}${B.length?`<h3>New bests</h3>${bestRows(B)}`:''}
-    ${L.map(w=>{const x=lines(w);return `<h3 class="wkh"><i style="background:${KC(w)}"></i>${esc(w.type)}</h3><p class="mut">${w.time}–${until(w)}, ${hm(w.min)}${w.km?`, ${+w.km} km`:''}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<div class="rows">${x.map(l=>{const q=keyOf(l.n)[0],t=`<span><b data-en>${esc(l.n)}</b><small>${esc(setsText(l))}</small></span>`;return q?`<button class="wx" data-k="${q}">${pic(q)}${t}</button>`:`<div class="wx"><span class="pic"></span>${t}</div>`}).join('')}</div>`:''}`}).join('')}
+    ${L.map(w=>{const x=lines(w);return `<h3 class="wkh"><i style="background:${KC(w)}"></i>${esc(w.type)}</h3><p class="mut">${w.time}–${until(w)}, ${hm(w.min)}${w.km?`, ${+w.km} km`:''}${w.kcal?`, ${nf(w.kcal)} active kcal`:''}</p>${x.length?`<div class="rows">${x.map(l=>{const q=pageOf(l),t=`<span><b data-en>${esc(shortN(l.n))}</b><small>${esc(setsText(l))}</small></span>`;return q?`<button class="wx" data-k="${q}">${pic(q)}${t}</button>`:`<div class="wx">${ownPic(l)}${t}</div>`}).join('')}</div>`:''}`}).join('')}
     ${M.length?`<button class="btn ghost big" id="dmapgo" style="width:100%;margin-top:20px">Show on the muscle map</button>`:''}`);
-  const el=$('dinfob'),c=el.querySelector('.dayfig');if(c)builtFig(c,s);goLifts(el);el.querySelectorAll('.ar').forEach(b=>b.onclick=()=>dayInfo(b.dataset.d));
+  const el=$('dinfob'),c=el.querySelector('.dayfig');if(c)builtFig(c,s);musPics(el);goLifts(el);el.querySelectorAll('.ar').forEach(b=>b.onclick=()=>dayInfo(b.dataset.d));
   const b=$('dmapgo');if(b)b.onclick=()=>{$('dinfo').close();const d=Math.floor(stamp(k));openReady(d>=Math.floor(nowNo())?null:d)}}
 /* strength: estimated one-rep max (Epley) from the best set of each session, reps counted up to 20. Circuit sets of more than 30 reps are no test of strength */
 const epley=(kg,r)=>kg*(1+Math.min(r,20)/30);

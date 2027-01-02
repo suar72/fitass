@@ -232,6 +232,11 @@ with sync_playwright() as p:
     assert page.locator('#dinfob .dayfig').is_visible() and page.locator('#dinfob .mb li').count() > 0 and page.locator('#dinfob .rows .wx').count() > 0, 'a day should sum up its workouts'
     day = page.inner_text('#dinfot'); page.click('#dinfob .ar[aria-label="Training day before"]'); assert page.inner_text('#dinfot') != day, 'the arrow should go to another day'
 
+    # every exercise of a day has a picture: of its page, of its own, or of its muscles
+    assert page.evaluate("fetch('moves/thumbs-log.webp').then(r=>r.ok)"), 'the pictures for the log are missing'
+    got = page.evaluate("['Bench Press (Barbell)','Incline Bench Press (Dumbbell)','Cable Chest Press (Cable)','Bicep Curl (Barbell)','Stretching','Pull Up (Bodyweight)'].map(n=>{const l={n,sets:['12×bw']},q=pageOf(l);return q||(ownPic(l).includes('pic own')?'own':'muscles')})")
+    assert got == ['bench', 'own', 'own', 'own', 'muscles', 'pullup'], got
+
     # every muscle in 3D
     page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());showTab('progress')")
     page.wait_for_timeout(500)
